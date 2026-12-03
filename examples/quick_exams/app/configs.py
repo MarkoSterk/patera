@@ -28,7 +28,7 @@ class Config(BaseConfig):
     PUBLIC_URL: str = "http://localhost:3000"
     CLOUDFLARE_TUNNEL_URL: Optional[str] = None
 
-    MAX_CONTENT_LENGTH: int = 4 * 1024 * 1024
+    MAX_CONTENT_LENGTH: int | None = 4 * 1024 * 1024
     CORS_ENABLED: bool = False
 
     EXAMS_DB: SqlDatabaseConfig = SqlDatabaseConfig(
