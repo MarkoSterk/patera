@@ -267,4 +267,30 @@ ax.set_ylim(1.35, 2.15)
 ax.grid(alpha=0.35)
 ax.set_title("Navpični skok – meritev višine glave")
 save(fig, "navpicni_skok")
+
+# Centre-of-mass height during walking for the step-duration questions:
+# (step duration s, peak-to-peak amplitude cm, x tick spacing s)
+for step, amplitude, tick in [
+    (0.60, 4.0, 0.1),
+    (0.80, 5.0, 0.2),
+    (0.50, 4.5, 0.1),
+    (0.55, 5.0, 0.1),
+]:
+    span = 4 * step
+    t = np.linspace(0, span + 0.05, 1200)
+    z = 100 - amplitude / 2 * np.cos(
+        2 * np.pi * t / step
+    )  # lowest at t = 0 (double support)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    ax.plot(t, z, color="#2e7d32", lw=2.5)
+    ax.set_xlabel("čas t (s)")
+    ax.set_ylabel("višina težišča z (cm)")
+    ax.set_xlim(0, span + 0.05)
+    ax.set_ylim(100 - amplitude / 2 - 1.5, 100 + amplitude / 2 + 1.5)
+    ax.set_xticks(np.round(np.arange(0, span + 0.051, tick), 2))
+    ax.tick_params(axis="x", labelsize=10)
+    ax.grid(alpha=0.35)
+    ax.set_title("Vertikalno gibanje težišča med hojo")
+    save(fig, f"tezisce_hoja_{round(step * 100):03d}")
+
 print("Images written to", OUT)

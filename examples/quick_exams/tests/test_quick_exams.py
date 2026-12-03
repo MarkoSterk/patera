@@ -716,10 +716,15 @@ async def test_admin_crud_obeys_domain_rules(exams_app, db):
         assert response.status_code == 303, response.text
         row = db.execute("SELECT student_email, earned_points FROM attempts").fetchone()
         assert tuple(row) == ("corrected@example.com", 3)
-        response = await client.delete(base + "Attempt/pk/id/" + attempt["id"])
+        archived = db.execute("SELECT id FROM attempt_questions").fetchone()["id"]
+        response = await client.delete(base + "AttemptQuestion/pk/id/" + archived)
         assert response.status_code == 422
-        assert response.json()["message"] == "Archived exam evidence must be retained"
-        assert db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 1
+        assert "whole attempt" in response.json()["message"]
+        # Deleting the attempt in Admin removes its archived questions too.
+        response = await client.delete(base + "Attempt/pk/id/" + attempt["id"])
+        assert response.status_code in (200, 303), response.text
+        assert db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM attempt_questions").fetchone()[0] == 0
         response = await client.delete(base + "User/pk/id/" + owner)
         assert response.status_code == 422
         assert response.json()["message"] == "Keep at least one admin"
@@ -1083,3 +1088,80 @@ async def test_subjects_hold_categories_questions_and_exams(exams_app, db):
         assert renamed["name"] == "Maths"
         await teacher("DELETE", f"/api/subjects/{maths['id']}", 204)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+async def test_deleting_submissions_and_exam_reports(exams_app, db):
+    async with PateraTestClient(exams_app) as client:
+        teacher = Api(client, await login(client))
+        other = Api(client, await login(client, "other@example.com"))
+        client.client.cookies.clear()
+        _, question = await bank(teacher)
+
+        async def exam(title):
+            return await teacher(
+                "POST",
+                "/api/exams/",
+                201,
+                json={
+                    "subject_id": question["subject_id"],
+                    "title": title,
+                    **window(),
+                    "question_ids": [question["id"]],
+                },
+            )
+
+        async def attempt(exam_id, email, submit=True):
+            started = await client.post(
+                "/api/attempts/", json={"exam_id": exam_id, "email": email}
+            )
+            assert started.status_code == 201, started.text
+            attempt_id = started.json()["id"]
+            if submit:
+                response = await client.post(
+                    f"/api/attempts/{attempt_id}/submit",
+                    json={"answers": {question["id"]: 1}},
+                )
+                assert response.status_code == 200, response.text
+            return attempt_id
+
+        quiz, test = await exam("Quiz"), await exam("Test")
+        first = await attempt(quiz["id"], "a@example.com")
+        second = await attempt(quiz["id"], "b@example.com")
+        in_progress = await attempt(quiz["id"], "c@example.com", submit=False)
+        await attempt(test["id"], "d@example.com")
+
+        # One submission: only the exam's instructor may delete it.
+        await other("DELETE", f"/api/reports/attempts/{first}", 404)
+        await teacher("DELETE", f"/api/reports/attempts/{in_progress}", 404)
+        await teacher("DELETE", f"/api/reports/attempts/{first}", 204)
+        await teacher("DELETE", f"/api/reports/attempts/{first}", 404)
+        reports = {r["exam_title"]: r for r in await teacher("GET", "/api/reports/")}
+        assert reports["Quiz"]["count"] == 1
+        assert reports["Quiz"]["attempts"][0]["id"] == second
+
+        # A whole report: its submissions go, attempts in progress stay.
+        await other("DELETE", f"/api/reports/{quiz['id']}", 404)
+        await teacher("DELETE", f"/api/reports/{quiz['id']}", 204)
+        await teacher("DELETE", f"/api/reports/{quiz['id']}", 404)
+        assert [r["exam_title"] for r in await teacher("GET", "/api/reports/")] == [
+            "Test"
+        ]
+        remaining = db.execute("SELECT id FROM attempts ORDER BY student_email")
+        assert [row["id"] for row in remaining.fetchall()][0] == in_progress
+        submitted = await client.post(
+            f"/api/attempts/{in_progress}/submit",
+            json={"answers": {question["id"]: 1}},
+        )
+        assert submitted.status_code == 200
+        orphans = db.execute(
+            "SELECT COUNT(*) FROM attempt_questions WHERE attempt_id NOT IN"
+            " (SELECT id FROM attempts)"
+        ).fetchone()[0]
+        assert orphans == 0
+
+        # Administrators may delete any instructor's reports.
+        await other("DELETE", f"/api/admin/reports/{test['id']}", 403)
+        await teacher("DELETE", f"/api/admin/reports/{test['id']}", 204)
+        await teacher("DELETE", f"/api/admin/reports/attempts/{in_progress}", 204)
+        assert db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM attempt_questions").fetchone()[0] == 0

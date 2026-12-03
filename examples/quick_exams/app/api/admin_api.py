@@ -11,6 +11,7 @@ from patera import HttpStatus, MediaType, Request, Response
 from patera.controller import (
     Controller,
     consumes,
+    delete,
     get,
     path,
     post,
@@ -58,3 +59,17 @@ class AdminApi(Controller["App"]):
     ) -> Response[UserOut]:
         user = await self.accounts.update_user(user_id, data)
         return req.res.json(user)
+
+    @delete("/reports/<exam_id>")
+    @transactional
+    async def delete_exam_report(self, req: Request, exam_id: str) -> Response:
+        """Deletes all submissions of any instructor's exam."""
+        await self.reports.delete_exam_report(exam_id)
+        return req.res.no_content()
+
+    @delete("/reports/attempts/<attempt_id>")
+    @transactional
+    async def delete_submission(self, req: Request, attempt_id: str) -> Response:
+        """Deletes any single submission."""
+        await self.reports.delete_submission(attempt_id)
+        return req.res.no_content()

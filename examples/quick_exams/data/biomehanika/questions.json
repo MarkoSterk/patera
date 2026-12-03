@@ -1,55 +1,282 @@
 {
   "subject": {
     "name": "Biomehanika",
-    "description": "Biomehanika – Fizioterapija, 2. letnik (študijsko leto 2025/26). Vprašanja pripravljena po predavanjih."
+    "description": "Biomehanika – Fizioterapija, 2. letnik. Kategorije sledijo predavanjem: »P2-T1« pomeni snov 2. predavanja do 1. hitrega testa. Hitri test zajame vse kategorije do svoje oznake."
   },
   "categories": [
     {
-      "key": "zgodovina",
-      "name": "Zgodovinski razvoj biomehanike"
+      "key": "uvod",
+      "name": "P1-T1 Uvod v biomehaniko"
     },
     {
-      "key": "osnove",
-      "name": "Fizikalne osnove biomehanike in mehanike"
+      "key": "zgodovina",
+      "name": "P1-T1 Zgodovina in razvoj biomehanike"
+    },
+    {
+      "key": "sile_navor",
+      "name": "P1-T2 Sile, navor in ravnovesje"
     },
     {
       "key": "sklepi",
-      "name": "Biomehanika sklepov"
+      "name": "P1-T2 Vzvodi in biomehanika sklepov"
+    },
+    {
+      "key": "stabilnost",
+      "name": "P1-T3 Težišče, stabilnost in prijemališča mišic"
+    },
+    {
+      "key": "dinamika",
+      "name": "P1-T3 Dinamika: gibanje, sunek sile in sile podlage"
+    },
+    {
+      "key": "krozenje",
+      "name": "P2-T1 Krožno gibanje"
+    },
+    {
+      "key": "antropometrija",
+      "name": "P2-T1 Antropometrija"
     },
     {
       "key": "elastomehanika",
-      "name": "Elastomehanika tkiv"
+      "name": "P2-T2 Elastomehanika tkiv"
     },
     {
-      "key": "kinetika",
-      "name": "Kinetične veličine in njihovo merjenje"
+      "key": "delo_energija",
+      "name": "P2-T2 Delo, energija in moč"
     },
     {
-      "key": "diagnostika",
-      "name": "Biomehanska diagnostika in analiza gibov"
+      "key": "senzorji",
+      "name": "P2-T3 Senzorji in merilne tehnike"
     },
     {
-      "key": "registracija",
-      "name": "Registracija gibanja in kvantitativna analiza gibanja"
+      "key": "hoja_skok",
+      "name": "P2-T3 Biomehanika hoje in navpičnega skoka"
+    },
+    {
+      "key": "energija",
+      "name": "P3-T1 Energijska poraba in presnova"
     },
     {
       "key": "termoregulacija",
-      "name": "Osnove termoregulacije med fizično obremenitvijo"
+      "name": "P3-T1 Termoregulacija"
     },
     {
       "key": "misice",
-      "name": "Biomehanika mišic"
+      "name": "P3-T2 Biomehanika mišic"
     },
     {
       "key": "emg",
-      "name": "Kineziološka elektromiografija (EMG) in analiza signalov"
+      "name": "P3-T2 Elektromiografija (EMG)"
+    },
+    {
+      "key": "signali",
+      "name": "P3-T3 Obdelava signalov in spektralna analiza"
+    },
+    {
+      "key": "hrv",
+      "name": "P3-T3 Variabilnost srčnega utripa (HRV)"
     },
     {
       "key": "mreze",
-      "name": "Anatomske in funkcionalne mreže nevromuskularnega sistema"
+      "name": "P3-T3 MoBI in kompleksne mreže"
     }
   ],
   "questions": [
+    {
+      "category": "uvod",
+      "question_text": "Katera trditev o biomehaniki NE DRŽI?",
+      "answers": [
+        "Biomehanika je aplikacija principov mehanike na žive strukture.",
+        "Biomehanika preučuje mehanske dejavnike, ki vplivajo na telo v mirovanju in v gibanju.",
+        "V področje biomehanike spada tudi preučevanje delovanja lokomotornega sistema.",
+        "Biomehanika se ukvarja izključno s preučevanjem mehanskih principov v človeškem telesu."
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj preučuje kinematika?",
+      "answers": [
+        "Deformacije tkiv pod obremenitvijo",
+        "Gibanje telesa brez preučevanja sil, ki ga povzročajo",
+        "Sile, ki povzročajo gibanje",
+        "Telo v stanju ravnovesja"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj preučuje kinetika (dinamika)?",
+      "answers": [
+        "Termoregulacijo med obremenitvijo",
+        "Gibanje skupaj s silami, ki ga povzročajo",
+        "Izključno telesa v mirovanju",
+        "Le geometrijo gibanja (lego, hitrost, pospešek)"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj je značilno za kvantitativno analizo gibanja?",
+      "answers": [
+        "Upoštevamo samo sile, ne pa gibanja",
+        "Uporabljamo jo samo za telesa v mirovanju",
+        "Komponente gibanja le poimenujemo in ocenimo opisno",
+        "Komponente gibanja štejemo in merimo (numerično)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kateri Newtonov zakon pravi: če je vsota vseh zunanjih sil na telo enaka nič, telo miruje ali se giblje premo enakomerno?",
+      "answers": [
+        "Zakon o ohranitvi gibalne količine",
+        "2. Newtonov zakon",
+        "3. Newtonov zakon (akcija – reakcija)",
+        "1. Newtonov zakon (zakon o vztrajnosti)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Ko stojimo, delujemo na tla s silo teže, tla pa na nas z enako veliko silo v nasprotni smeri. Kateri zakon to opisuje?",
+      "answers": [
+        "3. Newtonov zakon",
+        "Hookov zakon",
+        "2. Newtonov zakon",
+        "1. Newtonov zakon"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj preučuje statika?",
+      "answers": [
+        "Telesa v pospešenem gibanju",
+        "Električne lastnosti tkiv",
+        "Telesa v mirovanju (stanju ravnovesja)",
+        "Samo kroženje teles"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj je značilno za kvalitativno analizo gibanja?",
+      "answers": [
+        "Uporabljamo izključno EMG",
+        "Merimo sile s silovno ploščo",
+        "Gibanje opišemo samo z enačbami",
+        "Komponente gibanja poimenujemo in ovrednotimo brez številčnih meritev"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Koliko kosti ima odrasel človek?",
+      "answers": [
+        "350",
+        "206",
+        "360",
+        "640"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "S približno koliko kostmi se rodimo?",
+      "answers": [
+        "S približno 350",
+        "S 640",
+        "S 120",
+        "Z 206"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Približno koliko mišic ima odrasel zdrav človek?",
+      "answers": [
+        "Več kot 640",
+        "Okoli 2000",
+        "206",
+        "Okoli 100"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kolikšen delež telesne teže približno predstavljajo mišice?",
+      "answers": [
+        "Približno 90 %",
+        "Skoraj polovico",
+        "Približno desetino",
+        "Približno četrtino"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Zakaj mišice delujejo v parih agonist–antagonist?",
+      "answers": [
+        "Ker mišica lahko tudi potiska kost",
+        "Mišica lahko le vleče (se krajša), odrivati ne more",
+        "Ker so vse mišice gladke",
+        "Ker ima vsaka mišica dve tetivi"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Kaj pove 2. Newtonov zakon?",
+      "answers": [
+        "Pospešek telesa je sorazmeren z vsoto zunanjih sil in obratno sorazmeren z maso",
+        "Energija se ohranja",
+        "Vsaka sila ima nasprotno enako silo",
+        "Telo brez sil miruje"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "uvod",
+      "question_text": "Zakaj je za razumevanje mehanskega sveta pomembno razmišljanje »eno raven nižje«?",
+      "answers": [
+        "Ker biomehanika ne potrebuje fizike",
+        "Ker kinematika zadostuje za vse",
+        "Ker so vse sile v telesu električne",
+        "Ker na primer trenje in upor razložimo šele z dogajanjem na molekulski ravni"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
     {
       "category": "zgodovina",
       "question_text": "Kdo velja za očeta (začetnika) biomehanike?",
@@ -168,85 +395,215 @@
       "image": ""
     },
     {
-      "category": "osnove",
-      "question_text": "Katera trditev o biomehaniki NE DRŽI?",
+      "category": "zgodovina",
+      "question_text": "Kateri antični mislec je vse pojave razlagal s pomočjo števil?",
       "answers": [
-        "Biomehanika je aplikacija principov mehanike na žive strukture.",
-        "Biomehanika preučuje mehanske dejavnike, ki vplivajo na telo v mirovanju in v gibanju.",
-        "V področje biomehanike spada tudi preučevanje delovanja lokomotornega sistema.",
-        "Biomehanika se ukvarja izključno s preučevanjem mehanskih principov v človeškem telesu."
+        "Hipokrat",
+        "Herofil",
+        "Pitagora",
+        "Arhimed"
       ],
-      "correct_answer": 3,
+      "correct_answer": 2,
       "points": 1,
       "image": ""
     },
     {
-      "category": "osnove",
-      "question_text": "Kaj preučuje kinematika?",
+      "category": "zgodovina",
+      "question_text": "Kdo je med antičnimi Grki znanstvene metode uporabil v medicini?",
       "answers": [
-        "Deformacije tkiv pod obremenitvijo",
-        "Gibanje telesa brez preučevanja sil, ki ga povzročajo",
-        "Sile, ki povzročajo gibanje",
-        "Telo v stanju ravnovesja"
-      ],
-      "correct_answer": 1,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "osnove",
-      "question_text": "Kaj preučuje kinetika (dinamika)?",
-      "answers": [
-        "Termoregulacijo med obremenitvijo",
-        "Gibanje skupaj s silami, ki ga povzročajo",
-        "Izključno telesa v mirovanju",
-        "Le geometrijo gibanja (lego, hitrost, pospešek)"
-      ],
-      "correct_answer": 1,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "osnove",
-      "question_text": "Kaj je značilno za kvantitativno analizo gibanja?",
-      "answers": [
-        "Upoštevamo samo sile, ne pa gibanja",
-        "Uporabljamo jo samo za telesa v mirovanju",
-        "Komponente gibanja le poimenujemo in ocenimo opisno",
-        "Komponente gibanja štejemo in merimo (numerično)"
-      ],
-      "correct_answer": 3,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "osnove",
-      "question_text": "Kateri Newtonov zakon pravi: če je vsota vseh zunanjih sil na telo enaka nič, telo miruje ali se giblje premo enakomerno?",
-      "answers": [
-        "Zakon o ohranitvi gibalne količine",
-        "2. Newtonov zakon",
-        "3. Newtonov zakon (akcija – reakcija)",
-        "1. Newtonov zakon (zakon o vztrajnosti)"
-      ],
-      "correct_answer": 3,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "osnove",
-      "question_text": "Ko stojimo, delujemo na tla s silo teže, tla pa na nas z enako veliko silo v nasprotni smeri. Kateri zakon to opisuje?",
-      "answers": [
-        "3. Newtonov zakon",
-        "Hookov zakon",
-        "2. Newtonov zakon",
-        "1. Newtonov zakon"
+        "Hipokrat",
+        "Arhimed",
+        "Pitagora",
+        "Aristotel"
       ],
       "correct_answer": 0,
       "points": 1,
       "image": ""
     },
     {
-      "category": "osnove",
+      "category": "zgodovina",
+      "question_text": "Katero antično osebnost povezujemo z začetki moderne anatomije?",
+      "answers": [
+        "Leonardo da Vinci",
+        "Herofil",
+        "Arhimed",
+        "Pitagora"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Katera trditev velja za Leonarda da Vincija?",
+      "answers": [
+        "Prvi je izmeril silo reakcije podlage",
+        "Poznal je vektorske sile, trenje in pospešek prosto padajočega telesa ter opisoval mišične sile",
+        "Uvedel je 3D analizo hoje",
+        "Napisal je delo De humani corporis fabrica"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Katero leto je izšla Newtonova knjiga Philosophiæ Naturalis Principia Mathematica?",
+      "answers": [
+        "1892",
+        "1730",
+        "1687",
+        "1543"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Kako se imenuje obdobje razvoja biomehanike med letoma 1800 in 1900?",
+      "answers": [
+        "Znanstvena revolucija",
+        "Računalniška doba",
+        "Razsvetljenstvo",
+        "Stoletje analize hoje"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Od približno katerega leta govorimo o računalniški dobi biomehanike?",
+      "answers": [
+        "Od približno 2010",
+        "Od približno 1980",
+        "Od približno 1900",
+        "Od približno 1730"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Katere metode sta Braune in Fischer med prvimi uvedla v analizo gibanja?",
+      "answers": [
+        "Magnetno resonanco in DEXA",
+        "Fotogrametrijo, markerje na sklepih in matematične modele segmentov",
+        "Inercialne senzorje in pametne vložke",
+        "Površinsko EMG in fNIRS"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Kaj je Otto Fischer izračunal z inverzno dinamiko?",
+      "answers": [
+        "Prevodno hitrost živcev",
+        "Gostoto kosti",
+        "Sklepne navore med zamašno fazo hoje",
+        "Porabo kisika med hojo"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "S čim so povezani Gage, Sutherland in Perry?",
+      "answers": [
+        "Z odkritjem akcijskega potenciala",
+        "Z izumom tenziometrijske plošče",
+        "Z vključevanjem analize hoje v ortopedske operativne posege (pred/po operaciji)",
+        "Z merjenjem termoregulacije"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "S katerim področjem je v računalniški dobi povezan D. A. Winter?",
+      "answers": [
+        "Z eksperimentalnimi metodami za analizo hoje",
+        "Z antropometrijo kriminalcev",
+        "Z razvojem fNIRS",
+        "Z odkritjem zlatega reza"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Na katerih področjih je bil Jules Amar pionir?",
+      "answers": [
+        "Računalniške grafike",
+        "Molekularne biologije",
+        "Teoretične astrofizike",
+        "Aplikativne, klinične in industrijske biomehanike"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Kaj je Borelli trdil o bioloških procesih gibanja?",
+      "answers": [
+        "Da jih ni mogoče meriti",
+        "Da jih poganja izključno duša",
+        "Niso »mistični«, temveč jih lahko opišemo fizikalno-matematično",
+        "Da mišice potiskajo kosti"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Katera sodobna tehnologija NI med nosljivimi senzorji za analizo gibanja?",
+      "answers": [
+        "Magnetna resonanca (MRI)",
+        "Inercialni senzorji (IMU)",
+        "Pametna oblačila",
+        "Pametni vložki"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Katere tehnologije spadajo med nosljive senzorje za analizo gibanja?",
+      "answers": [
+        "Silovne plošče, vgrajene v tla",
+        "IMU, pametni vložki in pametna oblačila",
+        "Hidrostatična tehtnica in Bod Pod",
+        "MRI in CT"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "zgodovina",
+      "question_text": "Kaj je ključna ideja analize gibanja, ki sta jo uvedla Braune in Fischer?",
+      "answers": [
+        "Telo obravnavamo kot sistem povezanih segmentov s težišči in masnimi lastnostmi",
+        "Telo obravnavamo kot eno samo togo telo brez segmentov",
+        "Gibanje opisujemo izključno kvalitativno",
+        "Merimo le električno aktivnost mišic"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
       "question_text": "Kako imenujemo zunanjo silo, ki NI usmerjena skozi težišče telesa, in kaj povzroči?",
       "answers": [
         "Centrična sila; spremeni le kotno gibanje",
@@ -259,7 +616,7 @@
       "image": ""
     },
     {
-      "category": "osnove",
+      "category": "sile_navor",
       "question_text": "Kaj povzroči par sil (dve nasprotno enaki sili z različnima premicama delovanja)?",
       "answers": [
         "Samo spremembo kotnega gibanja (vrtenje)",
@@ -272,7 +629,7 @@
       "image": ""
     },
     {
-      "category": "osnove",
+      "category": "sile_navor",
       "question_text": "Mišica deluje s silo 600 N, pravokotna ročica sile glede na os sklepa je 5 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
       "answers": [
         "3000 N m",
@@ -285,13 +642,143 @@
       "image": ""
     },
     {
-      "category": "osnove",
-      "question_text": "Zakaj se nagnemo vstran, ko v eni roki nosimo težko breme?",
+      "category": "sile_navor",
+      "question_text": "Mišica deluje s silo 400 N, pravokotna ročica sile glede na os sklepa je 4 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
       "answers": [
-        "Da skupno težišče ostane nad podporno ploskvijo in zmanjšamo navor bremena",
-        "Da povečamo ročico bremena",
-        "Da zmanjšamo maso bremena",
-        "Ker se tako poveča trenje med podplati in tlemi"
+        "1,6 N m",
+        "100,0 N m",
+        "1600,0 N m",
+        "16,0 N m"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Mišica deluje s silo 800 N, pravokotna ročica sile glede na os sklepa je 3 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
+      "answers": [
+        "24,0 N m",
+        "266,7 N m",
+        "2,4 N m",
+        "2400,0 N m"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Mišica deluje s silo 1200 N, pravokotna ročica sile glede na os sklepa je 5 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
+      "answers": [
+        "60,0 N m",
+        "6000,0 N m",
+        "6,0 N m",
+        "240,0 N m"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Mišica deluje s silo 250 N, pravokotna ročica sile glede na os sklepa je 6 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
+      "answers": [
+        "41,7 N m",
+        "1,5 N m",
+        "15,0 N m",
+        "1500,0 N m"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Mišica deluje s silo 950 N, pravokotna ročica sile glede na os sklepa je 2,5 cm. Kolikšen navor ustvari ($M = F \\cdot r$)?",
+      "answers": [
+        "2,4 N m",
+        "380,0 N m",
+        "2375,0 N m",
+        "23,8 N m"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Telovadec z maso 60 kg visi na drogu tako, da roki med seboj oklepata kot 40° (simetrično glede na navpičnico). Kolikšna je sila v vsaki roki?",
+      "answers": [
+        "≈ 313 N",
+        "≈ 294 N",
+        "≈ 589 N",
+        "≈ 860 N"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Telovadec z maso 80 kg visi na drogu tako, da roki med seboj oklepata kot 60° (simetrično glede na navpičnico). Kolikšna je sila v vsaki roki?",
+      "answers": [
+        "≈ 453 N",
+        "≈ 392 N",
+        "≈ 785 N",
+        "≈ 621 N"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Telovadec z maso 70 kg visi na drogu tako, da roki med seboj oklepata kot 90° (simetrično glede na navpičnico). Kolikšna je sila v vsaki roki?",
+      "answers": [
+        "≈ 343 N",
+        "≈ 665 N",
+        "≈ 687 N",
+        "≈ 486 N"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Kako imenujemo zunanjo silo, ki je usmerjena skozi težišče telesa?",
+      "answers": [
+        "Ekscentrična sila",
+        "Par sil",
+        "Centrična sila",
+        "Strižna sila"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Telovadec visi na drogu z razmaknjenima rokama. Kaj se zgodi s silo v rokah, če kot med rokama povečamo?",
+      "answers": [
+        "Sila v rokah se poveča",
+        "Sila ostane enaka",
+        "Sila v rokah se zmanjša",
+        "Sila postane nič"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sile_navor",
+      "question_text": "Kaj se zgodi z mišično silo, potrebno za držanje bremena, če breme pomaknemo dlje od sklepa?",
+      "answers": [
+        "Potrebna sila se poveča, ker se poveča navor bremena",
+        "Potrebna sila se ne spremeni",
+        "Mišica ne potrebuje sile",
+        "Potrebna sila se zmanjša"
       ],
       "correct_answer": 0,
       "points": 1,
@@ -318,19 +805,6 @@
         "So 3. razreda, mišična sila je zato manjša od sile bremena",
         "So 3. razreda, njihova mehanska prednost je manjša od 1",
         "So 2. razreda, njihova mehanska prednost je večja od 1"
-      ],
-      "correct_answer": 2,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "sklepi",
-      "question_text": "Zakaj so mišice pripete tako blizu sklepov?",
-      "answers": [
-        "Ker se tako zmanjša obremenitev sklepa",
-        "Ker se tako zmanjša obseg gibanja in poveča stabilnost",
-        "Majhno skrčenje mišice povzroči velik in hiter gib okončine",
-        "Ker tako mišica potrebuje manj sile"
       ],
       "correct_answer": 2,
       "points": 1,
@@ -416,6 +890,292 @@
     },
     {
       "category": "sklepi",
+      "question_text": "Oseba z maso 70 kg stoji na prstih ene noge. Vodoravna razdalja med prsti in gležnjem je 12 cm, med gležnjem in prijemališčem Ahilove tetive 3 cm. Približno kolikšna je sila v mečni mišici?",
+      "answers": [
+        "≈ 0,17 kN",
+        "≈ 0,69 kN",
+        "≈ 2,75 kN",
+        "≈ 1,72 kN"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Oseba z maso 90 kg stoji na prstih ene noge. Vodoravna razdalja med prsti in gležnjem je 14 cm, med gležnjem in prijemališčem Ahilove tetive 4 cm. Približno kolikšna je sila v mečni mišici?",
+      "answers": [
+        "≈ 0,25 kN",
+        "≈ 0,88 kN",
+        "≈ 3,09 kN",
+        "≈ 2,27 kN"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Oseba z maso 60 kg stoji na prstih ene noge. Vodoravna razdalja med prsti in gležnjem je 15 cm, med gležnjem in prijemališčem Ahilove tetive 5 cm. Približno kolikšna je sila v mečni mišici?",
+      "answers": [
+        "≈ 0,20 kN",
+        "≈ 1,77 kN",
+        "≈ 0,59 kN",
+        "≈ 1,57 kN"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Oseba z maso 75 kg stoji na prstih ene noge. Vodoravna razdalja med prsti in gležnjem je 13 cm, med gležnjem in prijemališčem Ahilove tetive 3,5 cm. Približno kolikšna je sila v mečni mišici?",
+      "answers": [
+        "≈ 2,73 kN",
+        "≈ 1,87 kN",
+        "≈ 0,20 kN",
+        "≈ 0,74 kN"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Mečna mišica mora pri stoji na prstih zdržati silo 2700 N. Mišica zdrži približno 90 N na cm² preseka. Vsaj kolikšen mora biti njen presek?",
+      "answers": [
+        "≈ 3 cm²",
+        "≈ 30 cm²",
+        "≈ 33 cm²",
+        "≈ 300 cm²"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Mečna mišica mora pri stoji na prstih zdržati silo 3600 N. Mišica zdrži približno 90 N na cm² preseka. Vsaj kolikšen mora biti njen presek?",
+      "answers": [
+        "≈ 4 cm²",
+        "≈ 400 cm²",
+        "≈ 25 cm²",
+        "≈ 40 cm²"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Mečna mišica mora pri stoji na prstih zdržati silo 4500 N. Mišica zdrži približno 90 N na cm² preseka. Vsaj kolikšen mora biti njen presek?",
+      "answers": [
+        "≈ 500 cm²",
+        "≈ 20 cm²",
+        "≈ 5 cm²",
+        "≈ 50 cm²"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Podlaket je vodoravna, nadlaket navpična. Biceps je pripet 4 cm od komolca, masa podlakti je 1,5 kg (težišče 15 cm od komolca), v dlani je utež 3 kg (35 cm od komolca). Približno kolikšna je sila bicepsa?",
+      "answers": [
+        "≈ 224 N",
+        "≈ 258 N",
+        "≈ 313 N",
+        "≈ 44 N"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Podlaket je vodoravna, nadlaket navpična. Biceps je pripet 5 cm od komolca, masa podlakti je 2,0 kg (težišče 15 cm od komolca), v dlani je utež 5 kg (30 cm od komolca). Približno kolikšna je sila bicepsa?",
+      "answers": [
+        "≈ 353 N",
+        "≈ 69 N",
+        "≈ 216 N",
+        "≈ 294 N"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Podlaket je vodoravna, nadlaket navpična. Biceps je pripet 3,5 cm od komolca, masa podlakti je 1,8 kg (težišče 16 cm od komolca), v dlani je utež 2 kg (34 cm od komolca). Približno kolikšna je sila bicepsa?",
+      "answers": [
+        "≈ 191 N",
+        "≈ 197 N",
+        "≈ 271 N",
+        "≈ 37 N"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Podlaket je vodoravna, nadlaket navpična. Biceps je pripet 4,5 cm od komolca, masa podlakti je 1,6 kg (težišče 14 cm od komolca), v dlani je utež 8 kg (32 cm od komolca). Približno kolikšna je sila bicepsa?",
+      "answers": [
+        "≈ 94 N",
+        "≈ 607 N",
+        "≈ 558 N",
+        "≈ 419 N"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Deltoidna mišica je pripeta 12 cm od ramenskega sklepa pod kotom 15° glede na nadlahtnico. Iztegnjena vodoravna roka ima maso 4,0 kg, težišče je 30 cm od sklepa. Približno kolikšna je sila v deltoidni mišici?",
+      "answers": [
+        "≈ 102 N",
+        "≈ 379 N",
+        "≈ 39 N",
+        "≈ 98 N"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Deltoidna mišica je pripeta 10 cm od ramenskega sklepa pod kotom 18° glede na nadlahtnico. Iztegnjena vodoravna roka ima maso 3,5 kg, težišče je 28 cm od sklepa. Približno kolikšna je sila v deltoidni mišici?",
+      "answers": [
+        "≈ 34 N",
+        "≈ 96 N",
+        "≈ 311 N",
+        "≈ 101 N"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Deltoidna mišica je pripeta 14 cm od ramenskega sklepa pod kotom 15° glede na nadlahtnico. Iztegnjena vodoravna roka ima maso 3,0 kg, težišče je 32 cm od sklepa. Približno kolikšna je sila v deltoidni mišici?",
+      "answers": [
+        "≈ 70 N",
+        "≈ 29 N",
+        "≈ 260 N",
+        "≈ 67 N"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Iz koliko ločenih sklepov je sestavljen ramenski sklepni kompleks?",
+      "answers": [
+        "Iz treh",
+        "Iz petih",
+        "Iz dveh",
+        "Iz sedmih"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Kakšne vrste sklep je sternoklavikularni sklep?",
+      "answers": [
+        "Ni pravi sklep",
+        "Kroglasti sklep",
+        "Sedlasti sklep",
+        "Tečajni sklep"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Katere gibe omogoča glenohumeralni sklep?",
+      "answers": [
+        "Nobenega aktivnega giba",
+        "Fleksijo, ekstenzijo, abdukcijo, addukcijo ter medialno in lateralno rotacijo humerusa",
+        "Samo rotacijo humerusa",
+        "Samo fleksijo in ekstenzijo"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Pri katerem vzvodu je vrtišče med mišično silo in bremenom?",
+      "answers": [
+        "Pri vzvodu 1. razreda",
+        "Pri vzvodu 2. razreda",
+        "Pri nobenem",
+        "Pri vzvodu 3. razreda"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Kaj je značilno za vzvod 2. razreda?",
+      "answers": [
+        "Mehanska prednost je vedno 1",
+        "Sila je med vrtiščem in bremenom",
+        "Breme je med vrtiščem in silo; mehanska prednost je večja od 1",
+        "Vrtišče je med silo in bremenom"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "sklepi",
+      "question_text": "Kaj velja za akromioklavikularni sklep?",
+      "answers": [
+        "Povezuje stegnenico in golenico",
+        "Je prostor med prsnim košem in lopatico",
+        "Je diartrodialni sklep med lateralnim robom ključnice in akromionom",
+        "Je najbolj gibljiv sklep v telesu"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Zakaj se nagnemo vstran, ko v eni roki nosimo težko breme?",
+      "answers": [
+        "Da skupno težišče ostane nad podporno ploskvijo in zmanjšamo navor bremena",
+        "Da povečamo ročico bremena",
+        "Da zmanjšamo maso bremena",
+        "Ker se tako poveča trenje med podplati in tlemi"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Zakaj so mišice pripete tako blizu sklepov?",
+      "answers": [
+        "Ker se tako zmanjša obremenitev sklepa",
+        "Ker se tako zmanjša obseg gibanja in poveča stabilnost",
+        "Majhno skrčenje mišice povzroči velik in hiter gib okončine",
+        "Ker tako mišica potrebuje manj sile"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
       "question_text": "Kdaj je telo bolj stabilno?",
       "answers": [
         "Ko ima večjo podporno ploskev in višje težišče",
@@ -424,6 +1184,773 @@
         "Stabilnost ni odvisna od lege težišča"
       ],
       "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Kaj povečamo, ko pri hoji uporabimo palice ali bergle z razmaknjenimi konicami?",
+      "answers": [
+        "Podporno ploskev in s tem kot ravnovesja (približno trikrat)",
+        "Navor mišic na kolenu",
+        "Višino težišča",
+        "Maso telesa"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Kakšen nahrbtnik je za stabilnost pri hoji primernejši?",
+      "answers": [
+        "Tisti z bremenom daleč od hrbta",
+        "Tisti, pri katerem je breme čim bližje hrbtu in težišču telesa",
+        "Čim višji, da je breme visoko",
+        "Oblika ne vpliva na stabilnost"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Kaj je slabost tega, da so mišice pripete blizu sklepov?",
+      "answers": [
+        "Mišica se ne more skrčiti",
+        "Gibi so zelo počasni",
+        "Mišica mora razviti veliko silo za premagovanje bremena",
+        "Gibljivost je zelo omejena"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "stabilnost",
+      "question_text": "Pri pravilni drži trenerja za ravnotežje so stopala razmaknjena, kolki in kolena pa pokrčeni. Zakaj?",
+      "answers": [
+        "Ker se poveča višina težišča",
+        "Ker se zmanjša trenje s podlago",
+        "Večja podporna ploskev in nižje težišče povečata stabilnost",
+        "Ker se tako zmanjša masa telesa"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Na tekača z maso 60 kg v vodoravni smeri deluje rezultanta zunanjih sil 300 N. Kolikšen je njegov pospešek?",
+      "answers": [
+        "0,2 m/s²",
+        "18,0 m/s²",
+        "5,0 m/s²",
+        "49,1 m/s²"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Na tekača z maso 75 kg v vodoravni smeri deluje rezultanta zunanjih sil 450 N. Kolikšen je njegov pospešek?",
+      "answers": [
+        "58,9 m/s²",
+        "33,8 m/s²",
+        "6,0 m/s²",
+        "0,2 m/s²"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Na tekača z maso 90 kg v vodoravni smeri deluje rezultanta zunanjih sil 270 N. Kolikšen je njegov pospešek?",
+      "answers": [
+        "3,0 m/s²",
+        "29,4 m/s²",
+        "24,3 m/s²",
+        "0,3 m/s²"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Na tekača z maso 55 kg v vodoravni smeri deluje rezultanta zunanjih sil 440 N. Kolikšen je njegov pospešek?",
+      "answers": [
+        "24,2 m/s²",
+        "8,0 m/s²",
+        "0,1 m/s²",
+        "78,5 m/s²"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Čemu je enak sunek sile?",
+      "answers": [
+        "Spremembi gibalne količine",
+        "Zmnožku sile in poti",
+        "Opravljenemu delu",
+        "Spremembi kinetične energije"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Graf prikazuje silo pri udarcu boksarja v 90 kg težko vrečo. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "answers": [
+        "≈ 0,89 m/s",
+        "≈ 0,44 m/s",
+        "≈ 8,9 m/s",
+        "≈ 1,78 m/s"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": "images/udarec_sila_cas.png"
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kaj pri analizi teka pomeni hitrost obremenjevanja (loading rate, LR)?",
+      "answers": [
+        "Hitrost teka v m/s",
+        "Čas stika stopala s podlago",
+        "Največjo silo reakcije podlage",
+        "Spremembo sile reakcije podlage na časovno enoto ($\\Delta F/\\Delta t$)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kako se po raziskavi (Scientific Reports, 2018) spremeni udarna obremenitev pri teku v močno blaženih copatih?",
+      "answers": [
+        "Poveča se togost noge in udarna obremenitev se poveča",
+        "Udarna obremenitev se izrazito zmanjša",
+        "Spremeni se le hitrost teka",
+        "Udarna obremenitev se ne spremeni"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Boksar udari v vrečo z maso 80 kg. Povprečna sila udarca je 1000 N, udarec traja 0,10 s. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "answers": [
+        "≈ 100,00 m/s",
+        "≈ 1,25 m/s",
+        "≈ 12,50 m/s",
+        "≈ 2,50 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Boksar udari v vrečo z maso 60 kg. Povprečna sila udarca je 600 N, udarec traja 0,15 s. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "answers": [
+        "≈ 3,00 m/s",
+        "≈ 1,50 m/s",
+        "≈ 90,00 m/s",
+        "≈ 10,00 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Boksar udari v vrečo z maso 50 kg. Povprečna sila udarca je 1500 N, udarec traja 0,05 s. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "answers": [
+        "≈ 1,50 m/s",
+        "≈ 30,00 m/s",
+        "≈ 75,00 m/s",
+        "≈ 3,00 m/s"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Boksar udari v vrečo z maso 100 kg. Povprečna sila udarca je 900 N, udarec traja 0,12 s. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "answers": [
+        "≈ 9,00 m/s",
+        "≈ 1,08 m/s",
+        "≈ 108,00 m/s",
+        "≈ 2,16 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Pri teku sila reakcije podlage v 30 ms naraste za 1500 N. Kolikšna je povprečna hitrost obremenjevanja (loading rate)?",
+      "answers": [
+        "≈ 100 kN/s",
+        "≈ 500 kN/s",
+        "≈ 45 kN/s",
+        "≈ 50 kN/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Pri teku sila reakcije podlage v 50 ms naraste za 2000 N. Kolikšna je povprečna hitrost obremenjevanja (loading rate)?",
+      "answers": [
+        "≈ 400 kN/s",
+        "≈ 100 kN/s",
+        "≈ 80 kN/s",
+        "≈ 40 kN/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Pri teku sila reakcije podlage v 20 ms naraste za 1200 N. Kolikšna je povprečna hitrost obremenjevanja (loading rate)?",
+      "answers": [
+        "≈ 600 kN/s",
+        "≈ 120 kN/s",
+        "≈ 24 kN/s",
+        "≈ 60 kN/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kako iz grafa sile v odvisnosti od časa določimo sunek sile?",
+      "answers": [
+        "Kot trajanje delovanja sile",
+        "Kot ploščino pod krivuljo $F(t)$",
+        "Kot naklon krivulje",
+        "Kot največjo vrednost sile"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kako je definirana gibalna količina?",
+      "answers": [
+        "$G = m \\cdot v$",
+        "$G = m \\cdot a$",
+        "$G = F \\cdot t^2$",
+        "$G = \\frac{1}{2} m v^2$"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kdaj nastaneta vrhova vertikalne sile reakcije podlage pri hoji?",
+      "answers": [
+        "Prvi vrh ob obremenitvi (dotik s peto), drugi ob odrivu",
+        "Pri hoji ni vrhov",
+        "Oba nastaneta v fazi zamaha",
+        "Prvi ob odrivu, drugi ob dotiku"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kaj je značilno za silo reakcije podlage pri bolnikih z osteoartritisom kolena v primerjavi z zdravimi?",
+      "answers": [
+        "Manj izrazito znižanje sile med vrhovoma in časovni zamik vrhov",
+        "Sila je enaka nič",
+        "Večji in hitrejši vrhovi",
+        "Ni razlik"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "dinamika",
+      "question_text": "Kako se imenuje vodoravna komponenta sile reakcije podlage v smeri hoje?",
+      "answers": [
+        "Strižna napetost",
+        "Anteriorno-posteriorna (sprednje-zadnja) sila",
+        "Vertikalna sila",
+        "Centripetalna sila"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo kroži po krožnici s polmerom 1,2 m s frekvenco 1,5 obrata na sekundo. Kolikšna je njegova obodna hitrost ($v = 2\\pi r \\nu$)?",
+      "answers": [
+        "≈ 5,7 m/s",
+        "≈ 1,8 m/s",
+        "≈ 11,3 m/s",
+        "≈ 9,4 m/s"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo kroži po krožnici s polmerom 1,8 m s frekvenco 2,0 obrata na sekundo. Kolikšna je njegova obodna hitrost ($v = 2\\pi r \\nu$)?",
+      "answers": [
+        "≈ 11,3 m/s",
+        "≈ 22,6 m/s",
+        "≈ 3,6 m/s",
+        "≈ 12,6 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo kroži po krožnici s polmerom 2,0 m s frekvenco 2,5 obrata na sekundo. Kolikšna je njegova obodna hitrost ($v = 2\\pi r \\nu$)?",
+      "answers": [
+        "≈ 43,0 m/s",
+        "≈ 5,0 m/s",
+        "≈ 31,4 m/s",
+        "≈ 15,7 m/s"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo z maso 7,26 kg kroži po krožnici s polmerom 2,0 m s hitrostjo 20 m/s. Kolikšna je centripetalna sila v vrvi ($F = m v^2 / r$)? (Težo zanemarite.)",
+      "answers": [
+        "≈ 1452 N",
+        "≈ 726 N",
+        "≈ 73 N",
+        "≈ 2904 N"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo z maso 7,26 kg kroži po krožnici s polmerom 1,8 m s hitrostjo 24 m/s. Kolikšna je centripetalna sila v vrvi ($F = m v^2 / r$)? (Težo zanemarite.)",
+      "answers": [
+        "≈ 1162 N",
+        "≈ 4182 N",
+        "≈ 97 N",
+        "≈ 2323 N"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kladivo z maso 4,00 kg kroži po krožnici s polmerom 1,6 m s hitrostjo 22 m/s. Kolikšna je centripetalna sila v vrvi ($F = m v^2 / r$)? (Težo zanemarite.)",
+      "answers": [
+        "≈ 605 N",
+        "≈ 1936 N",
+        "≈ 55 N",
+        "≈ 1210 N"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kako je usmerjena centripetalna sila pri enakomernem kroženju?",
+      "answers": [
+        "V smeri gibanja (tangencialno)",
+        "Proti središču kroženja",
+        "Navpično navzdol",
+        "Stran od središča"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "krozenje",
+      "question_text": "Kaj prikazuje goniogram?",
+      "answers": [
+        "Spreminjanje kota v sklepu s časom",
+        "Električno aktivnost mišice",
+        "Temperaturo kože",
+        "Spreminjanje sile s časom"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kaj je antropometrija?",
+      "answers": [
+        "Merjenje sil reakcije podlage",
+        "Merjenje porabe kisika",
+        "Merjenje človeškega telesa in njegovih mer",
+        "Merjenje električne aktivnosti mišic"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Za kakšen namen je Alphonse Bertillon prvotno uvedel antropometrične meritve?",
+      "answers": [
+        "Za izbor vrhunskih športnikov",
+        "Za lažjo identifikacijo kriminalcev",
+        "Za izdelavo ortopedskih pripomočkov",
+        "Za načrtovanje letalskih kabin"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Koliko približno znaša zlato razmerje?",
+      "answers": [
+        "2,718",
+        "1,414",
+        "3,142",
+        "1,618"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katera vrstica podaja prvih sedem števil Fibonaccijevega zaporedja?",
+      "answers": [
+        "1, 2, 3, 5, 7, 11, 13",
+        "0, 1, 1, 2, 3, 5, 8",
+        "0, 1, 2, 4, 8, 16, 32",
+        "1, 1, 2, 4, 6, 10, 16"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Prazna plošča dolžine 1,7 m pritiska na obe podpori s silama po 25 N. Ko se nanjo uleže človek, sta sili $F_1 = 340$ N in $F_2 = 280$ N. Kako daleč od podpore 1 je težišče človeka?",
+      "answers": [
+        "≈ 0,76 m",
+        "≈ 0,94 m",
+        "≈ 0,55 m",
+        "≈ 0,85 m"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katero tkivo ima med naštetimi najmanjšo gostoto?",
+      "answers": [
+        "Maščoba (≈ 0,9 kg/l)",
+        "Lobanja (≈ 1,8 kg/l)",
+        "Mišično tkivo (≈ 1,0 kg/l)",
+        "Vsa imajo enako gostoto"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Na čem temelji merjenje telesnega volumna s pletizmografijo (Bod Pod)?",
+      "answers": [
+        "Na izpodrinjenem volumnu vode pri potopitvi",
+        "Na rentgenski absorpciji (DEXA)",
+        "Na električni prevodnosti tkiv",
+        "Na spremembah tlaka v zaprti komori (Boylov zakon)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Zakaj imajo šprinterji relativno dolge, a ne čim daljše noge?",
+      "answers": [
+        "Ker daljše noge vedno pomenijo večjo maso mišic",
+        "Predolge noge znižajo frekvenco korakov; hitrost = dolžina koraka × frekvenca koraka",
+        "Ker dolžina nog na hitrost ne vpliva",
+        "Ker dolge noge povečajo upor zraka"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katera antropometrična značilnost je pri vrhunskih plavalcih (npr. M. Phelps) prednost?",
+      "answers": [
+        "Visoko težišče in kratke roke",
+        "Relativno dolg trup, krajše noge in dolge roke",
+        "Relativno kratek trup in zelo dolge noge",
+        "Majhna telesna višina in kratke roke"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katere metode razločijo maščobno, mišično in kostno tkivo in veljajo za najsodobnejši pristop?",
+      "answers": [
+        "Hidrostatično tehtanje",
+        "Goniometrija",
+        "DEXA, CT in MRI",
+        "Antropometrični meter"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Prazna plošča dolžine 2,0 m pritiska na obe podpori s silama po 30 N. Ko se nanjo uleže človek, sta sili $F_1 = 400$ N in $F_2 = 300$ N. Kako daleč od podpore 1 je težišče človeka?",
+      "answers": [
+        "≈ 1,00 m",
+        "≈ 0,84 m",
+        "≈ 0,86 m",
+        "≈ 1,16 m"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Prazna plošča dolžine 1,8 m pritiska na obe podpori s silama po 20 N. Ko se nanjo uleže človek, sta sili $F_1 = 350$ N in $F_2 = 380$ N. Kako daleč od podpore 1 je težišče človeka?",
+      "answers": [
+        "≈ 1,29 m",
+        "≈ 0,90 m",
+        "≈ 0,86 m",
+        "≈ 0,94 m"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Prazna plošča dolžine 1,9 m pritiska na obe podpori s silama po 25 N. Ko se nanjo uleže človek, sta sili $F_1 = 420$ N in $F_2 = 260$ N. Kako daleč od podpore 1 je težišče človeka?",
+      "answers": [
+        "≈ 0,73 m",
+        "≈ 1,19 m",
+        "≈ 0,71 m",
+        "≈ 0,95 m"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "S pletizmografijo izmerimo volumen telesa 66,0 l, masa osebe je 70 kg. Kolikšna je povprečna gostota telesa?",
+      "answers": [
+        "≈ 0,943 kg/l",
+        "≈ 0,955 kg/l",
+        "≈ 1,400 kg/l",
+        "≈ 1,061 kg/l"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "S pletizmografijo izmerimo volumen telesa 79,0 l, masa osebe je 82 kg. Kolikšna je povprečna gostota telesa?",
+      "answers": [
+        "≈ 0,963 kg/l",
+        "≈ 1,300 kg/l",
+        "≈ 1,038 kg/l",
+        "≈ 0,934 kg/l"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "S pletizmografijo izmerimo volumen telesa 55,5 l, masa osebe je 60 kg. Kolikšna je povprečna gostota telesa?",
+      "answers": [
+        "≈ 1,081 kg/l",
+        "≈ 1,450 kg/l",
+        "≈ 0,925 kg/l",
+        "≈ 0,973 kg/l"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kateri somatotip ima po predavanjih višjo povprečno gostoto telesa?",
+      "answers": [
+        "Endomorf",
+        "Gostota ni odvisna od somatotipa",
+        "Ektomorf (visok, lahek)",
+        "Vsi imajo enako gostoto"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katero tkivo ima med naštetimi največjo gostoto?",
+      "answers": [
+        "Mišica",
+        "Maščoba",
+        "Lobanja (≈ 1,8 kg/l)",
+        "Krvna plazma"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Na čem temelji hidrostatično tehtanje?",
+      "answers": [
+        "Na spremembah tlaka v zaprti komori",
+        "Na potopitvi telesa v vodo in meritvi izpodrinjenega volumna",
+        "Na rentgenskih žarkih",
+        "Na električni prevodnosti"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katere podatke o telesu potrebujemo za izračun inverzne dinamike?",
+      "answers": [
+        "Porazdelitev mase, lego masnega središča in vztrajnostni moment segmentov",
+        "Samo srčni utrip",
+        "Samo telesno višino",
+        "Samo barvo kože in starost"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kako je hitrost teka povezana s korakom?",
+      "answers": [
+        "Hitrost ni odvisna od koraka",
+        "Hitrost = dolžina koraka × frekvenca koraka",
+        "Hitrost = dolžina koraka / frekvenca",
+        "Hitrost = dolžina noge × masa"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Zakaj je pri plavalcih krajša dolžina nog prednost?",
+      "answers": [
+        "Ker so krajše noge težje",
+        "Ker se poveča vzgon",
+        "Ker plavalci plavajo samo z nogami",
+        "Noge so velik vir upora; krajše noge pomenijo manj upora in lažjo lego ob površini"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Katero število je naslednje v Fibonaccijevem zaporedju 0, 1, 1, 2, 3, 5, 8, 13, …?",
+      "answers": [
+        "21",
+        "18",
+        "26",
+        "20"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kakšno je razmerje dveh zaporednih velikih števil Fibonaccijevega zaporedja (npr. 34/21)?",
+      "answers": [
+        "Približno 3,14",
+        "Približno 0,5",
+        "Natanko 2",
+        "Približno 1,618 (zlato razmerje)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kje se v praksi uporabljajo antropometrijske mere telesa?",
+      "answers": [
+        "Pri merjenju temperature",
+        "Pri analizi EKG",
+        "Samo v astronomiji",
+        "Pri oblikovanju kabin, sedežev, oblačil in pripomočkov"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kaj je slabost hidrostatičnega tehtanja?",
+      "answers": [
+        "Uporablja ionizirajoče sevanje",
+        "Je zelo natančno, a v praksi malo uporabno",
+        "Ne meri volumna",
+        "Je zelo nenatančno"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "antropometrija",
+      "question_text": "Kaj omogoča inverzna dinamika?",
+      "answers": [
+        "Merjenje telesne gostote",
+        "Neposredno merjenje mišičnih sil z elektrodami",
+        "Filtriranje signalov v frekvenčnem prostoru",
+        "Izračun sklepnih sil in navorov iz izmerjene kinematike in zunanjih sil"
+      ],
+      "correct_answer": 3,
       "points": 1,
       "image": ""
     },
@@ -610,85 +2137,358 @@
       "image": ""
     },
     {
-      "category": "kinetika",
-      "question_text": "Čemu je enak sunek sile?",
+      "category": "elastomehanika",
+      "question_text": "Na kost s prečnim presekom 5 cm² deluje tlačna sila 1500 N. Kolikšna je mehanska napetost ($\\sigma = F/S$)?",
       "answers": [
-        "Spremembi gibalne količine",
-        "Zmnožku sile in poti",
-        "Opravljenemu delu",
-        "Spremembi kinetične energije"
+        "0,3 MPa",
+        "30,0 MPa",
+        "3,0 MPa",
+        "300,0 MPa"
       ],
-      "correct_answer": 0,
-      "points": 1,
+      "correct_answer": 2,
+      "points": 2,
       "image": ""
     },
     {
-      "category": "kinetika",
-      "question_text": "Graf prikazuje silo pri udarcu boksarja v 90 kg težko vrečo. S kolikšno hitrostjo se premakne vreča po udarcu?",
+      "category": "elastomehanika",
+      "question_text": "Na kost s prečnim presekom 6 cm² deluje tlačna sila 2400 N. Kolikšna je mehanska napetost ($\\sigma = F/S$)?",
       "answers": [
-        "≈ 0,89 m/s",
-        "≈ 0,44 m/s",
-        "≈ 8,9 m/s",
-        "≈ 1,78 m/s"
+        "40,0 MPa",
+        "4,0 MPa",
+        "400,0 MPa",
+        "0,4 MPa"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Na kost s prečnim presekom 2 cm² deluje tlačna sila 800 N. Kolikšna je mehanska napetost ($\\sigma = F/S$)?",
+      "answers": [
+        "400,0 MPa",
+        "40,0 MPa",
+        "4,0 MPa",
+        "0,4 MPa"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Na kost s prečnim presekom 4 cm² deluje tlačna sila 3000 N. Kolikšna je mehanska napetost ($\\sigma = F/S$)?",
+      "answers": [
+        "7,5 MPa",
+        "750,0 MPa",
+        "75,0 MPa",
+        "0,8 MPa"
       ],
       "correct_answer": 0,
       "points": 2,
-      "image": "images/udarec_sila_cas.png"
-    },
-    {
-      "category": "kinetika",
-      "question_text": "Kaj pri analizi teka pomeni hitrost obremenjevanja (loading rate, LR)?",
-      "answers": [
-        "Hitrost teka v m/s",
-        "Čas stika stopala s podlago",
-        "Največjo silo reakcije podlage",
-        "Spremembo sile reakcije podlage na časovno enoto ($\\Delta F/\\Delta t$)"
-      ],
-      "correct_answer": 3,
-      "points": 1,
       "image": ""
     },
     {
-      "category": "kinetika",
-      "question_text": "S katero napravo neposredno merimo silo reakcije podlage pri hoji ali skoku?",
+      "category": "elastomehanika",
+      "question_text": "Na kost s prečnim presekom 3 cm² deluje tlačna sila 1200 N. Kolikšna je mehanska napetost ($\\sigma = F/S$)?",
       "answers": [
-        "Z goniometrom",
-        "S tenziometrijsko (silovno) ploščo",
-        "S pletizmografom",
-        "Z elektromiografom"
+        "4,0 MPa",
+        "400,0 MPa",
+        "0,4 MPa",
+        "40,0 MPa"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kost dolžine 30 cm se pod obremenitvijo skrči za 0,15 mm. Kolikšen je relativni raztezek (v odstotkih)?",
+      "answers": [
+        "0,050 %",
+        "0,500 %",
+        "0,069 %",
+        "0,005 %"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kost dolžine 45 cm se pod obremenitvijo skrči za 0,09 mm. Kolikšen je relativni raztezek (v odstotkih)?",
+      "answers": [
+        "0,002 %",
+        "0,020 %",
+        "0,200 %",
+        "0,027 %"
       ],
       "correct_answer": 1,
-      "points": 1,
+      "points": 2,
       "image": ""
     },
     {
-      "category": "kinetika",
-      "question_text": "Kako se po raziskavi (Scientific Reports, 2018) spremeni udarna obremenitev pri teku v močno blaženih copatih?",
+      "category": "elastomehanika",
+      "question_text": "Kost dolžine 25 cm se pod obremenitvijo skrči za 0,20 mm. Kolikšen je relativni raztezek (v odstotkih)?",
       "answers": [
-        "Poveča se togost noge in udarna obremenitev se poveča",
-        "Udarna obremenitev se izrazito zmanjša",
-        "Spremeni se le hitrost teka",
-        "Udarna obremenitev se ne spremeni"
+        "0,110 %",
+        "0,080 %",
+        "0,800 %",
+        "0,008 %"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kost dolžine 40 cm se pod obremenitvijo skrči za 0,32 mm. Kolikšen je relativni raztezek (v odstotkih)?",
+      "answers": [
+        "0,008 %",
+        "0,800 %",
+        "0,110 %",
+        "0,080 %"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Stegnenica je dolga 45 cm, njen zunanji polmer je 1,4 cm, polmer kostnega mozga 0,5 cm. Za koliko se skrči, ko podpira težo človeka z maso 80 kg? ($E = 0{,}94 \\cdot 10^{10}$ Pa)",
+      "answers": [
+        "≈ 0,037 mm",
+        "≈ 0,070 mm",
+        "≈ 0,699 mm",
+        "≈ 0,007 mm"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Stegnenica je dolga 48 cm, njen zunanji polmer je 1,3 cm, polmer kostnega mozga 0,4 cm. Za koliko se skrči, ko podpira težo človeka z maso 60 kg? ($E = 0{,}94 \\cdot 10^{10}$ Pa)",
+      "answers": [
+        "≈ 0,063 mm",
+        "≈ 0,625 mm",
+        "≈ 0,006 mm",
+        "≈ 0,034 mm"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Stegnenica je dolga 50 cm, njen zunanji polmer je 1,6 cm, polmer kostnega mozga 0,6 cm. Za koliko se skrči, ko podpira težo človeka z maso 90 kg? ($E = 0{,}94 \\cdot 10^{10}$ Pa)",
+      "answers": [
+        "≈ 0,068 mm",
+        "≈ 0,679 mm",
+        "≈ 0,035 mm",
+        "≈ 0,007 mm"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Vretence je glede na navpičnico nagnjeno za 20° in podpira težo zgornjega dela trupa $W$. Kolikšna strižna sila deluje nanj (kot delež $W$)?",
+      "answers": [
+        "≈ 0,94 $W$",
+        "≈ 0,34 $W$",
+        "≈ 0,36 $W$",
+        "≈ 0,22 $W$"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Vretence je glede na navpičnico nagnjeno za 35° in podpira težo zgornjega dela trupa $W$. Kolikšna strižna sila deluje nanj (kot delež $W$)?",
+      "answers": [
+        "≈ 0,57 $W$",
+        "≈ 0,39 $W$",
+        "≈ 0,82 $W$",
+        "≈ 0,70 $W$"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Vretence je glede na navpičnico nagnjeno za 45° in podpira težo zgornjega dela trupa $W$. Kolikšna strižna sila deluje nanj (kot delež $W$)?",
+      "answers": [
+        "≈ 0,97 $W$",
+        "≈ 0,50 $W$",
+        "≈ 1,00 $W$",
+        "≈ 0,71 $W$"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kakšne napetosti nastanejo v kosti pri upogibni obremenitvi?",
+      "answers": [
+        "Na eni strani tlačne, na nasprotni strani natezne",
+        "Samo strižne",
+        "Samo natezne",
+        "Ne nastanejo napetosti"
       ],
       "correct_answer": 0,
       "points": 1,
       "image": ""
     },
     {
-      "category": "kinetika",
-      "question_text": "Koliko so pri pristanku po navpičnem skoku (meritve košarkarjev) v povprečju znašale sile reakcije podlage?",
+      "category": "elastomehanika",
+      "question_text": "Kako imenujemo poškodbo, ki jo povzroči ena sama dovolj velika sila (npr. padec)?",
       "answers": [
-        "Približno 2-kratnik telesne teže",
-        "Približno polovico telesne teže",
-        "Več kot 5-kratnik telesne teže",
-        "Približno 1-kratnik telesne teže"
+        "Kronična poškodba, vzrok je mikrotravma",
+        "Atrofija",
+        "Akutna poškodba, vzrok je makrotravma",
+        "Stresni zlom"
       ],
       "correct_answer": 2,
       "points": 1,
       "image": ""
     },
     {
-      "category": "kinetika",
+      "category": "elastomehanika",
+      "question_text": "Kaj pomeni modul elastičnosti $E$ v zvezi $\\sigma = E \\cdot \\varepsilon$?",
+      "answers": [
+        "Prečni presek kosti",
+        "Sorazmernostni koeficient med napetostjo in relativnim raztezkom (togost materiala)",
+        "Gostoto materiala",
+        "Največjo silo pred zlomom"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kaj se zgodi s kostjo, ko obremenitev preseže zgornjo mejo?",
+      "answers": [
+        "Kost postane bolj elastična",
+        "Na obremenjenih mestih se tvori nova kost, masa in gostota kosti se povečata",
+        "Kost se začne raztapljati",
+        "Ne zgodi se nič"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Na kaj so občutljivi osteociti?",
+      "answers": [
+        "Na spremembe pretoka intersticijske tekočine skozi pore zaradi obremenitve kosti",
+        "Na električne impulze motoričnih nevronov",
+        "Na koncentracijo laktata",
+        "Na svetlobo"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Zakaj imajo profesionalni tenisači debelejši radius v dominantni roki?",
+      "answers": [
+        "Zaradi genetike",
+        "Zaradi atrofije mišic",
+        "Ponavljajoča obremenitev povzroči lokalno hipertrofijo kosti",
+        "Zaradi manjše obremenitve"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Zakaj imajo lahko plavalci manjšo mineralno gostoto kosti?",
+      "answers": [
+        "Ker plavajo v hladni vodi",
+        "Ker imajo več mišic",
+        "Ker je voda slana",
+        "Vzgon v vodi zmanjša mehansko obremenitev kosti"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kaj je značilno za način »neuporabe« pri preoblikovanju kosti?",
+      "answers": [
+        "Podaljšanje kosti",
+        "Povečanje kostne mase",
+        "Neto izguba kostne mase, povečana kostna votlina in stanjšana skorja",
+        "Kostna masa se ne spremeni"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kaj se pri viskoelastičnem tkivu zgodi z energijo, ki jo disipira viskozna komponenta?",
+      "answers": [
+        "Izgine brez sledu",
+        "Pretvori se v toploto",
+        "Pretvori se v električno energijo",
+        "Shrani se kot elastična energija"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Katera prednost viskoelastičnosti tkiv NI pravilna?",
+      "answers": [
+        "Blaženje vibracij in stabilizacija sklepov",
+        "Zaščita pred hitrimi udarnimi obremenitvami",
+        "Tkivo pri hitrem raztezanju popusti in se raztegne brez upora",
+        "Shranjevanje elastične energije pri teku"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kaj v človeškem telesu pomeni deformacija, ki preseže ultimativno točko porušitve?",
+      "answers": [
+        "Remodeliranje kosti",
+        "Hipertrofijo kosti",
+        "Zlom kosti ali pretrganje mehkega tkiva",
+        "Elastično deformacijo"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "elastomehanika",
+      "question_text": "Kateri dejavniki po predavanjih najmočneje vplivajo na gostoto kosti?",
+      "answers": [
+        "Temperatura okolja",
+        "Pusta telesna masa, mišična moč in redna vadba z utežmi",
+        "Telesna višina in rasa",
+        "Barva oči"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
       "question_text": "Oseba z maso 70 kg se povzpne za 1500 m višinske razlike. Mehansko delo (dvig težišča) predstavlja 20 % celotne porabljene energije. Približno koliko energije porabi?",
       "answers": [
         "≈ 5,2 MJ",
@@ -701,7 +2501,7 @@
       "image": ""
     },
     {
-      "category": "kinetika",
+      "category": "delo_energija",
       "question_text": "Kako je definirana moč?",
       "answers": [
         "Moč je sprememba gibalne količine",
@@ -714,7 +2514,7 @@
       "image": ""
     },
     {
-      "category": "kinetika",
+      "category": "delo_energija",
       "question_text": "Kolikšen je tipični izkoristek pretvorbe metabolne energije v mehansko delo pri človeku?",
       "answers": [
         "≈ 90 %",
@@ -727,215 +2527,176 @@
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Kaj je antropometrija?",
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 80 kg se povzpne za 1200 m višinske razlike. Mehansko delo (dvig težišča) predstavlja 20 % celotne porabljene energije. Približno koliko energije porabi?",
       "answers": [
-        "Merjenje sil reakcije podlage",
-        "Merjenje porabe kisika",
-        "Merjenje človeškega telesa in njegovih mer",
-        "Merjenje električne aktivnosti mišic"
+        "≈ 6,45 MJ",
+        "≈ 47,09 MJ",
+        "≈ 4,71 MJ",
+        "≈ 0,94 MJ"
       ],
       "correct_answer": 2,
-      "points": 1,
+      "points": 2,
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Za kakšen namen je Alphonse Bertillon prvotno uvedel antropometrične meritve?",
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 60 kg se povzpne za 1800 m višinske razlike. Mehansko delo (dvig težišča) predstavlja 25 % celotne porabljene energije. Približno koliko energije porabi?",
       "answers": [
-        "Za izbor vrhunskih športnikov",
-        "Za lažjo identifikacijo kriminalcev",
-        "Za izdelavo ortopedskih pripomočkov",
-        "Za načrtovanje letalskih kabin"
-      ],
-      "correct_answer": 1,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "diagnostika",
-      "question_text": "Koliko približno znaša zlato razmerje?",
-      "answers": [
-        "2,718",
-        "1,414",
-        "3,142",
-        "1,618"
-      ],
-      "correct_answer": 3,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "diagnostika",
-      "question_text": "Katera vrstica podaja prvih sedem števil Fibonaccijevega zaporedja?",
-      "answers": [
-        "1, 2, 3, 5, 7, 11, 13",
-        "0, 1, 1, 2, 3, 5, 8",
-        "0, 1, 2, 4, 8, 16, 32",
-        "1, 1, 2, 4, 6, 10, 16"
-      ],
-      "correct_answer": 1,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "diagnostika",
-      "question_text": "Prazna plošča dolžine 1,7 m pritiska na obe podpori s silama po 25 N. Ko se nanjo uleže človek, sta sili $F_1 = 340$ N in $F_2 = 280$ N. Kako daleč od podpore 1 je težišče človeka?",
-      "answers": [
-        "≈ 0,76 m",
-        "≈ 0,94 m",
-        "≈ 0,55 m",
-        "≈ 0,85 m"
+        "≈ 4,24 MJ",
+        "≈ 42,38 MJ",
+        "≈ 1,06 MJ",
+        "≈ 5,81 MJ"
       ],
       "correct_answer": 0,
       "points": 2,
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Katero tkivo ima med naštetimi najmanjšo gostoto?",
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 75 kg se povzpne za 1000 m višinske razlike. Mehansko delo (dvig težišča) predstavlja 20 % celotne porabljene energije. Približno koliko energije porabi?",
       "answers": [
-        "Maščoba (≈ 0,9 kg/l)",
-        "Lobanja (≈ 1,8 kg/l)",
-        "Mišično tkivo (≈ 1,0 kg/l)",
-        "Vsa imajo enako gostoto"
+        "≈ 36,79 MJ",
+        "≈ 0,74 MJ",
+        "≈ 3,68 MJ",
+        "≈ 5,04 MJ"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 70 kg se v 6,75 h povzpne za 1700 m. S kolikšno povprečno mehansko močjo je dvigovala svoje težišče?",
+      "answers": [
+        "≈ 240 W",
+        "≈ 2882 W",
+        "≈ 48 W",
+        "≈ 173 W"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 80 kg se v 3 h povzpne za 900 m. S kolikšno povprečno mehansko močjo je dvigovala svoje težišče?",
+      "answers": [
+        "≈ 65 W",
+        "≈ 235 W",
+        "≈ 327 W",
+        "≈ 3924 W"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 65 kg se v 4 h povzpne za 1200 m. S kolikšno povprečno mehansko močjo je dvigovala svoje težišče?",
+      "answers": [
+        "≈ 53 W",
+        "≈ 191 W",
+        "≈ 3188 W",
+        "≈ 266 W"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 70 kg teče po stopnicah in v 2 s dvigne težišče za 3 m. Kolikšna je povprečna moč, potrebna za dvig težišča?",
+      "answers": [
+        "≈ 4120 W",
+        "≈ 105 W",
+        "≈ 1030 W",
+        "≈ 2060 W"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 55 kg teče po stopnicah in v 5 s dvigne težišče za 4 m. Kolikšna je povprečna moč, potrebna za dvig težišča?",
+      "answers": [
+        "≈ 10 791 W",
+        "≈ 432 W",
+        "≈ 44 W",
+        "≈ 2158 W"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Oseba z maso 90 kg teče po stopnicah in v 1,5 s dvigne težišče za 2,5 m. Kolikšna je povprečna moč, potrebna za dvig težišča?",
+      "answers": [
+        "≈ 150 W",
+        "≈ 2207 W",
+        "≈ 1472 W",
+        "≈ 3311 W"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "delo_energija",
+      "question_text": "Kateri del energije se pri mišičnem delu pretvori v toploto pri izkoristku 25 %?",
+      "answers": [
+        "75 %",
+        "50 %",
+        "25 %",
+        "0 %"
       ],
       "correct_answer": 0,
       "points": 1,
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Na čem temelji merjenje telesnega volumna s pletizmografijo (Bod Pod)?",
+      "category": "delo_energija",
+      "question_text": "Kako je definirana kinetična energija?",
       "answers": [
-        "Na izpodrinjenem volumnu vode pri potopitvi",
-        "Na rentgenski absorpciji (DEXA)",
-        "Na električni prevodnosti tkiv",
-        "Na spremembah tlaka v zaprti komori (Boylov zakon)"
+        "$W_k = m v$",
+        "$W_k = m g h$",
+        "$W_k = \\frac{1}{2} m v^2$",
+        "$W_k = F t$"
       ],
-      "correct_answer": 3,
+      "correct_answer": 2,
       "points": 1,
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Zakaj imajo šprinterji relativno dolge, a ne čim daljše noge?",
+      "category": "senzorji",
+      "question_text": "S katero napravo neposredno merimo silo reakcije podlage pri hoji ali skoku?",
       "answers": [
-        "Ker daljše noge vedno pomenijo večjo maso mišic",
-        "Predolge noge znižajo frekvenco korakov; hitrost = dolžina koraka × frekvenca koraka",
-        "Ker dolžina nog na hitrost ne vpliva",
-        "Ker dolge noge povečajo upor zraka"
+        "Z goniometrom",
+        "S tenziometrijsko (silovno) ploščo",
+        "S pletizmografom",
+        "Z elektromiografom"
       ],
       "correct_answer": 1,
       "points": 1,
       "image": ""
     },
     {
-      "category": "diagnostika",
-      "question_text": "Katera antropometrična značilnost je pri vrhunskih plavalcih (npr. M. Phelps) prednost?",
+      "category": "senzorji",
+      "question_text": "Kaj meri pospeškometer?",
       "answers": [
-        "Visoko težišče in kratke roke",
-        "Relativno dolg trup, krajše noge in dolge roke",
-        "Relativno kratek trup in zelo dolge noge",
-        "Majhna telesna višina in kratke roke"
-      ],
-      "correct_answer": 1,
-      "points": 1,
-      "image": ""
-    },
-    {
-      "category": "diagnostika",
-      "question_text": "Katere metode razločijo maščobno, mišično in kostno tkivo in veljajo za najsodobnejši pristop?",
-      "answers": [
-        "Hidrostatično tehtanje",
-        "Goniometrija",
-        "DEXA, CT in MRI",
-        "Antropometrični meter"
+        "Neposredno kote v sklepih",
+        "Električno aktivnost mišic",
+        "Pospešek, iz katerega ob znani masi izračunamo silo ($F = m a$)",
+        "Temperaturo kože"
       ],
       "correct_answer": 2,
       "points": 1,
       "image": ""
     },
     {
-      "category": "registracija",
-      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo. Kolikšna je amplituda gibanja (razlika med najvišjo in najnižjo lego)?",
-      "answers": [
-        "≈ 100 cm",
-        "≈ 10 cm",
-        "≈ 5 cm",
-        "≈ 2,5 cm"
-      ],
-      "correct_answer": 2,
-      "points": 1,
-      "image": "images/tezisce_hoja.png"
-    },
-    {
-      "category": "registracija",
-      "question_text": "Iz istega grafa gibanja težišča določite kadenco hoje (en nihaj težišča ustreza enemu koraku).",
-      "answers": [
-        "240 korakov/min",
-        "90 korakov/min",
-        "60 korakov/min",
-        "120 korakov/min"
-      ],
-      "correct_answer": 3,
-      "points": 2,
-      "image": "images/tezisce_hoja.png"
-    },
-    {
-      "category": "registracija",
-      "question_text": "Dolžina koraka je 0,7 m, en korak traja 0,5 s (graf). S kolikšno hitrostjo hodi oseba?",
-      "answers": [
-        "1,4 m/s",
-        "0,7 m/s",
-        "0,35 m/s",
-        "2,8 m/s"
-      ],
-      "correct_answer": 0,
-      "points": 2,
-      "image": "images/tezisce_hoja.png"
-    },
-    {
-      "category": "registracija",
-      "question_text": "Graf prikazuje višino glave med navpičnim skokom. Koliko časa je bila oseba v zraku?",
-      "answers": [
-        "≈ 1,8 s",
-        "≈ 1,0 s",
-        "≈ 0,5 s",
-        "≈ 0,3 s"
-      ],
-      "correct_answer": 2,
-      "points": 1,
-      "image": "images/navpicni_skok.png"
-    },
-    {
-      "category": "registracija",
-      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,5 s (graf). Kolikšna je bila vzletna hitrost težišča?",
-      "answers": [
-        "≈ 4,9 m/s",
-        "≈ 9,8 m/s",
-        "≈ 2,45 m/s",
-        "≈ 1,2 m/s"
-      ],
-      "correct_answer": 2,
-      "points": 2,
-      "image": "images/navpicni_skok.png"
-    },
-    {
-      "category": "registracija",
-      "question_text": "Za približno koliko se je oseba na grafu počepnila pred odrivom?",
-      "answers": [
-        "≈ 60 cm",
-        "≈ 15 cm",
-        "≈ 30 cm",
-        "≈ 45 cm"
-      ],
-      "correct_answer": 2,
-      "points": 1,
-      "image": "images/navpicni_skok.png"
-    },
-    {
-      "category": "registracija",
+      "category": "senzorji",
       "question_text": "Kaj merimo z goniometrom?",
       "answers": [
         "Sile reakcije podlage",
@@ -948,46 +2709,436 @@
       "image": ""
     },
     {
-      "category": "registracija",
-      "question_text": "Kaj omogoča inverzna dinamika?",
+      "category": "senzorji",
+      "question_text": "Kaj velja za optične (slikovne) tehnike zajema gibanja?",
       "answers": [
-        "Merjenje telesne gostote",
-        "Neposredno merjenje mišičnih sil z elektrodami",
-        "Filtriranje signalov v frekvenčnem prostoru",
-        "Izračun sklepnih sil in navorov iz izmerjene kinematike in zunanjih sil"
+        "Merijo električni potencial na koži",
+        "Merijo neposredno sile v mišicah",
+        "Lego markerjev ali segmentov določimo iz posnetkov kamer",
+        "Delujejo samo v vodi"
       ],
-      "correct_answer": 3,
+      "correct_answer": 2,
       "points": 1,
       "image": ""
     },
     {
-      "category": "registracija",
-      "question_text": "Katere tehnologije spadajo med nosljive senzorje za analizo gibanja?",
+      "category": "senzorji",
+      "question_text": "Katera merilna naprava neposredno meri pritisk pod stopalom med hojo?",
       "answers": [
-        "Silovne plošče, vgrajene v tla",
-        "IMU, pametni vložki in pametna oblačila",
-        "Hidrostatična tehtnica in Bod Pod",
-        "MRI in CT"
+        "Termovizijska kamera",
+        "EEG kapa",
+        "Senzorji pritiska (npr. pritiskovna plošča ali vložki)",
+        "Goniometer"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Koliko so pri pristanku po navpičnem skoku (meritve košarkarjev) v povprečju znašale sile reakcije podlage?",
+      "answers": [
+        "Približno 2-kratnik telesne teže",
+        "Približno polovico telesne teže",
+        "Več kot 5-kratnik telesne teže",
+        "Približno 1-kratnik telesne teže"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Košarkar z maso 80 kg ob pristanku občuti silo reakcije podlage, ki je 5-kratnik njegove teže. Kolikšna je ta sila?",
+      "answers": [
+        "≈ 0,40 kN",
+        "≈ 3,92 kN",
+        "≈ 0,78 kN",
+        "≈ 39,24 kN"
       ],
       "correct_answer": 1,
-      "points": 1,
+      "points": 2,
       "image": ""
     },
     {
-      "category": "registracija",
-      "question_text": "Kaj je ključna ideja analize gibanja, ki sta jo uvedla Braune in Fischer?",
+      "category": "hoja_skok",
+      "question_text": "Košarkar z maso 65 kg ob pristanku občuti silo reakcije podlage, ki je 2,5-kratnik njegove teže. Kolikšna je ta sila?",
       "answers": [
-        "Telo obravnavamo kot sistem povezanih segmentov s težišči in masnimi lastnostmi",
-        "Telo obravnavamo kot eno samo togo telo brez segmentov",
-        "Gibanje opisujemo izključno kvalitativno",
-        "Merimo le električno aktivnost mišic"
+        "≈ 0,16 kN",
+        "≈ 1,59 kN",
+        "≈ 0,64 kN",
+        "≈ 15,94 kN"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Košarkar z maso 90 kg ob pristanku občuti silo reakcije podlage, ki je 3-kratnik njegove teže. Kolikšna je ta sila?",
+      "answers": [
+        "≈ 26,49 kN",
+        "≈ 2,65 kN",
+        "≈ 0,88 kN",
+        "≈ 0,27 kN"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Kaj je pokazala primerjava skoka pri metu na koš in skoka brez žoge (Struzik et al., 2014)?",
+      "answers": [
+        "Pri metu je bila moč višja in čas odriva krajši, višina skoka pa ni bila statistično različna",
+        "Skok pri metu je bil bistveno višji",
+        "Sile pri pristanku so bile zanemarljive",
+        "Skok brez žoge je bil hitrejši"
       ],
       "correct_answer": 0,
       "points": 1,
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo. Kolikšna je amplituda gibanja (razlika med najvišjo in najnižjo lego)?",
+      "answers": [
+        "≈ 100 cm",
+        "≈ 10 cm",
+        "≈ 5 cm",
+        "≈ 2,5 cm"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": "images/tezisce_hoja.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Iz istega grafa gibanja težišča določite kadenco hoje (en nihaj težišča ustreza enemu koraku).",
+      "answers": [
+        "240 korakov/min",
+        "90 korakov/min",
+        "60 korakov/min",
+        "120 korakov/min"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": "images/tezisce_hoja.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Dolžina koraka je 0,7 m, en korak traja 0,5 s (graf). S kolikšno hitrostjo hodi oseba?",
+      "answers": [
+        "1,4 m/s",
+        "0,7 m/s",
+        "0,35 m/s",
+        "2,8 m/s"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": "images/tezisce_hoja.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje višino glave med navpičnim skokom. Koliko časa je bila oseba v zraku?",
+      "answers": [
+        "≈ 1,8 s",
+        "≈ 1,0 s",
+        "≈ 0,5 s",
+        "≈ 0,3 s"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": "images/navpicni_skok.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,5 s (graf). Kolikšna je bila vzletna hitrost težišča?",
+      "answers": [
+        "≈ 4,9 m/s",
+        "≈ 9,8 m/s",
+        "≈ 2,45 m/s",
+        "≈ 1,2 m/s"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": "images/navpicni_skok.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Za približno koliko se je oseba na grafu počepnila pred odrivom?",
+      "answers": [
+        "≈ 60 cm",
+        "≈ 15 cm",
+        "≈ 30 cm",
+        "≈ 45 cm"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": "images/navpicni_skok.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,40 s. Kolikšna je bila vzletna hitrost težišča?",
+      "answers": [
+        "≈ 4,00 m/s",
+        "≈ 0,98 m/s",
+        "≈ 1,96 m/s",
+        "≈ 3,92 m/s"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,40 s. Za koliko se je dvignilo njeno težišče nad položaj ob odrivu?",
+      "answers": [
+        "≈ 20 cm",
+        "≈ 78 cm",
+        "≈ 39 cm",
+        "≈ 10 cm"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,60 s. Kolikšna je bila vzletna hitrost težišča?",
+      "answers": [
+        "≈ 5,89 m/s",
+        "≈ 2,94 m/s",
+        "≈ 1,47 m/s",
+        "≈ 6,00 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,60 s. Za koliko se je dvignilo njeno težišče nad položaj ob odrivu?",
+      "answers": [
+        "≈ 88 cm",
+        "≈ 22 cm",
+        "≈ 177 cm",
+        "≈ 44 cm"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,55 s. Kolikšna je bila vzletna hitrost težišča?",
+      "answers": [
+        "≈ 5,40 m/s",
+        "≈ 2,70 m/s",
+        "≈ 5,50 m/s",
+        "≈ 1,35 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba je bila pri navpičnem skoku v zraku 0,55 s. Za koliko se je dvignilo njeno težišče nad položaj ob odrivu?",
+      "answers": [
+        "≈ 19 cm",
+        "≈ 148 cm",
+        "≈ 74 cm",
+        "≈ 37 cm"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba z maso 70 kg pri navpičnem skoku dvigne težišče za 45 cm nad položaj ob odrivu. Kolikšna je bila njena kinetična energija tik ob odrivu?",
+      "answers": [
+        "≈ 309 J",
+        "≈ 155 J",
+        "≈ 30 902 J",
+        "≈ 32 J"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Oseba z maso 85 kg pri navpičnem skoku dvigne težišče za 35 cm nad položaj ob odrivu. Kolikšna je bila njena kinetična energija tik ob odrivu?",
+      "answers": [
+        "≈ 30 J",
+        "≈ 292 J",
+        "≈ 146 J",
+        "≈ 29 185 J"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo; en nihaj težišča ustreza enemu koraku. Dolžina koraka je 75 cm. S kolikšno hitrostjo hodi oseba?",
+      "answers": [
+        "≈ 0,80 m/s",
+        "≈ 4,50 m/s",
+        "≈ 0,45 m/s",
+        "≈ 1,25 m/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": "images/tezisce_hoja_060.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo; en nihaj težišča ustreza enemu koraku. Dolžina koraka je 80 cm. S kolikšno hitrostjo hodi oseba?",
+      "answers": [
+        "≈ 0,64 m/s",
+        "≈ 3,60 m/s",
+        "≈ 1,00 m/s",
+        "≈ 1,37 m/s"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": "images/tezisce_hoja_080.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo; en nihaj težišča ustreza enemu koraku. Dolžina koraka je 65 cm. S kolikšno hitrostjo hodi oseba?",
+      "answers": [
+        "≈ 0,77 m/s",
+        "≈ 4,68 m/s",
+        "≈ 0,33 m/s",
+        "≈ 1,30 m/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": "images/tezisce_hoja_050.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Graf prikazuje vertikalno gibanje težišča med hojo; en nihaj težišča ustreza enemu koraku. Dolžina koraka je 70 cm. S kolikšno hitrostjo hodi oseba?",
+      "answers": [
+        "≈ 4,58 m/s",
+        "≈ 0,39 m/s",
+        "≈ 0,79 m/s",
+        "≈ 1,27 m/s"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": "images/tezisce_hoja_055.png"
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "En nihaj težišča med hojo (en korak) traja 0,60 s. Kolikšna je kadenca hoje?",
+      "answers": [
+        "36 korakov/min",
+        "100 korakov/min",
+        "200 korakov/min",
+        "50 korakov/min"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "En nihaj težišča med hojo (en korak) traja 0,75 s. Kolikšna je kadenca hoje?",
+      "answers": [
+        "160 korakov/min",
+        "80 korakov/min",
+        "45 korakov/min",
+        "40 korakov/min"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Kako z ultrazvočnim merilnikom nad glavo spremljamo navpični skok?",
+      "answers": [
+        "Merimo razdaljo med senzorjem in glavo v odvisnosti od časa",
+        "Merimo EMG mečne mišice",
+        "Merimo kot v kolenu",
+        "Merimo silo pod stopali"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "V kateri fazi hoje je težišče telesa najnižje?",
+      "answers": [
+        "V fazi dvojne opore (medkorak), ko sta obe nogi na tleh",
+        "Ko je noga v sredini enojne opore",
+        "Težišče se pri hoji ne premika navpično",
+        "Med fazo leta"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Kaj je kadenca hoje?",
+      "answers": [
+        "Kot v kolenskem sklepu",
+        "Hitrost težišča v navpični smeri",
+        "Število korakov v časovni enoti (npr. korakov/min)",
+        "Dolžina enega koraka"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Kolikšna je hitrost težišča v najvišji točki navpičnega skoka?",
+      "answers": [
+        "Enaka $g$",
+        "Največja",
+        "Nič",
+        "Enaka vzletni hitrosti"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Kje je pri navpičnem skoku kinetična energija telesa največja?",
+      "answers": [
+        "Ves čas je enaka",
+        "V najnižji točki počepa",
+        "V najvišji točki leta",
+        "Tik ob odrivu (ob vzletu)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hoja_skok",
+      "question_text": "Pri navpičnem skoku merimo potencialno energijo glede na najnižjo točko počepa. Kdaj je potencialna energija nič?",
+      "answers": [
+        "Ob odrivu",
+        "Ob pristanku",
+        "V najnižji točki počepa",
+        "V najvišji točki leta"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
       "question_text": "Kolikšen delež dnevne energijske porabe v povprečju predstavlja bazalni metabolizem?",
       "answers": [
         "5–10 %",
@@ -1000,7 +3151,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Kolikšna je tipična mehanska učinkovitost skeletne mišice?",
       "answers": [
         "≈ 5 %",
@@ -1013,7 +3164,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Kaj pomeni kratica EPOC?",
       "answers": [
         "Povečana poraba kisika po vadbi",
@@ -1026,7 +3177,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Kateri energijski sistem prevladuje pri zelo kratkih, eksplozivnih obremenitvah (prvih nekaj sekund, npr. skok)?",
       "answers": [
         "Lipoliza (oksidacija maščob)",
@@ -1039,7 +3190,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Kateri proces postane prevladujoč približno med 10. in 60. sekundo intenzivne vadbe in proizvaja laktat?",
       "answers": [
         "Razpad kreatinfosfata",
@@ -1052,7 +3203,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Pri kolikšni intenzivnosti se laktatni prag običajno pojavi pri netreniranih osebah?",
       "answers": [
         "Pri 65–80 % VO₂max",
@@ -1065,7 +3216,7 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "Kaj pomeni OBLA?",
       "answers": [
         "Bazalni metabolizem",
@@ -1078,13 +3229,260 @@
       "image": ""
     },
     {
-      "category": "termoregulacija",
+      "category": "energija",
       "question_text": "V kateri enoti izražamo relativno porabo kisika VO₂, ki je primerljiva med osebami?",
       "answers": [
         "kcal/dan",
         "L/min",
         "mL/kg/min",
         "W"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Absolutna največja poraba kisika osebe z maso 70 kg je 3,5 L/min. Kolikšna je njena relativna VO₂max?",
+      "answers": [
+        "≈ 50,0 mL/kg/min",
+        "≈ 25,0 mL/kg/min",
+        "≈ 5,0 mL/kg/min",
+        "≈ 245,0 mL/kg/min"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Absolutna največja poraba kisika osebe z maso 60 kg je 4,2 L/min. Kolikšna je njena relativna VO₂max?",
+      "answers": [
+        "≈ 70,0 mL/kg/min",
+        "≈ 252,0 mL/kg/min",
+        "≈ 35,0 mL/kg/min",
+        "≈ 7,0 mL/kg/min"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Absolutna največja poraba kisika osebe z maso 80 kg je 2,8 L/min. Kolikšna je njena relativna VO₂max?",
+      "answers": [
+        "≈ 3,5 mL/kg/min",
+        "≈ 17,5 mL/kg/min",
+        "≈ 224,0 mL/kg/min",
+        "≈ 35,0 mL/kg/min"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Oseba ima VO₂max 50 mL/kg/min, njen laktatni prag je pri 60 % VO₂max. Pri kolikšni porabi kisika se pojavi laktatni prag?",
+      "answers": [
+        "≈ 50,0 mL/kg/min",
+        "≈ 60,0 mL/kg/min",
+        "≈ 20,0 mL/kg/min",
+        "≈ 30,0 mL/kg/min"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Oseba ima VO₂max 40 mL/kg/min, njen laktatni prag je pri 55 % VO₂max. Pri kolikšni porabi kisika se pojavi laktatni prag?",
+      "answers": [
+        "≈ 18,0 mL/kg/min",
+        "≈ 22,0 mL/kg/min",
+        "≈ 40,0 mL/kg/min",
+        "≈ 55,0 mL/kg/min"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Oseba ima VO₂max 65 mL/kg/min, njen laktatni prag je pri 75 % VO₂max. Pri kolikšni porabi kisika se pojavi laktatni prag?",
+      "answers": [
+        "≈ 48,8 mL/kg/min",
+        "≈ 65,0 mL/kg/min",
+        "≈ 16,2 mL/kg/min",
+        "≈ 75,0 mL/kg/min"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Bazalni metabolizem osebe je 7000 kJ na dan. Dolgotrajno zvišanje porabe po vadbi (EPOC) znaša 5 % RMR. Koliko dodatne energije to pomeni na dan?",
+      "answers": [
+        "≈ 6650 kJ",
+        "≈ 3500 kJ",
+        "≈ 1400 kJ",
+        "≈ 350 kJ"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Bazalni metabolizem osebe je 8000 kJ na dan. Dolgotrajno zvišanje porabe po vadbi (EPOC) znaša 10 % RMR. Koliko dodatne energije to pomeni na dan?",
+      "answers": [
+        "≈ 1096 kJ",
+        "≈ 800 kJ",
+        "≈ 7200 kJ",
+        "≈ 8000 kJ"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Bazalni metabolizem osebe je 6500 kJ na dan. Dolgotrajno zvišanje porabe po vadbi (EPOC) znaša 8 % RMR. Koliko dodatne energije to pomeni na dan?",
+      "answers": [
+        "≈ 5200 kJ",
+        "≈ 812 kJ",
+        "≈ 5980 kJ",
+        "≈ 520 kJ"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Katera metoda se najpogosteje uporablja za merjenje porabe energije med fizično aktivnostjo?",
+      "answers": [
+        "Goniometrija",
+        "Indirektna kalorimetrija (meritev VO₂)",
+        "Elektromiografija",
+        "Direktna termometrija"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Zakaj je kisik nujen za aerobno tvorbo ATP?",
+      "answers": [
+        "Je končni sprejemnik elektronov v dihalni verigi",
+        "Je gorivo za mišice",
+        "Neposredno pretvori laktat v ATP",
+        "Zniža temperaturo mišice"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Koliko časa po 30–40 minutni vadbi je lahko povišan metabolizem v mirovanju?",
+      "answers": [
+        "Do 2 tedna",
+        "Ni povišan",
+        "Le 5 minut",
+        "Do 48 ur"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Kolikšen del dnevne porabe energije predstavlja prehranjevanje, prebava in presnova hrane?",
+      "answers": [
+        "50–70 %",
+        "5–10 %",
+        "Pod 1 %",
+        "30–40 %"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "V katerem časovnem obdobju kreatinfosfat prevzame glavno energijsko oskrbo?",
+      "answers": [
+        "V 2–8 sekundah",
+        "V 10–60 sekundah",
+        "Po 20–30 minutah",
+        "Po 1 uri"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Kateri vir energije je najpomembnejši pri intenzivnem delu, ki traja 1–5 minut?",
+      "answers": [
+        "Glukoneogeneza",
+        "Mišična glikogenoliza",
+        "Razpad ATP",
+        "Lipoliza"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Po približno koliko časa vadbe prevlada oksidacija maščob (lipoliza)?",
+      "answers": [
+        "Po 1 minuti",
+        "Nikoli ne prevlada",
+        "Po 5 sekundah",
+        "Po 20–30 minutah"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Pri kolikšni intenzivnosti se laktatni prag pojavi pri treniranih osebah?",
+      "answers": [
+        "Pri 50–60 % VO₂max",
+        "Pri 20–30 % VO₂max",
+        "Pri 100 % VO₂max",
+        "Pri 65–80 % VO₂max"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Katera prilagoditev NI značilna za aerobni trening?",
+      "answers": [
+        "Večja aerobna zmogljivost vlaken tipa I",
+        "Zmanjšanje števila kapilar na mišično vlakno",
+        "Več mitohondrijev",
+        "Več mioglobina"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "energija",
+      "question_text": "Kakšna je razlika v dnevni porabi energije za fizično aktivnost med izrazito sedentarno osebo in vrhunskim športnikom?",
+      "answers": [
+        "Sedentarna oseba porabi več",
+        "Približno 2-krat več",
+        "Približno 500 kJ proti do 15 000 kJ (30-krat več)",
+        "Ni razlike"
       ],
       "correct_answer": 2,
       "points": 1,
@@ -1166,6 +3564,539 @@
       ],
       "correct_answer": 0,
       "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Med vadbo s kože izhlapi 500 g znoja. Koliko toplote telo pri tem odda? (Izhlapevanje 1 g vode odvzame ≈ 2,4 kJ.)",
+      "answers": [
+        "≈ 0,21 MJ",
+        "≈ 12,00 MJ",
+        "≈ 0,29 MJ",
+        "≈ 1,20 MJ"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Med vadbo s kože izhlapi 750 g znoja. Koliko toplote telo pri tem odda? (Izhlapevanje 1 g vode odvzame ≈ 2,4 kJ.)",
+      "answers": [
+        "≈ 1,80 MJ",
+        "≈ 0,31 MJ",
+        "≈ 18,00 MJ",
+        "≈ 0,43 MJ"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Med vadbo s kože izhlapi 1200 g znoja. Koliko toplote telo pri tem odda? (Izhlapevanje 1 g vode odvzame ≈ 2,4 kJ.)",
+      "answers": [
+        "≈ 0,70 MJ",
+        "≈ 2,88 MJ",
+        "≈ 28,80 MJ",
+        "≈ 0,50 MJ"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "S kakšno natančnostjo se pri zdravem človeku ohranja temperatura sredice telesa?",
+      "answers": [
+        "±5 °C",
+        "±0,6 °C",
+        "±0,01 °C",
+        "±3 °C"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj pomeni, da smo ljudje homeotermi in endotermi?",
+      "answers": [
+        "Nimamo termoregulacije",
+        "Toploto dobimo samo iz okolja",
+        "Temperatura nam sledi okolju",
+        "Imamo stalno telesno temperaturo in proizvajamo lastno metabolno toploto"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kateri odziv NI značilen, ko je telesu prevroče?",
+      "answers": [
+        "Polaganje dlak",
+        "Vazodilatacija kožnih žil",
+        "Drgetanje mišic",
+        "Potenje"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Koliko toplote telo izgubi s kondukcijo ob neposrednem stiku s predmeti?",
+      "answers": [
+        "Približno 3 %",
+        "Približno 90 %",
+        "Približno 15 %",
+        "Približno 60 %"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je značilno za hudo hipotermijo?",
+      "answers": [
+        "Temperatura jedra 32–35 °C",
+        "Temperatura jedra pod 28 °C",
+        "Temperatura jedra nad 38 °C",
+        "Temperatura jedra 35–37 °C"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Koliko znoja človek v povprečju proizvede na dan (v mirovanju)?",
+      "answers": [
+        "Približno 0,75 L",
+        "Približno 5 L",
+        "Približno 0,05 L",
+        "Približno 10 L"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je pokazala raziskava o zaužitju ledene brozge pred tekom v vročini (Siegel et al., 2010)?",
+      "answers": [
+        "Ni imela nobenega vpliva",
+        "Podaljšala je čas teka do izčrpanosti",
+        "Skrajšala je čas teka",
+        "Povzročila je hipotermijo"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj se po dolgotrajnem ležanju (bed rest) zgodi z mikrocirkulacijo kože?",
+      "answers": [
+        "Bistveno se zmanjša, termoregulacija med vadbo je slabša",
+        "Bistveno se poveča",
+        "Koža se ne poti več nikoli",
+        "Ne spremeni se"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je kriokomora?",
+      "answers": [
+        "Komora za merjenje volumna telesa",
+        "Sauna z visoko vlago",
+        "Naprava, ki z zelo nizkimi temperaturami (npr. tekoči dušik) hladi telo",
+        "Naprava za merjenje VO₂"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kateri organi proizvedejo največ toplote v mirovanju?",
+      "answers": [
+        "Koža",
+        "Globlje ležeči organi (jetra, možgani, srce)",
+        "Kosti okončin",
+        "Lasje in nohti"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je termoregulacija?",
+      "answers": [
+        "Proizvajanje toplote izključno med telesno vadbo",
+        "Merjenje telesne temperature s termometrom",
+        "Prilagajanje telesne temperature temperaturi okolja",
+        "Sposobnost organizma, da ohranja telesno temperaturo v določenih mejah kljub spremembam temperature okolja"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Okoli katere vrednosti je stalna telesna temperatura človeka?",
+      "answers": [
+        "Okoli 33 °C",
+        "Okoli 35 °C",
+        "Okoli 39 °C",
+        "Okoli 37 °C"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je glavni mehanizem proizvodnje toplote v človeškem telesu?",
+      "answers": [
+        "Trenje v sklepih",
+        "Izhlapevanje znoja",
+        "Sevanje iz okolice",
+        "Presnova (metabolizem)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je metabolizem?",
+      "answers": [
+        "Vsota vseh kemičnih reakcij v telesu, v katerih se sprošča energija",
+        "Izločanje potu skozi kožo",
+        "Samo prebava hrane v prebavilih",
+        "Krčenje skeletnih mišic"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Ravnovesje katerih dveh procesov mora telo ves čas vzdrževati, da ohranja homeostazo telesne temperature?",
+      "answers": [
+        "Vnosa in izločanja vode",
+        "Vdiha in izdiha",
+        "Krčenja in sproščanja mišic",
+        "Proizvajanja in izgube toplote"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Katere mišice ob mrazu postavijo dlake pokonci?",
+      "answers": [
+        "Mimične mišice obraza",
+        "Mišice naježevalke (musculus arrector pili)",
+        "Mišice zapiralke",
+        "Gladke mišice žilne stene"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj se zgodi s tvorbo znoja, ko je telesu prehladno?",
+      "answers": [
+        "Tvorba znoja se ne spremeni",
+        "Tvorba znoja se poveča",
+        "Znoj se začne tvoriti samo na dlaneh",
+        "Znoj se preneha tvoriti"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kako telo poveča tvorbo toplote, ko mu je prehladno?",
+      "answers": [
+        "Z drgetanjem mišic in pospešenim metabolizmom (npr. rjavo maščevje)",
+        "Z vazodilatacijo kožnih žil",
+        "S povečanim potenjem",
+        "S polaganjem dlak ob kožo"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj omogoči razširitev kožnih žil (vazodilatacija), ko je telesu prevroče?",
+      "answers": [
+        "Prenehanje potenja",
+        "Drgetanje mišic",
+        "Manjši pretok krvi skozi kožo in ohranjanje toplote v jedru",
+        "Večji pretok krvi skozi kožo in oddajanje toplote s konvekcijo in kondukcijo"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Katere žleze izločajo znoj?",
+      "answers": [
+        "Eksokrine žleze (žleze z zunanjim izločanjem) v koži",
+        "Žleze slinavke",
+        "Ščitnica",
+        "Endokrine žleze"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kolikšen delež toplote telo približno odda s kondukcijo ob neposrednem stiku z zrakom?",
+      "answers": [
+        "Približno 90 %",
+        "Približno 15 %",
+        "Približno 3 %",
+        "Približno 60 %"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kdaj telo izgublja toploto s konvekcijo?",
+      "answers": [
+        "Samo pri izhlapevanju znoja",
+        "Samo s sevanjem v okolico",
+        "Samo ob dotiku s hladnim predmetom",
+        "Ko zračni tokovi odpihnejo segreto plast zraka tik ob telesu"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Sedeča gola oseba v mirovanju odda 100 W toplote. Približno koliko od tega odda s sevanjem?",
+      "answers": [
+        "≈ 60 W",
+        "≈ 15 W",
+        "≈ 100 W",
+        "≈ 3 W"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je vročina (zvišana temperatura jedra) pri okužbi?",
+      "answers": [
+        "Posledica premajhnega vnosa tekočine",
+        "Okvara termoregulacije brez fiziološkega pomena",
+        "Del obrambnega odziva, ki vključuje akutne reaktante vnetja ter endokrini in imunski sistem",
+        "Posledica pretiranega drgetanja mišic"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Po približno koliko dneh mine vročina pri najpogostejših virusnih okužbah?",
+      "answers": [
+        "Po približno štirih dneh",
+        "Po približno dveh tednih",
+        "Po enem mesecu",
+        "Po enem dnevu"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "V katerem razponu je temperatura jedra pri blagi hipotermiji?",
+      "answers": [
+        "28–32 °C",
+        "Pod 28 °C",
+        "32–35 °C",
+        "35–37 °C"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "V katerem razponu je temperatura jedra pri srednji hipotermiji?",
+      "answers": [
+        "28–32 °C",
+        "32–35 °C",
+        "35–37 °C",
+        "Pod 28 °C"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kolikšna je najnižja izmerjena temperatura jedra pri človeku, ki so ga uspešno oživili?",
+      "answers": [
+        "5 °C",
+        "13 °C",
+        "20 °C",
+        "28 °C"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je eden najpogostejših vzrokov smrti zaradi hipotermije?",
+      "answers": [
+        "Prekomerno potenje",
+        "Izpostavljenost mrazu v kombinaciji z alkoholom",
+        "Vadba v vročem okolju",
+        "Kopanje v topli vodi"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Po približno koliko časa v vodi s temperaturo 0 °C nastopi smrt zaradi podhladitve?",
+      "answers": [
+        "Po približno 1 minuti",
+        "Po približno 15 minutah",
+        "Po približno 4 urah",
+        "Po približno 1 uri"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Po približno koliko časa v vodi s temperaturo 10 °C nastopi smrt zaradi podhladitve?",
+      "answers": [
+        "Po približno 15 minutah",
+        "Po približno 2 minutah",
+        "Po približno 1 dnevu",
+        "Po približno 1 uri"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj je terapevtska hipotermija?",
+      "answers": [
+        "Zniževanje vročine z antibiotiki",
+        "Umetno povzročena, reverzibilna hipotermija v nadzorovanem kliničnem okolju",
+        "Hlajenje kože z ledom po športni poškodbi",
+        "Nenamerna podhladitev ob nesreči v gorah"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Ali je telesna temperatura zdravega človeka čez dan stalna?",
+      "answers": [
+        "Da, čez dan se ne spremeni niti za 0,01 °C",
+        "Ne, temperatura tekom dneva niha v ozkem območju",
+        "Da, spreminja se samo med vadbo",
+        "Ne, čez dan niha za več kot 5 °C"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj se zgodi s temperaturo jedra med intenzivno telesno aktivnostjo?",
+      "answers": [
+        "Naraste, ker mišično delo spremlja velika tvorba toplote",
+        "Ostane natanko enaka",
+        "Pade, ker potenje odvede vso toploto",
+        "Naraste samo v hladnem okolju"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj so spremljali Duffield in sodelavci (2009) pri igralcih avstralskega nogometa v toplih razmerah?",
+      "answers": [
+        "Temperaturo jedra in pretečeno razdaljo med tekmo",
+        "Gostoto kosti pred in po sezoni",
+        "VO₂max v laboratoriju",
+        "EMG mečne mišice med šprintom"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Kaj se po dolgotrajnem počitku (Lee et al., 2002) zgodi s telesno temperaturo in srčnim utripom med vadbo?",
+      "answers": [
+        "Oba ostaneta nespremenjena",
+        "Telesna temperatura je nižja, srčni utrip zelo povišan",
+        "Telesna temperatura je višja, srčni utrip rahlo povišan",
+        "Telesna temperatura je nižja, srčni utrip znižan"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Za kaj se uporablja krioterapija?",
+      "answers": [
+        "Za povečanje gostote kosti",
+        "Za merjenje porabe kisika",
+        "Za dvig telesne temperature pred tekmovanjem",
+        "Za lajšanje bolečin, zmanjšanje vnetij in hitrejše okrevanje po poškodbah"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "termoregulacija",
+      "question_text": "Vojaki so opravili pohod v treh 45-minutnih sklopih hoje s 15- in 30-minutnim odmorom (Lim et al., 2008). Koliko je trajal pohod skupaj z odmori?",
+      "answers": [
+        "165 minut",
+        "180 minut",
+        "135 minut",
+        "150 minut"
+      ],
+      "correct_answer": 1,
+      "points": 2,
       "image": ""
     },
     {
@@ -1351,6 +4282,292 @@
       "image": ""
     },
     {
+      "category": "misice",
+      "question_text": "Mišična vlakna pernate mišice ustvarijo silo $F_f = 200$ N in s kito oklepajo kot 30°. Kolikšna je sila v kiti $F_t$?",
+      "answers": [
+        "≈ 100 N",
+        "≈ 173 N",
+        "≈ 200 N",
+        "≈ 231 N"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišična vlakna pernate mišice ustvarijo silo $F_f = 150$ N in s kito oklepajo kot 45°. Kolikšna je sila v kiti $F_t$?",
+      "answers": [
+        "≈ 212 N",
+        "≈ 106 N",
+        "≈ 145 N",
+        "≈ 150 N"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišična vlakna pernate mišice ustvarijo silo $F_f = 80$ N in s kito oklepajo kot 20°. Kolikšna je sila v kiti $F_t$?",
+      "answers": [
+        "≈ 27 N",
+        "≈ 85 N",
+        "≈ 80 N",
+        "≈ 75 N"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišična vlakna pernate mišice ustvarijo silo $F_f = 300$ N in s kito oklepajo kot 60° (slika). Kolikšna je sila v kiti $F_t$?",
+      "answers": [
+        "≈ 600 N",
+        "≈ 260 N",
+        "≈ 300 N",
+        "≈ 150 N"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": "images/pernata_misica.png"
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišica pri krčenju razvija silo 1500 N, hitrost skrajševanja je 0,8 m/s. Kolikšna je njena mehanska moč ($P = F v$)?",
+      "answers": [
+        "≈ 120 W",
+        "≈ 1875 W",
+        "≈ 11 772 W",
+        "≈ 1200 W"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišica pri krčenju razvija silo 900 N, hitrost skrajševanja je 1,5 m/s. Kolikšna je njena mehanska moč ($P = F v$)?",
+      "answers": [
+        "≈ 1350 W",
+        "≈ 600 W",
+        "≈ 13 244 W",
+        "≈ 135 W"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Mišica pri krčenju razvija silo 2000 N, hitrost skrajševanja je 0,4 m/s. Kolikšna je njena mehanska moč ($P = F v$)?",
+      "answers": [
+        "≈ 80 W",
+        "≈ 800 W",
+        "≈ 5000 W",
+        "≈ 7848 W"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj velja za srčno mišico?",
+      "answers": [
+        "Je pod zavestnim nadzorom",
+        "Je enaka gladki mišici",
+        "Nima kontraktilnih elementov",
+        "Po zgradbi je podobna skeletni, po delovanju (nezavedno) pa gladki mišici"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj zagotavlja vzporedna elastična komponenta mišice (PEC)?",
+      "answers": [
+        "Električno vzdražnost",
+        "Shranjevanje energije v tetivah",
+        "Upor pri pasivnem raztezanju mišice; zagotavljajo jo mišične membrane",
+        "Sintezo ATP"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj je vzdražnost mišice?",
+      "answers": [
+        "Sposobnost potiskanja kosti",
+        "Sposobnost oddajanja toplote",
+        "Sposobnost delitve vlaken",
+        "Sposobnost odziva na dražljaj"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj poveča vzdržljivostni trening v mišičnih vlaknih?",
+      "answers": [
+        "Oksidativno sposobnost, gostoto mitohondrijev in kapilarnost",
+        "Delež hitrih vlaken",
+        "Samo premer vlaken",
+        "Število motoričnih nevronov"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj je hiperplazija mišice?",
+      "answers": [
+        "Zmanjšanje mišične mase",
+        "Povečanje premera vlaken",
+        "Povečanje števila mišičnih vlaken",
+        "Vnetje mišice"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj povzroča prehodno hipertrofijo med vadbo ali takoj po njej?",
+      "answers": [
+        "Kopičenje tekočine iz plazme v medceličnem in znotrajceličnem prostoru",
+        "Nove kosti",
+        "Nova mišična vlakna",
+        "Kopičenje maščobe"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kateri znak NI značilen za zakasnelo mišično bolečino (DOMS)?",
+      "answers": [
+        "Oteklina",
+        "Izguba mišične moči",
+        "Povečan razpon gibanja",
+        "Povečana koncentracija kreatin kinaze v krvi"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kakšen je delež počasnih (ST) vlaken pri tekačih na dolge proge (moški)?",
+      "answers": [
+        "Približno 100 %",
+        "Približno 79 %",
+        "Približno 47 %",
+        "Približno 24 %"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj velja za vlakna znotraj ene motorične enote?",
+      "answers": [
+        "Vsa so istega tipa in se odzivajo po načelu »vse ali nič«",
+        "Odzivajo se postopno",
+        "So različnih tipov",
+        "Vsako vlakno ima svoj nevron"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kakšne motorične enote nadzorujejo finomotorične gibe?",
+      "answers": [
+        "Motorične enote ne sodelujejo",
+        "Velike, z veliko vlakni",
+        "Samo gladke mišice",
+        "Majhne, z malo mišičnimi vlakni"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kaj se zgodi z napetostjo vlakna, ko se tetanus podaljšuje?",
+      "answers": [
+        "Napetost neprestano narašča",
+        "Zaradi utrujenosti napetost postopno pada",
+        "Ni spremembe",
+        "Vlakno se podaljša"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kako se spremeni največja sila mišice, ko se hitrost skrajševanja povečuje?",
+      "answers": [
+        "Zmanjšuje se",
+        "Ostane enaka",
+        "Povečuje se",
+        "Najprej pada, nato raste do neskončnosti"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Pri katerem tipu krčenja lahko mišica razvije največjo silo?",
+      "answers": [
+        "Pri vseh enako",
+        "Pri popolnoma sproščeni mišici",
+        "Pri koncentričnem krčenju pri največji hitrosti",
+        "Pri ekscentričnem krčenju"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Po kateri poti potuje signal pri patelarnem refleksu?",
+      "answers": [
+        "Možgani → senzorični nevron → koža",
+        "Kvadriceps → možgani → srce",
+        "Hrbtenjača → kosti → tetiva",
+        "Senzorični nevron → hrbtenjača → motorični nevron → kvadriceps"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "misice",
+      "question_text": "Kakšen je pri ekscentričnem krčenju gib v sklepu glede na neto navor mišice?",
+      "answers": [
+        "Gib je pravokoten na navor",
+        "Gib je v isti smeri kot navor",
+        "Giba ni",
+        "Gib je v nasprotni smeri od neto navora mišice"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
       "category": "emg",
       "question_text": "Kaj je najmanjša enota živčno-mišičnega sistema, ki jo lahko nadzoruje centralni živčni sistem?",
       "answers": [
@@ -1391,6 +4608,201 @@
     },
     {
       "category": "emg",
+      "question_text": "Za kaj se elektromiografija NE uporablja?",
+      "answers": [
+        "Za neposredno merjenje telesne gostote",
+        "Za študije mišičnih odzivov v ergonomiji",
+        "Za optimizacijo treninga in rehabilitacije",
+        "Za ocenjevanje mišične zmogljivosti"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Akcijski potencial v eni točki mišičnega vlakna traja 2 ms in po vlaknu potuje s hitrostjo 4 m/s. Kolikšen del vlakna je v vsakem trenutku vzdražen ($L = T \\cdot v$)?",
+      "answers": [
+        "≈ 1 mm",
+        "≈ 80 mm",
+        "≈ 2 mm",
+        "≈ 8 mm"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Akcijski potencial v eni točki mišičnega vlakna traja 3 ms in po vlaknu potuje s hitrostjo 5 m/s. Kolikšen del vlakna je v vsakem trenutku vzdražen ($L = T \\cdot v$)?",
+      "answers": [
+        "≈ 15 mm",
+        "≈ 2 mm",
+        "≈ 21 mm",
+        "≈ 150 mm"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Akcijski potencial v eni točki mišičnega vlakna traja 2 ms in po vlaknu potuje s hitrostjo 3 m/s. Kolikšen del vlakna je v vsakem trenutku vzdražen ($L = T \\cdot v$)?",
+      "answers": [
+        "≈ 60 mm",
+        "≈ 2 mm",
+        "≈ 1 mm",
+        "≈ 6 mm"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kaj v resnici meri elektroda pri EMG?",
+      "answers": [
+        "Koncentracijo kalcija",
+        "Silo v mišici",
+        "Akcijski potencial znotraj celice (−80 do +30 mV)",
+        "Zunajcelični potencial v okolici vlaken (reda µV do mV)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kako dolgo približno traja akcijski potencial v eni točki mišičnega vlakna?",
+      "answers": [
+        "Približno 2 s",
+        "Približno 2 ms",
+        "Približno 0,2 µs",
+        "Približno 200 ms"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "S kolikšno hitrostjo približno potuje akcijski potencial po mišičnem vlaknu?",
+      "answers": [
+        "Približno 0,04 m/s",
+        "Približno 4 m/s",
+        "S svetlobno hitrostjo",
+        "Približno 400 m/s"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kje na vlaknu nastane signal, ki ga zazna EMG elektroda?",
+      "answers": [
+        "Samo v tetivi",
+        "Na enakomerno polariziranem delu membrane",
+        "V kosti",
+        "Tam, kjer se napetost vzdolž vlakna spreminja (naraščajoči in padajoči del AP)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kakšen val nastane, ko akcijski potencial pripotuje do elektrode, gre pod njo in odide?",
+      "answers": [
+        "Sinusni signal s frekvenco 50 Hz",
+        "Konstanten signal",
+        "En sam ozek pozitiven vrh",
+        "Dvo- do trifazni val"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Zakaj ima površinski EMG nižje frekvence kot igelni EMG?",
+      "answers": [
+        "Ker površinske elektrode merijo samo eno vlakno",
+        "Ker je koža prevodnik višjih frekvenc",
+        "Ker površinski EMG meri temperaturo",
+        "Tkivo med vlaknom in elektrodo deluje kot nizkoprepustni filter"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kaj se z utrujenostjo zgodi s spektrom EMG signala?",
+      "answers": [
+        "Signal izgine",
+        "Mediana frekvenca naraste",
+        "Spekter se ne spremeni",
+        "Mediana frekvenca pade, ker AP potuje počasneje"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kaj je površinski EMG signal?",
+      "answers": [
+        "Vsota potencialov vseh aktivnih motoričnih enot pod elektrodo",
+        "Akcijski potencial živca v možganih",
+        "Mehanska sila mišice",
+        "Potencial enega samega vlakna"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kakšen je EMG signal pri obolelem vlaknu s širšim profilom akcijskega potenciala?",
+      "answers": [
+        "Manjši in daljši",
+        "Enak kot pri zdravem",
+        "Popolnoma ravna črta",
+        "Večji in krajši"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Za kaj se uporablja EMG?",
+      "answers": [
+        "Za merjenje telesne temperature",
+        "Za oceno mišične aktivnosti, optimizacijo treninga in rehabilitacije ter ergonomske študije",
+        "Za določanje krvne skupine",
+        "Za merjenje gostote kosti"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "emg",
+      "question_text": "Kateri ioni pri elektromehanski sklopitvi sprožijo krčenje mišičnega vlakna?",
+      "answers": [
+        "Kalcijevi ioni (Ca²⁺), sproščeni iz sarkoplazemskega retikuluma",
+        "Natrijevi ioni (Na⁺), ki vstopijo med depolarizacijo",
+        "Kalijevi ioni (K⁺), ki izstopijo med repolarizacijo",
+        "Kloridni ioni (Cl⁻) iz zunajceličnega prostora"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "signali",
       "question_text": "Signal je vsota treh sinusov: $x = \\sin(2\\pi t) + \\sin(10\\pi t) + \\sin(0{,}5\\pi t)$. Pri katerih frekvencah so vrhovi v njegovem spektru (slika)?",
       "answers": [
         "0,25 Hz, 1 Hz in 5 Hz",
@@ -1403,7 +4815,7 @@
       "image": "images/spekter.png"
     },
     {
-      "category": "emg",
+      "category": "signali",
       "question_text": "Kateri filter iz signala s spektra na sliki ohrani samo komponento pri 1 Hz?",
       "answers": [
         "Visokoprepustni filter z mejo 0,5 Hz",
@@ -1416,7 +4828,7 @@
       "image": "images/spekter.png"
     },
     {
-      "category": "emg",
+      "category": "signali",
       "question_text": "Kaj odstrani visokoprepustni filter?",
       "answers": [
         "Počasne komponente (npr. lezenje bazne linije)",
@@ -1429,7 +4841,7 @@
       "image": ""
     },
     {
-      "category": "emg",
+      "category": "signali",
       "question_text": "Kaj naredi nizkoprepustni filter?",
       "answers": [
         "Poveča frekvenco vzorčenja",
@@ -1442,7 +4854,7 @@
       "image": ""
     },
     {
-      "category": "emg",
+      "category": "signali",
       "question_text": "Zakaj pri EMG signalih običajno uporabimo pasovno filtracijo?",
       "answers": [
         "Ker spremeni signal iz časovnega v prostorski prostor",
@@ -1455,7 +4867,7 @@
       "image": ""
     },
     {
-      "category": "emg",
+      "category": "signali",
       "question_text": "Kako deluje glajenje s povprečenjem sosednjih točk (NN averaging)?",
       "answers": [
         "Točke razvrstimo po velikosti",
@@ -1468,13 +4880,637 @@
       "image": ""
     },
     {
-      "category": "emg",
-      "question_text": "Za kaj se elektromiografija NE uporablja?",
+      "category": "signali",
+      "question_text": "Kolikšna je frekvenca signala $x = \\sin(4\\pi t)$ ($t$ v sekundah)?",
       "answers": [
-        "Za neposredno merjenje telesne gostote",
-        "Za študije mišičnih odzivov v ergonomiji",
-        "Za optimizacijo treninga in rehabilitacije",
-        "Za ocenjevanje mišične zmogljivosti"
+        "2,00 Hz",
+        "0,64 Hz",
+        "4,00 Hz",
+        "12,57 Hz"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kolikšna je frekvenca signala $x = \\sin(6\\pi t)$ ($t$ v sekundah)?",
+      "answers": [
+        "18,85 Hz",
+        "6,00 Hz",
+        "3,00 Hz",
+        "0,95 Hz"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kolikšna je frekvenca signala $x = \\sin(\\pi t)$ ($t$ v sekundah)?",
+      "answers": [
+        "0,16 Hz",
+        "3,14 Hz",
+        "0,50 Hz",
+        "1,00 Hz"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kolikšna je frekvenca signala $x = \\sin(20\\pi t)$ ($t$ v sekundah)?",
+      "answers": [
+        "3,18 Hz",
+        "20,00 Hz",
+        "62,83 Hz",
+        "10,00 Hz"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kolikšna je frekvenca signala $x = \\sin(0{,}2\\pi t)$ ($t$ v sekundah)?",
+      "answers": [
+        "0,20 Hz",
+        "0,03 Hz",
+        "0,10 Hz",
+        "0,63 Hz"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kaj opisuje frekvenčni (Fourierjev) spekter signala?",
+      "answers": [
+        "Število vzorcev",
+        "Zastopanost posameznih frekvenc v signalu",
+        "Potek signala s časom",
+        "Največjo amplitudo signala"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kaj je pasovni filter?",
+      "answers": [
+        "Filter, ki odstrani vse frekvence",
+        "Filter, ki prepušča samo enosmerno komponento",
+        "Filter, ki prepušča le frekvence v izbranem pasu",
+        "Filter, ki ojača šum"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "signali",
+      "question_text": "Kaj označujeta mediana in povprečna frekvenca v analizi EMG spektra (npr. Angelova et al., 2018)?",
+      "answers": [
+        "Največjo silo mišice",
+        "Število motoričnih enot",
+        "Značilni frekvenci spektra moči, uporabni za primerjavo mišic in utrujenosti",
+        "Hitrost giba v komolcu"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Povprečni RR interval je 800 ms. Kolikšna je povprečna srčna frekvenca?",
+      "answers": [
+        "8 utripov/min",
+        "80 utripov/min",
+        "38 utripov/min",
+        "75 utripov/min"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Povprečni RR interval je 1000 ms. Kolikšna je povprečna srčna frekvenca?",
+      "answers": [
+        "60 utripov/min",
+        "6 utripov/min",
+        "100 utripov/min",
+        "30 utripov/min"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Povprečni RR interval je 750 ms. Kolikšna je povprečna srčna frekvenca?",
+      "answers": [
+        "75 utripov/min",
+        "40 utripov/min",
+        "80 utripov/min",
+        "8 utripov/min"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Povprečni RR interval je 600 ms. Kolikšna je povprečna srčna frekvenca?",
+      "answers": [
+        "50 utripov/min",
+        "100 utripov/min",
+        "10 utripov/min",
+        "60 utripov/min"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Povprečni RR interval je 1200 ms. Kolikšna je povprečna srčna frekvenca?",
+      "answers": [
+        "50 utripov/min",
+        "25 utripov/min",
+        "120 utripov/min",
+        "5 utripov/min"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Srčna frekvenca je 50 utripov/min. Kolikšen je povprečni RR interval?",
+      "answers": [
+        "≈ 500 ms",
+        "≈ 200 ms",
+        "≈ 120 ms",
+        "≈ 1200 ms"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Srčna frekvenca je 72 utripov/min. Kolikšen je povprečni RR interval?",
+      "answers": [
+        "≈ 83 ms",
+        "≈ 833 ms",
+        "≈ 139 ms",
+        "≈ 720 ms"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Srčna frekvenca je 90 utripov/min. Kolikšen je povprečni RR interval?",
+      "answers": [
+        "≈ 111 ms",
+        "≈ 667 ms",
+        "≈ 67 ms",
+        "≈ 900 ms"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 800, 820, 790, 830, 810 ms. Kolikšna je RMSSD (koren povprečja kvadratov razlik zaporednih intervalov)?",
+      "answers": [
+        "≈ 28,7 ms",
+        "≈ 15,8 ms",
+        "≈ 16,5 ms",
+        "≈ 57,4 ms"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 800, 820, 790, 830, 810 ms. Kolikšen je pNN50 (delež zaporednih razlik, večjih od 50 ms)?",
+      "answers": [
+        "0 %",
+        "75 %",
+        "50 %",
+        "25 %"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 1000, 950, 1010, 960, 1000 ms. Kolikšna je RMSSD (koren povprečja kvadratov razlik zaporednih intervalov)?",
+      "answers": [
+        "≈ 101,0 ms",
+        "≈ 27,0 ms",
+        "≈ 50,5 ms",
+        "≈ 30,0 ms"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 1000, 950, 1010, 960, 1000 ms. Kolikšen je pNN50 (delež zaporednih razlik, večjih od 50 ms)?",
+      "answers": [
+        "25 %",
+        "75 %",
+        "0 %",
+        "50 %"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 700, 760, 690, 750, 700 ms. Kolikšna je RMSSD (koren povprečja kvadratov razlik zaporednih intervalov)?",
+      "answers": [
+        "≈ 60,4 ms",
+        "≈ 32,4 ms",
+        "≈ 36,0 ms",
+        "≈ 120,8 ms"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zaporedni RR intervali so: 700, 760, 690, 750, 700 ms. Kolikšen je pNN50 (delež zaporednih razlik, večjih od 50 ms)?",
+      "answers": [
+        "25 %",
+        "50 %",
+        "75 %",
+        "0 %"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Oseba diha s frekvenco 12 vdihov na minuto. Pri kateri frekvenci pričakujemo vrh respiratorne sinusne aritmije v spektru HRV?",
+      "answers": [
+        "5,00 Hz",
+        "0,20 Hz",
+        "0,02 Hz",
+        "2,00 Hz"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Oseba diha s frekvenco 15 vdihov na minuto. Pri kateri frekvenci pričakujemo vrh respiratorne sinusne aritmije v spektru HRV?",
+      "answers": [
+        "0,25 Hz",
+        "2,50 Hz",
+        "0,03 Hz",
+        "4,00 Hz"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Oseba diha s frekvenco 18 vdihov na minuto. Pri kateri frekvenci pričakujemo vrh respiratorne sinusne aritmije v spektru HRV?",
+      "answers": [
+        "3,00 Hz",
+        "0,03 Hz",
+        "3,33 Hz",
+        "0,30 Hz"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj je variabilnost srčnega utripa (HRV)?",
+      "answers": [
+        "Variabilnost časovnih intervalov med zaporednimi srčnimi utripi (RR intervali)",
+        "Povprečna srčna frekvenca v mirovanju",
+        "Spreminjanje krvnega tlaka čez dan",
+        "Največja srčna frekvenca med vadbo"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Delovanje katerega sistema odraža HRV?",
+      "answers": [
+        "Prebavnega sistema",
+        "Skeletnega sistema",
+        "Zavestnega motoričnega nadzora",
+        "Avtonomnega živčnega sistema"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj običajno pomeni visoka HRV?",
+      "answers": [
+        "Srčni zastoj",
+        "Hipotermijo",
+        "Patologijo in stres",
+        "Večjo prilagodljivost regulacije (zdrav sistem)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj običajno pomeni nizka HRV?",
+      "answers": [
+        "Globok spanec",
+        "Rigidnost regulacije, stres ali patologijo",
+        "Visoko aerobno zmogljivost",
+        "Odlično zdravje"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kakšen je vpliv parasimpatičnega živčevja (vagusa) na srce?",
+      "answers": [
+        "Počasen, aktivacijski vpliv",
+        "Poveča krvni tlak",
+        "Hitro delujoč, zaviralni vpliv",
+        "Nima vpliva"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kakšen je vpliv simpatičnega živčevja na srce?",
+      "answers": [
+        "Hitro delujoč, zaviralni vpliv",
+        "Počasnejši, aktivacijski vpliv",
+        "Ustavi srce",
+        "Nima vpliva"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj je respiratorna sinusna aritmija (RSA)?",
+      "answers": [
+        "Nepravilen ritem zaradi bolezni srca",
+        "Pri vdihu se srčni utrip pospeši, pri izdihu upočasni",
+        "Pri vdihu se srčni utrip upočasni, pri izdihu pospeši",
+        "Prenehanje dihanja med spanjem"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kateremu frekvenčnemu pasu HRV pripisujemo vpliv barorefleksa?",
+      "answers": [
+        "Nobenemu",
+        "Nizkofrekvenčnemu (LF)",
+        "Zelo visokim frekvencam nad 1 Hz",
+        "Visokofrekvenčnemu (HF)"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "V katerem frekvenčnem pasu je visokofrekvenčna (HF) komponenta HRV?",
+      "answers": [
+        "Pod 0,04 Hz",
+        "0,04–0,15 Hz",
+        "0,15–0,4 Hz",
+        "1–5 Hz"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "V katerem frekvenčnem pasu je nizkofrekvenčna (LF) komponenta HRV?",
+      "answers": [
+        "0,04–0,15 Hz",
+        "10–20 Hz",
+        "0,4–1 Hz",
+        "0,15–0,4 Hz"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kateri mehanizmi so povezani z zelo nizkofrekvenčnimi komponentami HRV?",
+      "answers": [
+        "Dihanje",
+        "Krčenje skeletnih mišic",
+        "Termoregulacija in sistem renin-angiotenzin-aldosteron (RAAS)",
+        "Prevajanje akcijskega potenciala po vlaknu"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj je primarni vir HRV signala?",
+      "answers": [
+        "EEG",
+        "EMG mečne mišice",
+        "Goniometer",
+        "EKG, iz katerega zaznamo R-vrhove in izračunamo RR intervale"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kako HRV ocenjujejo pametne ure?",
+      "answers": [
+        "Z merjenjem EEG",
+        "S fotopletizmografijo (PPG), ki meri pulzni val in aproksimira RR intervale",
+        "Z ultrazvokom srca",
+        "Z merjenjem temperature kože"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zakaj moramo RR intervale pred spektralno analizo interpolirati?",
+      "answers": [
+        "Ker so prekratki",
+        "Ker so neenakomerno vzorčeni",
+        "Ker so vedno enaki",
+        "Ker vsebujejo samo eno frekvenco"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj meri SDNN?",
+      "answers": [
+        "Delež razlik nad 50 ms",
+        "Povprečni srčni utrip",
+        "Celotno variabilnost RR intervalov (kratkoročne in dolgoročne fluktuacije)",
+        "Samo kratkoročno variabilnost"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj meri RMSSD?",
+      "answers": [
+        "Kratkoročno variabilnost, povezano z respiratorno modulacijo",
+        "Razmerje LF/HF",
+        "Povprečno dolžino RR intervala",
+        "Dolgoročne trende srčnega utripa"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj pomeni pNN50?",
+      "answers": [
+        "Število utripov v 50 sekundah",
+        "Delež zaporednih RR intervalov, ki se razlikujejo za več kot 50 ms",
+        "Povprečno srčno frekvenco pri 50 % VO₂max",
+        "Delež intervalov, krajših od 50 ms"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Katera skupina metod NI med tremi glavnimi pristopi analize HRV?",
+      "answers": [
+        "Metode v časovni domeni",
+        "Metode v frekvenčni domeni",
+        "Antropometrične metode",
+        "Nelinearne metode (Poincaré, entropija)"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj naj bi ponazarjalo razmerje LF/HF?",
+      "answers": [
+        "Natančno raven stresa",
+        "Krvni tlak",
+        "Simpatično-vagalno uravnoteženost (poenostavitev, ki lahko zavaja)",
+        "Aerobno zmogljivost"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kako dolg posnetek RR intervalov tipično potrebujemo za frekvenčno analizo HRV?",
+      "answers": [
+        "Natanko en utrip",
+        "Več kot 5 minut",
+        "Vsaj en mesec",
+        "Nekaj sekund"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Zakaj je PSD (spektralna gostota moči) bolj uporabna kot sam FFT spekter?",
+      "answers": [
+        "Ker odstrani vse frekvence",
+        "Ker ne potrebuje podatkov",
+        "Prikazuje porazdelitev moči po frekvencah in je bolj interpretabilna in primerljiva",
+        "Ker meri samo časovno domeno"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kateri koraki so potrebni pri obdelavi signala iz naprsnega pletizmografa za izračun RR intervalov?",
+      "answers": [
+        "Samo povprečenje vseh vrednosti",
+        "Merjenje temperature",
+        "Binarizacija korelacijske matrike",
+        "Pasovna filtracija, odstranjevanje trenda in osamelcev, detekcija ekstremov"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kaj prikazuje Poincaréjev diagram?",
+      "answers": [
+        "Spekter moči EMG",
+        "Srčni utrip v odvisnosti od temperature",
+        "Vsak RR interval v odvisnosti od predhodnega",
+        "Silo reakcije podlage"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "hrv",
+      "question_text": "Kateri del avtonomnega živčevja v glavnem prispeva visokofrekvenčno (HF) komponento HRV?",
+      "answers": [
+        "Parasimpatično (vagus)",
+        "Simpatično",
+        "Somatsko motorično",
+        "Enterično"
       ],
       "correct_answer": 0,
       "points": 1,
@@ -1607,6 +5643,344 @@
         "Od mase posameznih mišic"
       ],
       "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Anatomsko omrežje ima 8 kosti (vozlov). Kakšne velikosti je njegova matrika sosednosti?",
+      "answers": [
+        "16 × 16",
+        "8 × 1",
+        "8 × 2",
+        "8 × 8"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Anatomsko omrežje ima 12 kosti (vozlov). Kakšne velikosti je njegova matrika sosednosti?",
+      "answers": [
+        "12 × 2",
+        "24 × 24",
+        "12 × 12",
+        "12 × 1"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Anatomsko omrežje ima 20 kosti (vozlov). Kakšne velikosti je njegova matrika sosednosti?",
+      "answers": [
+        "20 × 2",
+        "40 × 40",
+        "20 × 1",
+        "20 × 20"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Anatomsko omrežje ima 45 kosti (vozlov). Kakšne velikosti je njegova matrika sosednosti?",
+      "answers": [
+        "45 × 2",
+        "45 × 45",
+        "90 × 90",
+        "45 × 1"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Koliko povezav ima lahko največ neusmerjeno omrežje z 6 vozli (brez zank)?",
+      "answers": [
+        "30",
+        "15",
+        "36",
+        "6"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Koliko povezav ima lahko največ neusmerjeno omrežje z 10 vozli (brez zank)?",
+      "answers": [
+        "100",
+        "90",
+        "10",
+        "45"
+      ],
+      "correct_answer": 3,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Koliko povezav ima lahko največ neusmerjeno omrežje z 15 vozli (brez zank)?",
+      "answers": [
+        "105",
+        "210",
+        "225",
+        "15"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Stopnje vozlov v neusmerjenem omrežju so: 3, 2, 2, 1, 2. Koliko povezav ima omrežje?",
+      "answers": [
+        "10",
+        "9",
+        "5",
+        "7"
+      ],
+      "correct_answer": 2,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Stopnje vozlov v neusmerjenem omrežju so: 4, 3, 3, 2, 2, 2. Koliko povezav ima omrežje?",
+      "answers": [
+        "8",
+        "6",
+        "14",
+        "16"
+      ],
+      "correct_answer": 0,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Stopnje vozlov v neusmerjenem omrežju so: 1, 1, 2, 3, 3, 2, 2. Koliko povezav ima omrežje?",
+      "answers": [
+        "12",
+        "7",
+        "14",
+        "10"
+      ],
+      "correct_answer": 1,
+      "points": 2,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Katera trditev o MoBI pri starostnikih je pravilna?",
+      "answers": [
+        "Starostniki nimajo theta aktivnosti",
+        "Starostniki imajo večjo frontalno theta aktivnost zaradi večje potrebe po napovedni kontroli",
+        "MoBI pri starostnikih ni uporaben",
+        "Starostniki imajo manjšo frontalno aktivnost"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj lahko z MoBI ocenjujemo pri osebah s cerebralno paralizo?",
+      "answers": [
+        "Krvno skupino",
+        "Gostoto kosti",
+        "Kako rekrutirajo kortikalne mreže pri hoji in kako se vzorec spremeni po terapiji",
+        "Hitrost prevodnosti v perifernih živcih"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je glavna prednost EEG pri merjenju možganske aktivnosti?",
+      "answers": [
+        "Merjenje oksigenacije hemoglobina",
+        "Neobčutljivost na artefakte gibanja",
+        "Merjenje globokih struktur možganov",
+        "Odlična časovna ločljivost (milisekunde)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj meri fNIRS?",
+      "answers": [
+        "Magnetno polje srca",
+        "Spremembe oksigenacije hemoglobina (HbO/HbR) v možganski skorji",
+        "Silo mišic vratu",
+        "Električne potenciale na lasišču"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Do katere globine meri fNIRS?",
+      "answers": [
+        "Le površinsko skorjo (2–3 cm)",
+        "Samo lobanjo",
+        "Celotne možgane",
+        "Do 20 cm"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je v primeru možganske mreže iz EEG vozel?",
+      "answers": [
+        "Ena sekunda posnetka",
+        "Ena frekvenca",
+        "En sam nevron",
+        "Elektroda (možganska regija)"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj v mreži cestnega prometa predstavljajo povezave?",
+      "answers": [
+        "Mesta",
+        "Križišča",
+        "Avtomobili",
+        "Ceste"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Koliko kosti in hrustancev obsega skeletno omrežje glave (Esteve-Altava et al., 2015)?",
+      "answers": [
+        "21, povezanih z 10 šivi",
+        "45, povezanih s 86 stičnimi površinami",
+        "136, povezanih z 78 stiki",
+        "206, povezanih s 360 sklepi"
+      ],
+      "correct_answer": 1,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj velja za mišično omrežje glave (Esteve-Altava et al., 2015)?",
+      "answers": [
+        "Obsega 136 mišic, ki so redko povezane (78 stikov)",
+        "Obsega 45 mišic",
+        "Nima modularne zgradbe",
+        "Vse mišice so med seboj povezane"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je pokazala raziskava mišičnih mrež med sklecami (Garcia-Retortillo et al., 2023)?",
+      "answers": [
+        "Mreža se nikoli ne spremeni",
+        "Mišice med sklecami ne sodelujejo",
+        "Utrujenost ne vpliva na EMG",
+        "Mreža interakcij med mišičnimi vlakni se ob utrujenosti reorganizira"
+      ],
+      "correct_answer": 3,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kako je po Boonstri in sodelavcih organiziran nevromuskularni sistem?",
+      "answers": [
+        "Kot ena sama veriga mišic",
+        "Kot naključni nepovezani elementi",
+        "Kot večplastna (multiplex) mreža z vzporednimi in hierarhičnimi strukturami nadzora",
+        "Kot mreža brez vozlov"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je modularnost omrežja?",
+      "answers": [
+        "Največja stopnja vozla",
+        "Dolžina najkrajše poti",
+        "Razdelitev omrežja na skupine vozlov, ki so znotraj bolj povezani kot med seboj",
+        "Število vseh vozlov"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je stopnja vozla v omrežju?",
+      "answers": [
+        "Število povezav, ki jih ima vozel",
+        "Masa vozla",
+        "Razdalja do najbolj oddaljenega vozla",
+        "Število vseh vozlov v omrežju"
+      ],
+      "correct_answer": 0,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Pri katerih pacientih so z 21-kanalnim EEG (10-20) in 10-sekundnimi epohami analizirali funkcionalne mreže v predavanjih?",
+      "answers": [
+        "Pri bolnikih z zlomom stegnenice",
+        "Pri astronavtih",
+        "Pri pacientih z absenčno epilepsijo",
+        "Pri tekačih na dolge proge"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Kaj je značilno za matriko sosednosti neusmerjenega omrežja?",
+      "answers": [
+        "Ima več vrstic kot stolpcev",
+        "Je vedno diagonalna",
+        "Je simetrična",
+        "Ima same enice"
+      ],
+      "correct_answer": 2,
+      "points": 1,
+      "image": ""
+    },
+    {
+      "category": "mreze",
+      "question_text": "Na katerem področju aplikativne fiziologije in fizioterapije mrežna fiziologija posebej izstopa?",
+      "answers": [
+        "Na področju dermatologije",
+        "Na področju oftalmologije",
+        "Na področju zobozdravstva",
+        "Na področju nevromuskularnega sistema"
+      ],
+      "correct_answer": 3,
       "points": 1,
       "image": ""
     }

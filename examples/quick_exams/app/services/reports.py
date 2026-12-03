@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Optional
 from patera import Service
 from patera.injectable import Inject
 
+from ..errors import NotFound, require
 from ..repository import AttemptQuestions, Attempts, Exams, Questions
 from .attempts import AttemptService
 
@@ -54,6 +55,40 @@ class ReportService(Service["App"]):
                 }
             )
         return reports
+
+    async def delete_submission(
+        self, attempt_id: str, owner_id: Optional[str] = None
+    ) -> None:
+        """
+        Deletes one submitted attempt and its archived questions: the owner's,
+        or any for administrators. Unsubmitted attempts are not reports.
+        """
+        attempt = await self.attempts.get(attempt_id)
+        require(
+            attempt is not None
+            and attempt.submitted_at is not None
+            and (owner_id is None or attempt.owner_id == owner_id),
+            "Submission not found",
+            NotFound,
+        )
+        await self._delete([attempt_id])
+
+    async def delete_exam_report(
+        self, exam_id: str, owner_id: Optional[str] = None
+    ) -> int:
+        """
+        Deletes every submitted attempt of an exam's report and returns their
+        number. Attempts still in progress are kept, so students who are
+        taking the exam can still submit.
+        """
+        attempts = await self.attempts.submitted_for_exam(exam_id, owner_id)
+        require(attempts, "Report not found", NotFound)
+        await self._delete([attempt.id for attempt in attempts])
+        return len(attempts)
+
+    async def _delete(self, attempt_ids: list[str]) -> None:
+        await self.attempt_questions.delete_for_attempts(attempt_ids)
+        await self.attempts.delete_many(attempt_ids)
 
     async def counts(self) -> dict[str, int]:
         return {

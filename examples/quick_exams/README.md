@@ -72,9 +72,30 @@ patera cli questions:import teacher@example.com path/to/questions.json
 
 `questions:import` loads a question bank into the account of an existing
 instructor, identified by email. Without a path it imports the bundled
-**Biomehanika** bank, `data/biomehanika/questions.json`: 120 Slovenian
-multiple-choice questions in 11 categories (the course's content units),
-15 of them with a diagram from `data/biomehanika/images/`.
+**Biomehanika** bank, `data/biomehanika/questions.json`: 454 Slovenian
+multiple-choice questions in 19 categories, 20 of them with a diagram from
+`data/biomehanika/images/`. The lecture decks are in the same folder.
+
+The categories follow the lectures. Each lecture ends three segments with a
+quick test (a "HITRI TEST" slide), and a category's prefix names the test by
+which its topic has been taught: `P2-T1 Antropometrija` is lecture 2, up to its
+first quick test. A quick exam therefore selects every category up to its own
+label – for P2-T1, all `P1-…` categories and the `P2-T1 …` ones. The names
+sort in teaching order in the category lists.
+
+To start over, `questions:clear` deletes all of an instructor's questions and
+categories in a subject (by default the bundled bank's subject) and keeps the
+subject itself:
+
+```sh
+patera cli questions:clear teacher@example.com
+patera cli questions:clear teacher@example.com Biomehanika yes
+```
+
+It asks for the subject name as confirmation unless `yes` is given. If an exam
+still selects some of the questions or draws from the categories, it names the
+exam and deletes nothing; delete or change those exams first. Archived attempts
+and reports keep their own copies and are not affected.
 
 The bank names its subject, declares its categories, and lists questions:
 
@@ -96,13 +117,16 @@ The bank names its subject, declares its categories, and lists questions:
 `correct_answer` is the 0-based index of the correct answer, as in the
 `questions` table. `image` is empty or a PNG/JPEG/GIF/WebP path relative to
 the bank file; it is stored as a data URL, like an upload. The subject and
-categories are created when the user does not have them yet, and questions
-whose text the subject already contains are skipped, so a bank can be
-imported again after it grows. The import runs in one transaction: an
+categories are created when the user does not have them yet. A question
+whose text the subject already contains is not created again; if the bank
+puts it in another category it is moved there, with its content unchanged.
+A bank can thus be imported again after it grows or its categories are
+reorganised; categories it no longer uses are kept, and the empty ones are
+listed so they can be deleted. The import runs in one transaction: an
 unknown email, a user without the INSTRUCTOR role or an invalid question
-leaves the database unchanged. `data/biomehanika/build_questions.py`
-regenerates the JSON (it shuffles each question's answers and records the
-correct index) and `build_images.py` redraws the diagrams.
+leaves the database unchanged. `questions.json` is the master copy of the
+bank and is edited directly; `data/biomehanika/build_images.py` redraws the
+diagrams.
 
 ## Structure
 
@@ -121,7 +145,7 @@ app/
   public/              the HTML page
   static/              exams.js, math_text.js and the vendored Temml library
   middleware/          JwtAuthentication, BrowserSecurity
-  cli/                 users:create, questions:import
+  cli/                 users:create, questions:import, questions:clear
   migrations/          versioned SQL for Patera Migrate
 data/biomehanika/      Biomehanika question bank (JSON) and its images
 tests/                 pytest suite (PateraTestClient)
@@ -180,8 +204,11 @@ other content types are answered with 415 and invalid bodies with 422.
 | `GET /api/exams/<id>/qr` | INSTRUCTOR | SVG QR code of the student link. |
 | `GET /api/exams/<id>/docx` | INSTRUCTOR | The exam as a Word document. |
 | `GET /api/reports/` | INSTRUCTOR | Reports of own exams. |
+| `DELETE /api/reports/<exam_id>` | INSTRUCTOR | Delete all submissions of an own exam's report. |
+| `DELETE /api/reports/attempts/<attempt_id>` | INSTRUCTOR | Delete one submission of an own exam. |
 | `GET /api/admin/overview` | ADMIN | Users, counts and all reports. |
 | `POST /api/admin/users`, `PUT /api/admin/users/<id>` | ADMIN | Create and edit users. |
+| `DELETE /api/admin/reports/<exam_id>`, `DELETE /api/admin/reports/attempts/<attempt_id>` | ADMIN | Delete any report or submission. |
 | `POST /api/attempts/` | public | Start an attempt (`exam_id`, `email`). |
 | `POST /api/attempts/<id>/submit` | public | Submit answers; returns the score. |
 
@@ -256,6 +283,11 @@ traffic.
    fixed questions, so each export draws a new random version.
 7. Open **Reports** after submissions: count, pass rate, mean, minimum and
    maximum score, and each submission with its answers. Download a report as JSON.
+   **Delete this submission** removes one submission and **Delete report** all
+   submissions of the exam, after a confirmation; both are permanent, so
+   download the report first if you need a copy. Attempts that students have
+   started but not yet submitted are not part of a report and are kept, so
+   those students can still submit.
 
 The category, question and exam lists can be filtered by subject. Instructors
 see and change only their own records; another instructor's record is answered
@@ -265,7 +297,8 @@ is deleted or moved, a category that a random-per-attempt exam draws from
 cannot be deleted or moved, and a subject must have no categories or exams
 before deletion (409). Changing an exam's subject replaces its question
 selection and category pool.
-There is no archive deletion API.
+Reports can only be deleted, never edited: a submission or a whole report is
+removed together with its archived questions and answers.
 
 ## Students and grading
 
@@ -322,8 +355,9 @@ category must belong to its subject, an exam's selected questions must belong
 to the exam's subject, exam windows must be valid, and the last administrator
 cannot be demoted.
 A password typed into the User form is hashed and invalidates the user's
-existing tokens. Archived attempts allow email corrections only; their copied
-questions are immutable and cannot be deleted.
+existing tokens. Archived attempts allow email corrections only, and deleting
+one removes its archived questions with it. The copied questions are immutable
+and cannot be deleted on their own.
 
 The models replace generated inputs with `Meta.custom_form_fields`. A
 question's image is a `FileInput`: the uploaded file is checked by its content
@@ -338,8 +372,8 @@ of Temml for it, so the Admin form does not depend on this application's
 static files.
 
 The workspace's **Users & reports** view lists users and counts, creates and
-edits users and roles, and shows all archived reports. Remove both roles to
-disable a user's staff access. Keep report exports and the database private:
+edits users and roles, and shows all archived reports, which administrators can
+delete like instructors. Remove both roles to disable a user's staff access. Keep report exports and the database private:
 they contain student email addresses and answer keys.
 
 ## Tests

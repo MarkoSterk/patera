@@ -570,6 +570,7 @@ function attemptDetails(attempt) {
   const {result} = attempt;
   return `<details><summary>${esc(attempt.student_email)} · ${pct(result.percentage)} · ${result.passed ? 'Pass' : 'Fail'} · ${when(attempt.submitted_at)}</summary>
     <p>${result.points} / ${result.maximum} points · Pass threshold: ${attempt.pass_percentage}%</p>
+    <button type="button" class="danger" data-delete-attempt="${attempt.id}">Delete this submission</button>
     ${attempt.questions.map(q => `<fieldset><legend>${points(q.points)}</legend>${answerOutcome(q)}<p>${math(q.question_text)}</p>
       ${q.image ? `<img class="question-image" src="${esc(q.image)}" alt="Question image">` : ''}
       ${q.answers.map((answer, i) => reviewedAnswer(q, i, answer)).join('')}
@@ -602,7 +603,17 @@ function reviewedAnswer(q, i, answer) {
   return `<p class="${classes}">${marker}<span>${math(answer)}${note}</span></p>`;
 }
 
-function reportsView(reports, target = '#content') {
+// Deletes a report or one submission after confirmation, then shows the
+// reports again: base is /api/reports or, for administrators, /api/admin/reports.
+function deleteReport(base, path, message, reload) {
+  if (!confirm(message)) return;
+  run(async () => {
+    await api('DELETE', `${base}/${path}`);
+    await reload();
+  });
+}
+
+function reportsView(reports, target = '#content', base = '/api/reports', reload = refresh) {
   document.querySelector(target).innerHTML = `<h2>Report archive</h2>
     <p>Each submission preserves the exam as the student received it, even after its source is deleted.</p>
     ${reports.length ? reports.map(report => `<article class="card"><h2>${esc(report.exam_title)}</h2>
@@ -610,7 +621,8 @@ function reportsView(reports, target = '#content') {
       <div><div class="metric">${pct(report.pass_rate)}</div>Pass rate</div>
       <div><div class="metric">${pct(report.average)}</div>Average score</div></div>
       <p>Score range: ${pct(report.lowest)} – ${pct(report.highest)}</p>
-      <button class="secondary" data-export="${report.exam_id}">Download complete report (JSON)</button>
+      <div class="row"><button class="secondary" data-export="${report.exam_id}">Download complete report (JSON)</button>
+      <button type="button" class="danger" data-delete-report="${report.exam_id}">Delete report</button></div>
       ${report.attempts.map(attemptDetails).join('')}</article>`).join('')
       : '<div class="card">No submissions yet.</div>'}`;
   document.querySelectorAll('[data-export]').forEach(button => button.onclick = () => {
@@ -622,6 +634,15 @@ function reportsView(reports, target = '#content') {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const box = document.querySelector(target);
+  box.querySelectorAll('[data-delete-report]').forEach(button => button.onclick = () => {
+    const report = reports.find(r => r.exam_id === button.dataset.deleteReport);
+    deleteReport(base, encodeURIComponent(report.exam_id),
+      `Delete the report of "${report.exam_title}" with all ${report.count} submissions? This cannot be undone.`, reload);
+  });
+  box.querySelectorAll('[data-delete-attempt]').forEach(button => button.onclick = () =>
+    deleteReport(base, `attempts/${encodeURIComponent(button.dataset.deleteAttempt)}`,
+      'Delete this submission? This cannot be undone.', reload));
 }
 
 function userEditor(existing = {}) {
@@ -653,7 +674,7 @@ async function adminView() {
     </tbody></table></div><button id="add-user">Add user</button><div id="user-editor"></div></div><div id="admin-reports"></div>`;
   document.querySelector('#add-user').onclick = () => userEditor();
   root.querySelectorAll('[data-user]').forEach(button => button.onclick = () => userEditor(users.find(u => u.id === button.dataset.user)));
-  reportsView(overview.reports, '#admin-reports');
+  reportsView(overview.reports, '#admin-reports', '/api/admin/reports', adminView);
 }
 
 function studentStart(examId) {

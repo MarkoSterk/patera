@@ -9,7 +9,9 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    delete,
 )
+from sqlalchemy.ext.asyncio import async_object_session
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..errors import ExamError
@@ -61,8 +63,14 @@ class Attempt(Base):
 
         return service(AttemptService).admin_clean_attempt(self, values, creating)
 
-    async def admin_check_delete(self):
-        raise ExamError("Archived exam evidence must be retained")
+    async def admin_delete(self) -> None:
+        # The archived questions go first, in Admin's own session; Admin then
+        # deletes the attempt in the same transaction.
+        session = async_object_session(self)
+        if session is not None:
+            await session.execute(
+                delete(AttemptQuestion).where(AttemptQuestion.attempt_id == self.id)
+            )
 
 
 class AttemptQuestion(Base):
@@ -99,4 +107,4 @@ class AttemptQuestion(Base):
         raise ExamError("Archived questions and answers are immutable")
 
     async def admin_check_delete(self):
-        raise ExamError("Archived exam evidence must be retained")
+        raise ExamError("Delete the whole attempt instead of single archived questions")

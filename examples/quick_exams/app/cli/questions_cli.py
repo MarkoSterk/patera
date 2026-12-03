@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.configs import APP_DIR
 from app.errors import require
+from app.models import Category, Exam, ExamCategory, ExamQuestion, Question
 from app.schemas import (
     CategoryIn,
     QuestionIn,
@@ -14,6 +15,7 @@ from app.schemas import (
 )
 from app.services.authoring import AuthoringService
 from patera.database.sql import cli_session
+from sqlalchemy import delete, or_, select
 
 from patera.cli import CLIController, cli_controller, command
 from patera.injectable import Inject
@@ -109,9 +111,8 @@ class QuestionsCLI(CLIController["App"]):
                 new_categories += 1
             category_ids[key] = category.id
 
-        # Questions already in the subject (same text) are skipped, so the
-        # import can be repeated after the bank grows.
-        created = skipped = 0
+        # A question already in the subject (same text) is not created again,
+        created = skipped = moved = 0
         for question in bank.questions:
             data = QuestionIn(
                 subject_id=subject.id,
@@ -122,18 +123,115 @@ class QuestionsCLI(CLIController["App"]):
                 points=float(question.get("points", 1)),
                 image=question["image"],
             )
-            if await authoring.questions.exists(
+            existing = await authoring.questions.first_by(
                 owner_id=user.id,
                 subject_id=subject.id,
                 question_text=data.question_text,
-            ):
+            )
+            if existing is None:
+                await authoring.create_question(user.id, data)
+                created += 1
+            elif existing.category_id != data.category_id:
+                existing.category_id = data.category_id
+                await authoring.questions.flush()
+                moved += 1
+            else:
                 skipped += 1
-                continue
-            await authoring.create_question(user.id, data)
-            created += 1
 
         print(
             f"Imported into {subject.name!r} for {user.email}: "
-            f"{created} questions created, {skipped} already present, "
-            f"{new_categories} new categories ({len(category_ids)} in the bank)"
+            f"{created} questions created, {moved} moved to another category, "
+            f"{skipped} already in place, {new_categories} new categories "
+            f"({len(category_ids)} in the bank)"
+        )
+        unused = [
+            category.name
+            for category in await authoring.categories.query.filter_by(
+                owner_id=user.id, subject_id=subject.id
+            ).all()
+            if category.id not in category_ids.values()
+            and not await authoring.questions.exists(category_id=category.id)
+        ]
+        if unused:
+            print(
+                "Empty categories not in the bank (delete them if unused): "
+                + ", ".join(sorted(unused))
+            )
+
+    @command(
+        "clear",
+        help=(
+            "Delete all of an instructor's questions and categories in a subject: "
+            "EMAIL [SUBJECT] [yes]; SUBJECT defaults to the bundled bank's subject, "
+            "yes skips the confirmation"
+        ),
+    )
+    @cli_session("exams")
+    async def clear_questions(
+        self, email: str, subject: str = "", yes: bool = False
+    ) -> None:
+        """
+        Removes the subject's questions and categories, keeping the subject.
+        Exams that still use them must be deleted or changed first; archived
+        attempts keep their own copies and are not affected.
+        """
+        authoring = self.authoring
+        user = await authoring.users.first_by(email=normalize_email(email))
+        require(user is not None, f"No user with email {email}")
+        name = subject or QuestionBank.load(DEFAULT_BANK).subject_name
+        found = await authoring.subjects.first_by(owner_id=user.id, name=name)
+        require(found is not None, f"{user.email} has no subject named {name!r}")
+
+        session = authoring.questions.session
+        question_count = await authoring.questions.count(subject_id=found.id)
+        category_count = await authoring.categories.count(subject_id=found.id)
+        if not question_count and not category_count:
+            print(f"{name!r} has no questions or categories.")
+            return
+
+        blocking = (
+            (
+                await session.execute(
+                    select(Exam.title)
+                    .where(
+                        Exam.subject_id == found.id,
+                        or_(
+                            Exam.id.in_(select(ExamQuestion.exam_id)),
+                            Exam.id.in_(select(ExamCategory.exam_id)),
+                        ),
+                    )
+                    .order_by(Exam.title)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        require(
+            not blocking,
+            "These exams use the subject's questions or categories; delete them "
+            "or change their selection first: " + ", ".join(blocking),
+        )
+
+        if not yes:
+            print(
+                f"This deletes {question_count} questions and {category_count} "
+                f"categories of {name!r} for {user.email}."
+            )
+            answer = input(f"Type the subject name ({name}) to confirm: ")
+            require(answer.strip() == name, "Not confirmed; nothing was deleted")
+
+        await session.execute(
+            delete(Question).where(
+                Question.owner_id == user.id, Question.subject_id == found.id
+            )
+        )
+        await session.execute(
+            delete(Category).where(
+                Category.owner_id == user.id, Category.subject_id == found.id
+            )
+        )
+        await session.flush()
+        print(
+            f"Deleted {question_count} questions and {category_count} categories "
+            f"of {name!r} for {user.email}."
         )
