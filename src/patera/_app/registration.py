@@ -9,6 +9,7 @@ Part of the Patera application object; see ``patera.patera.Patera``.
 from __future__ import annotations
 
 import re
+import importlib
 import inspect
 from typing import (
     Callable,
@@ -45,6 +46,14 @@ class Registrar(AppPart):
     Method bodies work on the application (``app``) and call its methods,
     so a Patera subclass that overrides one of them is still honoured.
     """
+
+    __slots__ = ("extension_sources",)
+
+    def __init__(self, app) -> None:
+        super().__init__(app)
+        #: Extensions created from app_extensions or APP_EXTENSIONS, with
+        #: that source; extensions created by injection are not listed.
+        self.extension_sources: dict[type, str] = {}
 
     def register_static_controller(self, base_path: str):
         app = self._app
@@ -286,11 +295,23 @@ class Registrar(AppPart):
         app._url_for_alias[alias] = endpoint
 
     def register_app_extensions(self) -> None:
-        """Registers application extensions."""
+        """
+        Creates the application's extensions: first those listed in the
+        application class's ``app_extensions``, then those named in the
+        ``APP_EXTENSIONS`` setting, in the order given. An extension listed in
+        both places is created once.
+        """
         app = self._app
-        app_extensions = getattr(app.__class__, "app_extensions", [])
+        listed: list[tuple[type, str]] = [
+            (extension, "app_extensions")
+            for extension in getattr(app.__class__, "app_extensions", [])
+        ]
+        listed += [
+            (_import_extension(entry), "APP_EXTENSIONS")
+            for entry in app._configs.APP_EXTENSIONS
+        ]
 
-        for extension in app_extensions:
+        for extension, source in listed:
             if not inspect.isclass(extension):
                 raise TypeError(
                     "Items in 'app_extensions' must be extension classes, "
@@ -304,5 +325,99 @@ class Registrar(AppPart):
                 )
             if getattr(extension, "_ignore", False):
                 continue
-            app.app.logger.info(f"Registering app extension: {extension.__name__}")
+            if extension in self.extension_sources:
+                continue
+            self.extension_sources[extension] = source
+            app.app.logger.info(
+                f"Registering app extension: {extension.__name__} ({source})"
+            )
             app._resolve_dependency(extension)
+
+    def report_extensions(self, cli_mode: bool = False) -> None:
+        """
+        Warns about extensions named in ``APP_EXTENSIONS`` that a component
+        also injects: injection creates them in every environment, so leaving
+        them out of the setting does not remove them. With DEBUG on (and not
+        in CLI mode), also logs every extension with where it came from.
+        """
+        app = self._app
+        injectors = self._injectors()
+        for extension, source in self.extension_sources.items():
+            users = injectors.get(extension, [])
+            if source == "APP_EXTENSIONS" and users:
+                app.logger.warning(
+                    f"Extension {extension.__name__} comes from APP_EXTENSIONS, "
+                    f"but {', '.join(sorted(users))} inject it, so it is created "
+                    "even where APP_EXTENSIONS does not list it. List it in "
+                    "app_extensions, or stop injecting it."
+                )
+        if app._configs.DEBUG and not cli_mode:
+            app.logger.info(self.format_extensions())
+
+    def format_extensions(self) -> str:
+        """
+        A readable list of the application's extensions in creation order,
+        with where each came from: ``app_extensions``, ``APP_EXTENSIONS``,
+        or injection.
+        """
+        app = self._app
+        lines = ["Extensions (shown because DEBUG is on):"]
+        instances = list(app._extensions.values())
+        if not instances:
+            lines.append("  no extensions")
+        width = max((len(type(i).__name__) for i in instances), default=0)
+        for instance in instances:
+            cls = type(instance)
+            source = self.extension_sources.get(cls, "created by injection")
+            lines.append(f"  {cls.__name__:<{width}}  {source}")
+        return "\n".join(lines)
+
+    def _injectors(self) -> dict[type, list[str]]:
+        """Which registered components inject which classes, by class."""
+        app = self._app
+        components: list[type] = [type(app)]
+        components += [type(c) for c in app._controllers.values()]
+        components += [type(c) for c in app._cli_controllers.values()]
+        components += [type(h) for h in app._exception_handler_instances.values()]
+        components += [type(e) for e in app._extensions.values()]
+        components += list(app._middleware_classes.values())
+
+        result: dict[type, list[str]] = {}
+        for component in dict.fromkeys(components):
+            autowires = getattr(component, "__autowires__", {})
+            for definition in autowires.values():
+                users = result.setdefault(definition.target_type, [])
+                if component.__name__ not in users:
+                    users.append(component.__name__)
+        return result
+
+
+def _import_extension(entry: str) -> type:
+    """
+    Imports one ``APP_EXTENSIONS`` entry, ``package.module:ClassName``, with
+    errors that name the setting and the entry.
+    """
+    module_path, sep, name = entry.partition(":")
+    if not sep or not module_path or not name or ":" in name:
+        raise ValueError(
+            f"APP_EXTENSIONS entry {entry!r} must look like 'package.module:ClassName'."
+        )
+    try:
+        module = importlib.import_module(module_path)
+    except ImportError as exc:
+        raise ImportError(
+            f"APP_EXTENSIONS entry {entry!r}: cannot import {module_path!r}: {exc}"
+        ) from exc
+    try:
+        extension = getattr(module, name)
+    except AttributeError:
+        raise ImportError(
+            f"APP_EXTENSIONS entry {entry!r}: module {module_path!r} has no "
+            f"attribute {name!r}."
+        ) from None
+    if not (inspect.isclass(extension) and issubclass(extension, BaseExtension)):
+        raise TypeError(
+            f"APP_EXTENSIONS entry {entry!r} is not an extension class "
+            "(a BaseExtension subclass)."
+        )
+    return extension

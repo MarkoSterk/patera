@@ -295,7 +295,10 @@ def resolve_component_configs(component: Any, generic_base: type) -> BaseModel:
     Looks up the app configuration by the component's UPPER_SNAKE_CASE name
     (falling back to its class name). Plain dictionaries (e.g. from nested
     environment variables) are validated with the declared configuration
-    model, and a missing configuration falls back to the model's defaults.
+    model. When the config class has no field for the component, its
+    settings are read from the environment (PATERA_<NAME>__<FIELD> or a JSON
+    object in PATERA_<NAME>); with nothing there either, the model's
+    defaults apply.
     """
     app = component.app
     configs = app.get_conf(
@@ -303,6 +306,14 @@ def resolve_component_configs(component: Any, generic_base: type) -> BaseModel:
     )
     if isinstance(configs, BaseModel):
         return configs
+    if configs is None:
+        # The config class declares no field for this component (an
+        # extension listed only in APP_EXTENSIONS, for example), so
+        # pydantic-settings did not read its variables.
+        # pylint: disable-next=C0415
+        from .configuration_base import settings_from_environment
+
+        configs = settings_from_environment(app.configs, component.configs_name)
 
     model = declared_config_model(component.__class__, generic_base)
 

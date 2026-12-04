@@ -10,6 +10,10 @@ class App(Patera[Config]):
     app_extensions = [Databases, PublicCache, Jobs]
 ```
 
+An extension that only one environment needs, such as telemetry in production, can be named in
+the `APP_EXTENSIONS` setting instead (`PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry`); see
+[Extensions for one environment](../guide/dependency-injection.md#extensions-for-one-environment).
+
 ## Official packages
 
 | Package | Import | Entry point | Configuration | Install |

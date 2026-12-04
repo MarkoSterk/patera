@@ -11,6 +11,7 @@ Built-in options of `patera.BaseConfig`. Every option can be set from the enviro
 | `APP_PACKAGE` | `"app"` | Name of the application package. |
 | `APP_NAME` | `"Patera app"` | Human readable name (logs, OpenAPI title). |
 | `VERSION` | `"1.0"` | Application version (OpenAPI). |
+| `APP_EXTENSIONS` | `[]` | Extensions created in addition to `app_extensions`, as `package.module:ClassName`; comma-separated or a JSON list in the environment. See [Extensions for one environment](../guide/dependency-injection.md#extensions-for-one-environment). |
 | `DEBUG` | `True` | Debug mode. Unhandled exceptions propagate in debug mode and become a generic 500 response otherwise. `@development` routes only exist in debug mode. |
 | `LIFESPAN` | `"on"` | For custom run scripts; `patera dev`/`prod` always enable lifespan. |
 | `REQUEST_CLASS` / `RESPONSE_CLASS` | `Request` / `Response` | Custom subclasses of the request/response classes. |
@@ -90,3 +91,9 @@ Built-in options of `patera.BaseConfig`. Every option can be set from the enviro
 
 Extension settings are fields named after your extension subclass. See each
 [extension page](../extensions/index.md) for its configuration model.
+
+When the config class declares no field for an extension (or a middleware with a configuration
+model), its settings are read from the environment instead: `PATERA_<NAME>__<FIELD>` variables,
+nested further with `__`, or a JSON object in `PATERA_<NAME>`. Nested variables override keys of
+the JSON object, and values that look like JSON lists or objects are decoded. This is how an
+extension listed only in `APP_EXTENSIONS` is configured.

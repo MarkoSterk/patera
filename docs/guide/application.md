@@ -46,8 +46,10 @@ Methods decorated with `@on_startup` and `@on_shutdown` run during the ASGI life
 ## Extensions
 
 Infrastructure services listed in `app_extensions` are constructed even if nothing injects them.
-Other services are created on first injection. See
-[Services and dependency injection](dependency-injection.md).
+Other services are created on first injection. Extensions that only one environment needs are
+named in the `APP_EXTENSIONS` setting instead, for example in that environment's `.env` file. See
+[Services and dependency injection](dependency-injection.md) and
+[Extensions for one environment](dependency-injection.md#extensions-for-one-environment).
 
 ## Background tasks
 

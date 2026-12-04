@@ -42,6 +42,20 @@ and open `http://localhost:16686`.
 extension that creates its clients while it is constructed. `patera-database` creates its engines
 at startup, after every extension exists, so its order does not matter.
 
+To run telemetry in production only, leave it out of `app_extensions` and name it in that
+environment's [`APP_EXTENSIONS`](../guide/dependency-injection.md#extensions-for-one-environment),
+with its settings beside it:
+
+```text
+PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry
+PATERA_TELEMETRY__SETUP_SDK=true
+```
+
+Development then does not need the OpenTelemetry packages installed. Extensions from
+`APP_EXTENSIONS` are created after those in `app_extensions`, which suits `patera-database`; if an
+extension in `app_extensions` creates its clients while it is constructed, keep `Telemetry` in
+`app_extensions` instead and set `ENABLED=false` where you do not want it.
+
 ## What it records
 
 For each HTTP request, `TelemetryMiddleware` (order `-200`, the outermost layer) records:

@@ -36,6 +36,19 @@ contain breaking changes; they are listed first in each release.
   with each middleware's order and where its position comes from (framework order, `@middleware`
   or `register_middleware`).
 - **Core:** `patera.middleware.ORDER_TIERS` now lists the desktop UI API guard (`-110`).
+- **Core:** the `APP_EXTENSIONS` setting names extensions to create in addition to the application
+  class's `app_extensions`, as `package.module:ClassName` import strings; in the environment it is
+  comma-separated or a JSON list, so each environment can list its own extensions in its `.env`
+  file (`PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry`). They are created after
+  `app_extensions`, in the order listed, and an extension listed in both is created once. An entry
+  that cannot be imported or is not an extension class stops the application with an error naming
+  the entry. When a component also injects an extension from `APP_EXTENSIONS`, a warning names
+  the components, since injection creates it in every environment.
+- **Core:** an extension or middleware whose settings field the config class does not declare
+  reads its settings from the environment: `PATERA_<NAME>__<FIELD>` variables or a JSON object in
+  `PATERA_<NAME>`. Before, such variables were ignored and the model's defaults applied.
+- **Core:** with `DEBUG` on, the application logs its extensions at startup with where each came
+  from: `app_extensions`, `APP_EXTENSIONS` or injection.
 
 ## patera 0.126.0 and extensions 0.16.0 (2026-11-13)
 

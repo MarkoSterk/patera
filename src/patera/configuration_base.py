@@ -4,9 +4,11 @@ Base configuration class
 
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+import json
+import os
+from typing import Annotated, Any, Optional, Sequence
 from pydantic import BaseModel, Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from .logging.logger_config_base import DefaultLoggerConfig
 from .logging.log_files import LogFilesConfig
@@ -27,6 +29,16 @@ class BaseConfig(BaseSettings):
     )
     APP_NAME: str = Field("Patera app", description="Human-readable name of the app")
     VERSION: str = Field("1.0", description="Application version")
+    APP_EXTENSIONS: Annotated[list[str], NoDecode] = Field(
+        default_factory=list,
+        description=(
+            "Extensions created in addition to the application class's "
+            "app_extensions, as 'package.module:ClassName' import strings. In "
+            "the environment: comma-separated or a JSON list. Use it for "
+            "extensions only one environment needs, such as telemetry in "
+            "production."
+        ),
+    )
     # required
     BASE_PATH: str = Field(
         description="Base path of app. Hardcoded in env file or os.path.dirname(__file__) in the configs.py is the usual value."
@@ -242,6 +254,26 @@ class BaseConfig(BaseSettings):
             raise TypeError("Must be a sequence[str] or None.")
         return list(v)
 
+    @field_validator("APP_EXTENSIONS", mode="before")
+    @classmethod
+    def _split_app_extensions(cls, value: Any) -> list[str]:
+        """
+        Accepts a list, a JSON list, or a comma-separated string (as in a
+        .env file). Whitespace and empty entries are dropped.
+        """
+        if value is None:
+            return []
+        if isinstance(value, str):
+            text = value.strip()
+            value = json.loads(text) if text.startswith("[") else text.split(",")
+        if not isinstance(value, (list, tuple)) or any(
+            not isinstance(entry, str) for entry in value
+        ):
+            raise ValueError(
+                "APP_EXTENSIONS must be a list of 'package.module:ClassName' strings."
+            )
+        return [entry.strip() for entry in value if entry.strip()]
+
     @field_validator("URL_PREFIX")
     @classmethod
     def _normalize_url_prefix(cls, value: str) -> str:
@@ -261,3 +293,67 @@ class BaseConfig(BaseSettings):
         Returns True if value in [True, "true", "True", "1", 1]
         """
         return value in [True, "true", "True", "1", 1]
+
+
+def settings_from_environment(
+    configs: BaseSettings, name: str
+) -> Optional[dict[str, Any]]:
+    """
+    Reads the settings of a component whose configuration field the config
+    class does not declare, straight from the environment, using the config
+    class's prefix and nested delimiter:
+
+        PATERA_TELEMETRY__SETUP_SDK=true         -> {"SETUP_SDK": "true"}
+        PATERA_TELEMETRY='{"SETUP_SDK": true}'   -> {"SETUP_SDK": True}
+
+    pydantic-settings only reads variables for declared fields, so without
+    this an extension listed in APP_EXTENSIONS, with no field on the config
+    class, could not be configured from the environment. Nested variables
+    override the JSON object's keys. Values that look like JSON lists or
+    objects are decoded; other values stay strings for the model to convert.
+    Returns None when nothing is set.
+    """
+    model_config = configs.model_config
+    prefix = str(model_config.get("env_prefix") or "")
+    delimiter = str(model_config.get("env_nested_delimiter") or "__")
+    case_sensitive = bool(model_config.get("case_sensitive", False))
+
+    def norm(text: str) -> str:
+        return text if case_sensitive else text.upper()
+
+    whole = norm(f"{prefix}{name}")
+    head = norm(f"{prefix}{name}{delimiter}")
+    result: dict[str, Any] = {}
+    nested: list[tuple[list[str], str]] = []
+
+    for key, value in os.environ.items():
+        normalized = norm(key)
+        if normalized == whole:
+            decoded = _decode_env_value(value)
+            if isinstance(decoded, dict):
+                result.update(decoded)
+        elif normalized.startswith(head):
+            path = normalized[len(head) :].split(norm(delimiter))
+            if all(path):
+                nested.append((path, value))
+
+    for path, value in nested:
+        target = result
+        for part in path[:-1]:
+            child = target.get(part)
+            if not isinstance(child, dict):
+                child = target[part] = {}
+            target = child
+        target[path[-1]] = _decode_env_value(value)
+
+    return result or None
+
+
+def _decode_env_value(value: str) -> Any:
+    text = value.strip()
+    if text.startswith(("[", "{")):
+        try:
+            return json.loads(text)
+        except ValueError:
+            return value
+    return value

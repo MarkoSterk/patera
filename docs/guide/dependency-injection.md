@@ -103,6 +103,43 @@ Services that must exist from startup (for example to register hooks or middlewa
 in `App.app_extensions`; others are created when they are first injected. List order alone does
 not establish all dependency ordering, since injection can construct a service earlier.
 
+### Extensions for one environment
+
+The `APP_EXTENSIONS` setting names extensions to create in addition to `app_extensions`, as
+`package.module:ClassName` import strings. Because it is a setting, each environment can list
+different extensions, usually in its `.env` file:
+
+```text
+# .env on the production server
+PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry,app.extensions.audit:AuditLog
+```
+
+A JSON list works as well (`PATERA_APP_EXTENSIONS='["patera.telemetry:Telemetry"]'`), and a
+config class can set the field like any other.
+
+- Extensions from `APP_EXTENSIONS` are created after those in `app_extensions`, in the order
+  listed. An extension listed in both places is created once.
+- A module named only here is imported only where it is listed, so its package does not have to
+  be installed anywhere else. That is the main reason to use the setting: production can run
+  telemetry without development installing the OpenTelemetry packages.
+- Put extensions here that nothing injects. A component that injects an extension creates it in
+  every environment, listed or not; Patera then logs a warning naming the components.
+- An entry that cannot be imported, or that is not an extension class, stops the application with
+  an error naming the entry.
+- To keep an extension installed but switch it off, use its own setting where it has one, such as
+  telemetry's `ENABLED`.
+- With `DEBUG` on, the application logs its extensions at startup, with where each came from:
+  `app_extensions`, `APP_EXTENSIONS` or injection.
+
+The settings of such an extension usually come from the same environment, and the config class
+does not need a field for it. When it has none, the extension's settings are read from
+`PATERA_<NAME>__<FIELD>` variables or from a JSON object in `PATERA_<NAME>`:
+
+```text
+PATERA_TELEMETRY__SETUP_SDK=true
+PATERA_TELEMETRY__INSTRUMENT=["sqlalchemy", "httpx"]
+```
+
 Retrieve any service with `app.get_extension(GreetingService)`.
 
 To write reusable services with their own controllers, middleware and lifecycle hooks, see

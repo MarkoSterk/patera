@@ -955,7 +955,11 @@ and run `uv run patera test` (loads `.env.test` if present) or `uv run pytest`.
 
 Extensions are services (see [Services and dependency injection](#services-and-dependency-injection)):
 you subclass them, configure them through a config field named after your subclass and register
-them in `App.app_extensions` (or inject them).
+them in `App.app_extensions` (or inject them). Extensions that only one environment needs are named
+in the `APP_EXTENSIONS` setting instead, as `package.module:ClassName` import strings, for example
+`PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry` in the production `.env`. They are created after
+`app_extensions`, and their settings can come from `PATERA_<NAME>__<FIELD>` variables without a
+field on the config class.
 
 ### SQL databases
 
