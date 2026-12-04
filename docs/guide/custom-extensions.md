@@ -44,12 +44,19 @@ Prefer that hook over overriding `__init__`. In `init()`, use the application's 
 | Register | Method |
 | --- | --- |
 | controller classes | `app.register_controller(...)` |
-| middleware classes (before the chain is built) | `app.register_middleware(cls, order)` |
+| middleware classes (before the chain is built) | `app.register_middleware(cls)`; see below |
 | exception handler classes | `app.register_exception_handler(...)` |
 | CLI controller instances | `app.register_cli_controller(instance)` |
 | template folders | `app.add_template_path(path)`, `app.add_template_prefix(prefix, path)` |
 | lifecycle callbacks | `app.add_on_startup_method(fn)`, `app.add_on_shutdown_method(fn)` |
 | request observers | `app.add_request_observer(fn)` |
+
+Extension middleware takes its position from the class: give it a framework order with the class
+attribute `_order_` (an order up to `0`, outside all application middleware) and pick one that no
+other middleware uses, because two framework middleware with the same order stop the application.
+The orders in use are listed in `patera.middleware.ORDER_TIERS` and in
+[Middleware](middleware.md#order). Middleware that only has to sit next to another one can use
+`@middleware(before=...)` or `after=...` instead.
 
 Registration is provisional until `init()` succeeds. A failed construction rolls back framework
 registries, routes, template paths and lifecycle hooks, including nested dependency

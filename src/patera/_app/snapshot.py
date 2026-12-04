@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 REGISTRATION_COLLECTIONS: tuple[str, ...] = (
     "_extensions",
     "_middleware_classes",
+    "_middleware_placements",
     "_controllers",
     "_cli_controllers",
     "_exception_handlers",

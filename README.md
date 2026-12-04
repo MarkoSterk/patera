@@ -311,7 +311,7 @@ Useful members of the application object:
 | `get_controller(cls_or_name)`, `controllers` | registered controller instances |
 | `register_controller(*classes)` | register controllers manually |
 | `register_exception_handler(*classes)` | register exception handlers manually |
-| `register_middleware(cls, order=None)` | register middleware manually (before the first request) |
+| `register_middleware(cls, order=None, before=None, after=None)` | register middleware manually (before the first request) |
 | `add_template_path(path)` | additional template folder |
 | `add_on_startup_method(fn)`, `add_on_shutdown_method(fn)` | lifespan hooks |
 | `json_spec` | the OpenAPI specification (dict) |
@@ -322,19 +322,20 @@ Useful members of the application object:
 
 ## Project layout and auto-discovery
 
-When the application is created, Patera imports modules from well-known folders inside the
-application package and registers the classes it finds. A module is imported if its folder and
-file name match:
+When the application is created, Patera imports every module in well-known folders inside the
+application package and registers the classes it finds. The file name does not matter; modules
+whose file or folder name starts with `_` are not imported:
 
-| Kind | Folders | File name contains | Registered when |
-| --- | --- | --- | --- |
-| Controllers | `api`, `public`, `controllers`, `routers`, `routes` | `api`, `controller`, `public`, `router`, `routes` | decorated with `@path` |
-| Exception handlers | `exceptions`, `exc_controllers` | `handler`, `exception_controller`, `controller` | decorated with `@exception_handler` |
-| Middleware | `middleware`, `middlewares` | `middleware`, `mw` | decorated with `@middleware` |
-| CLI controllers | `cli`, `cli_controllers`, `clis` | `cli`, `cli_controller` | decorated with `@cli_controller` (CLI mode only) |
-| Loggers | `logging`, `loggers` | `logger`, `log_sink`, `logging` | decorated with `@logger` |
+| Kind | Folders | Registered when |
+| --- | --- | --- |
+| Controllers | `api`, `public`, `controllers`, `routers`, `routes` | decorated with `@path` |
+| Exception handlers | `exceptions`, `exc_controllers` | decorated with `@exception_handler` |
+| Middleware | `middleware`, `middlewares` | decorated with `@middleware` |
+| CLI controllers | `cli`, `cli_controllers`, `clis` | decorated with `@cli_controller` (CLI mode only) |
+| Loggers | `logging`, `loggers` | decorated with `@logger` |
 
-Folders are searched recursively. Add folders with the `*_FOLDERS` options. Classes marked with
+Folders are searched recursively. With `DEBUG` on, a discovery report listing what each module
+registered is logged at startup. Add folders with the `*_FOLDERS` options. Classes marked with
 `@ignore` are skipped; classes (and endpoint methods) marked with `@development` are only registered
 when `DEBUG` is on. Anything can also be registered explicitly with the `register_*` methods.
 
@@ -634,7 +635,7 @@ class ApiExceptionHandler(ExceptionHandler):
         return req.res.json({"message": exc.message, "data": exc.data}).status(exc.status_code)
 ```
 
-Put the class in an `exceptions` folder (file name containing `handler`) or register it with
+Put the class in an `exceptions` folder or register it with
 `app.register_exception_handler(...)`. A handler registered for a base class also handles its
 subclasses; the most specific handler wins.
 
@@ -734,12 +735,15 @@ class TimingMiddleware(MiddlewareBase):
         return res
 ```
 
-Middleware is discovered in `middleware` folders (file names containing `middleware` or `mw`) or
-registered with `app.register_middleware(TimingMiddleware, order=10)` before the first request.
-Lower order numbers run first (outermost). Built-in middleware uses negative orders: CORS `-101`,
-the SQL session manager `-100`, authentication `-99`. If an order is taken, the next free number is
-used and a warning is logged. Middleware can declare a configuration model just like services
-(`MiddlewareBase[App, MyConfig]`, available as `self.configs`).
+Middleware is discovered in `middleware` and `middlewares` folders or registered with
+`app.register_middleware(TimingMiddleware, order=10)` before the first request. Lower order
+numbers run first (outermost). Built-in middleware uses orders up to 0, outside all application
+middleware: CORS `-101`, the SQL session manager `-100`, authentication `-99`. Application
+middleware with the same positive order run in registration order; two framework middleware with
+the same order are a startup error. To place a middleware between framework layers, use
+`@middleware(before=Authentication)` or `after=...` instead of an order. With `DEBUG` on, the
+resolved chain is logged at startup. Middleware can declare a configuration model just like
+services (`MiddlewareBase[App, MyConfig]`, available as `self.configs`).
 
 After `req`, a middleware method (and a `@before_request` hook) may declare `Headers[Model]`,
 `Cookies[Model]` and `QueryParams[Model]` parameters: `async def middleware(self, req: Request,

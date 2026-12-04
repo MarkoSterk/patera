@@ -76,7 +76,7 @@ from ._app.discovery import ModuleLoader
 from ._app.errors import ExceptionResolver
 from ._app.http import HttpDispatcher
 from ._app.lifespan import Lifespan
-from ._app.middleware_stack import MiddlewareStack
+from ._app.middleware_stack import MiddlewarePlacement, MiddlewareStack
 from ._app.registration import Registrar
 from ._app.sending import ResponseSender
 from ._app.websocket import WebSocketDispatcher
@@ -322,7 +322,12 @@ class Patera(Injectable, Generic[ConfT]):
 
         self._app: AppCallableType = self._base_app
 
+        # Registered middleware classes keyed by registration sequence, and
+        # where each one goes in the chain (see MiddlewareStack).
         self._middleware_classes: dict[int, Type[MiddlewareBase]] = {}
+        self._middleware_placements: dict[
+            Type[MiddlewareBase], MiddlewarePlacement
+        ] = {}
         self._cors_middleware: Optional[CORSMiddleware] = None
         self._request_observers: list[RequestObserver] = []
 
@@ -626,6 +631,8 @@ class Patera(Injectable, Generic[ConfT]):
         middleware_class: Type[MiddlewareBase],
         *,
         order: int | None = None,
+        before: Type[MiddlewareBase] | None = None,
+        after: Type[MiddlewareBase] | None = None,
     ) -> None:
         """
         Registers a middleware class with the application.
@@ -635,15 +642,21 @@ class Patera(Injectable, Generic[ConfT]):
 
         This allows extensions to register middleware during app initialization
         without forcing the HTTP app to build in CLI mode.
+
+        Give at most one of ``order``, ``before`` and ``after``; see
+        ``MiddlewareStack.register_middleware``.
         """
-        return self._core_middleware.register_middleware(middleware_class, order=order)
+        return self._core_middleware.register_middleware(
+            middleware_class, order=order, before=before, after=after
+        )
 
     def build(self) -> None:
         """
         Build the final app by wrapping self._app in all middleware.
 
         Lower middleware order values are processed first and become outer
-        middleware.
+        middleware; ``before=`` / ``after=`` placements sit next to their
+        class. With DEBUG on, the resolved chain is logged.
         """
         self._core_middleware.build_chain()
         self._is_built = True

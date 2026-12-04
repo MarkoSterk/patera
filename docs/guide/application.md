@@ -71,7 +71,7 @@ seconds (default `10.0`, `None` for no limit) before cancelling them.
 | `get_controller(cls_or_name)`, `controllers` | registered controller instances |
 | `register_controller(*classes)` | register controllers manually |
 | `register_exception_handler(*classes)` | register exception handlers manually |
-| `register_middleware(cls, order=None)` | register middleware manually (before the first request) |
+| `register_middleware(cls, order=None, before=None, after=None)` | register middleware manually (before the first request); see [middleware order](middleware.md#order) |
 | `add_template_path(path)` | additional template folder |
 | `add_on_startup_method(fn)`, `add_on_shutdown_method(fn)` | lifespan hooks |
 | `add_request_observer(fn)` | observe every completed HTTP request (see [Logging](logging.md#request-observers)) |

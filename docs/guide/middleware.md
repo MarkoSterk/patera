@@ -54,25 +54,85 @@ before the first request:
 
 ```python
 app.register_middleware(TimingMiddleware, order=10)
+app.register_middleware(RequestIdMiddleware, before=Authentication)
 ```
 
 An [extension](custom-extensions.md) registers its middleware classes in `init()`.
 
 ## Order
 
-Lower order numbers run first (outermost): they enter first and exit last. Built-in middleware
-uses negative orders:
+Lower order numbers run first (outermost): they enter first and exit last. The framework and its
+extensions use orders up to `0`, so their middleware always sits outside yours:
 
 | Middleware | Order |
 | --- | --- |
 | Observability ([telemetry](../extensions/telemetry.md), request records) | `-200` and below |
+| Desktop UI API guard ([desktop UI](../extensions/desktop-ui/index.md)) | `-110` |
 | [JoltUI](../extensions/joltui.md) component dispatch | `-102` |
 | CORS | `-101` |
 | SQL session manager ([database](../extensions/database.md)) | `-100` |
 | [Authentication](../extensions/authentication.md) | `-99` |
 
-Give application middleware distinct positive orders. If an order is taken, the next free number
-is used and a warning is logged. `patera.middleware.ORDER_TIERS` lists the reserved tiers.
+These positions depend on each other: CORS answers preflight requests before authentication asks
+for credentials, and authentication runs inside the database session because it loads the user.
+`patera.middleware.ORDER_TIERS` lists them.
+
+- **Application middleware** uses positive orders (`@middleware(order=...)` rejects `0` and
+  below). Middleware with the same order run in the order they were registered; nothing is
+  renumbered.
+- **Framework orders are unique.** Two middleware that claim the same order up to `0` stop the
+  application when the second one registers, so no extension can silently push another one out of
+  place. An extension that adds middleware claims its own order.
+
+### Placing middleware among the framework's layers
+
+A numbered application middleware always runs inside the framework's middleware. To put one
+between framework layers, place it next to a middleware class instead of giving it a number:
+
+```python
+from patera.auth import Authentication
+from patera.database.sql.sql_database_manager import SqlDatabaseManagerMiddleware
+
+
+@middleware(before=Authentication)   # its request ID is set before authentication logs anything
+class RequestIdMiddleware(MiddlewareBase):
+    ...
+
+
+@middleware(before=SqlDatabaseManagerMiddleware)   # rejects before a session is opened
+class RateLimitMiddleware(MiddlewareBase):
+    ...
+```
+
+- `before=X` runs the middleware directly before `X` (as the next outer layer); `after=X` runs it
+  directly after `X` (the next inner layer). Give one of `order`, `before` and `after`.
+- `X` may be a base class: `before=Authentication` finds the application's registered subclass of
+  `Authentication`. A base class with several registered subclasses is an error; name the
+  subclass.
+- Several middleware placed next to the same class keep their registration order, and a
+  middleware can be placed next to another relatively placed one.
+- `register_middleware(cls, before=X)` and `after=X` work the same way.
+- Placement is resolved when the chain is built, at startup. A class that is not registered by
+  then, or a cycle, raises `ValueError`.
+
+### Seeing the chain
+
+With `DEBUG` on (as with `patera dev`), the application logs the resolved chain at startup,
+outermost first, with each middleware's order and where its position comes from:
+
+```text
+Middleware chain (outermost first, shown because DEBUG is on):
+    -200  TelemetryMiddleware           order -200, framework order
+    -101  CORSMiddleware                order -101, framework order
+    -100  SqlDatabaseManagerMiddleware  order -100, framework order
+          RequestIdMiddleware           before Authentication, @middleware
+     -99  Authentication                order -99, framework order
+      10  TimingMiddleware              order 10, @middleware
+          -> endpoint
+```
+
+The source is `framework order` (the class's `_order_`), `@middleware` or `register_middleware`.
+Moving a framework middleware with an explicit order is allowed but logs a warning.
 
 ## Configuration
 

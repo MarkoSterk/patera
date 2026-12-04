@@ -14,6 +14,11 @@ contain breaking changes; they are listed first in each release.
   discovery folder that was skipped before because of its name now runs at startup; rename it with
   a leading `_` or move it out of the folder if it must not. Modules are imported in path order,
   and a class imported into several discovered modules is handled once.
+- **Core:** middleware orders are no longer renumbered. Two middleware with the same order up to 0
+  (the framework's range, where the official extensions sit) raise `ValueError` when the second
+  one registers, instead of moving it to the next free number; an extension that adds middleware
+  must claim an order of its own. Application middleware with the same positive order now share
+  it and run in registration order, without a warning.
 
 ### Added
 
@@ -21,6 +26,16 @@ contain breaking changes; they are listed first in each release.
   folders searched for each component kind, what each imported module registered, classes skipped
   (`@ignore`, `@development`, or a missing decorator such as `@path`), and configured discovery
   folders that do not exist.
+- **Core:** relative middleware placement. `@middleware(before=X)` and `@middleware(after=X)`, and
+  the same arguments on `register_middleware`, put a middleware directly before or after the
+  middleware class `X` (or its only registered subclass, so `before=Authentication` works with the
+  application's own authentication class), also between the framework's layers. Give one of
+  `order`, `before` and `after`. Placement is resolved when the chain is built; a class that is not
+  registered, an ambiguous base class or a cycle raises `ValueError` at startup.
+- **Core:** with `DEBUG` on, the resolved middleware chain is logged at startup, outermost first,
+  with each middleware's order and where its position comes from (framework order, `@middleware`
+  or `register_middleware`).
+- **Core:** `patera.middleware.ORDER_TIERS` now lists the desktop UI API guard (`-110`).
 
 ## patera 0.126.0 and extensions 0.16.0 (2026-11-13)
 

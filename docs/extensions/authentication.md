@@ -38,7 +38,9 @@ class TokenAuth(Authentication):
 ```
 
 - Mark the class with `@middleware` **without an order**: `Authentication` uses `-99`, inside the
-  database session boundary, so loaders can use the database.
+  database session boundary, so loaders can use the database. Middleware that must run before
+  authentication, such as a request ID, uses `@middleware(before=Authentication)`, which finds
+  your subclass (see [middleware order](../guide/middleware.md#placing-middleware-among-the-frameworks-layers)).
 - Inject an account service for credential lookup.
 
 ## Protecting routes

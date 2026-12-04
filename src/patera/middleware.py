@@ -44,28 +44,52 @@ MiddlewareDecorator: TypeAlias = Callable[[MiddlewareClsT], MiddlewareClsT]
 @overload
 def middleware(cls: MiddlewareClsT) -> MiddlewareClsT: ...
 @overload
-def middleware(*, order: int | None = None) -> MiddlewareDecorator: ...
+def middleware(
+    *,
+    order: int | None = None,
+    before: "type[MiddlewareBase[Any, Any]] | None" = None,
+    after: "type[MiddlewareBase[Any, Any]] | None" = None,
+) -> MiddlewareDecorator: ...
 def middleware(
     cls: MiddlewareClsT | None = None,
     *,
     order: int | None = None,
+    before: "type[MiddlewareBase[Any, Any]] | None" = None,
+    after: "type[MiddlewareBase[Any, Any]] | None" = None,
 ) -> MiddlewareClsT | MiddlewareDecorator:
     """
     Decorator to mark a middleware implementation as middleware to be used by the application.
 
-    ``order`` sets the middleware's position in the chain; lower orders run
-    first on the way in. It must be greater than 0, because negative orders
-    are reserved for the framework's own middleware (see ``ORDER_TIERS``). A
-    middleware registered without an
-    order, here or in ``register_middleware``, raises ValueError. If two
-    classes ask for the same order, the later one moves to the next free
-    number and a warning is logged.
+    The middleware's position in the chain is set with exactly one of:
+
+    - ``order``: a number; lower orders run first on the way in. It must be
+      greater than 0, because orders up to 0 are reserved for the framework's
+      own middleware (see ``ORDER_TIERS``). Middleware with the same order
+      run in registration order.
+    - ``before``: a middleware class; this middleware runs directly before it
+      (as the next outer layer), also among the framework's middleware, for
+      example ``before=Authentication``.
+    - ``after``: a middleware class; this middleware runs directly after it
+      (as the next inner layer).
+
+    Middleware placed before or after the same class keep their registration
+    order. Relative placement is resolved when the middleware chain is built;
+    a class that is not registered by then, or a cycle, raises ValueError.
+    A middleware registered without a position, here or in
+    ``register_middleware``, raises ValueError.
     """
+    _check_position(order, before, after)
     if order is not None and order <= 0:
         raise ValueError("Middleware order must be greater than 0.")
 
     def decorator(target_cls: MiddlewareClsT) -> MiddlewareClsT:
+        if target_cls is before or target_cls is after:
+            raise ValueError(
+                f"Middleware {target_cls.__name__} cannot be placed relative to itself."
+            )
         setattr(target_cls, "_order", order)
+        setattr(target_cls, "_before", before)
+        setattr(target_cls, "_after", after)
         setattr(target_cls, "_middleware", True)
         return target_cls
 
@@ -75,10 +99,38 @@ def middleware(
     return decorator
 
 
+def _check_position(
+    order: int | None,
+    before: "type[MiddlewareBase[Any, Any]] | None",
+    after: "type[MiddlewareBase[Any, Any]] | None",
+) -> None:
+    """Validates a middleware position: at most one of order, before, after."""
+    given = [
+        name
+        for name, value in (("order", order), ("before", before), ("after", after))
+        if value is not None
+    ]
+    if len(given) > 1:
+        raise ValueError(
+            f"Give a middleware one position: {' and '.join(given)} were both set."
+        )
+    for name, target in (("before", before), ("after", after)):
+        if target is not None and not (
+            isinstance(target, type) and issubclass(target, MiddlewareBase)
+        ):
+            raise TypeError(
+                f"Middleware {name}= must be a middleware class, got {target!r}."
+            )
+
+
 #: Middleware orders reserved for the framework and its extensions, set with
-#: the ``_order_`` class attribute. Lower orders are outer layers.
+#: the ``_order_`` class attribute. Lower orders are outer layers. Two
+#: middleware with the same order up to 0 are a startup error, so every
+#: extension that adds middleware should claim its order here. Applications
+#: place middleware among these layers with ``before=`` / ``after=``.
 ORDER_TIERS: dict[str, str] = {
     "<= -200": "observability (telemetry, request records); sees every request",
+    "-110": "desktop UI API guard (patera-desktop-ui)",
     "-102": "JoltUI component dispatch",
     "-101": "CORS",
     "-100": "database sessions",

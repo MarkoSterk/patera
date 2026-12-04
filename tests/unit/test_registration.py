@@ -350,7 +350,8 @@ def test_middleware_order_zero_is_kept(make_app):
 
     app = make_app()
     app.register_middleware(ZeroOrder, order=0)
-    assert app._middleware_classes[0] is ZeroOrder
+    assert app._middleware_placements[ZeroOrder].order == 0
+    assert ZeroOrder in app._middleware_classes.values()
 
 
 def test_framework_middleware_declare_their_default_order():
