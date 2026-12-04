@@ -1447,11 +1447,23 @@ needs it together with `ADMIN_CAN_VIEW`, `ADMIN_CAN_CREATE`, `ADMIN_CAN_EDIT` or
 `ADMIN_CAN_DELETE`. A user with `ENTER` and `VIEW` can look around but not change anything.
 
 ```python
-from patera.admin import AdminConfig, AdminInterface
+from patera.admin import AdminConfig, AdminInterface, admin_database
 
 
 class Admin(AdminInterface):
-    managed_models = [Note]
+    pass
+
+
+@admin_database                     # show this database in Admin
+class BlogDb(SqlDatabase):
+    __db_name__ = "blog"
+
+
+class Note(Base):
+    ...
+
+    class Meta(Base.Meta):
+        expose_in_admin = True      # edit this model in Admin
 
 
 class Config(BaseConfig):
@@ -1461,8 +1473,10 @@ class Config(BaseConfig):
     )
 ```
 
-Admin looks up the extensions it manages (databases, task managers, e-mail clients) on every page
-load, so their order in `app_extensions` does not matter. Record forms are validated with the
+Admin shows a database marked with `@admin_database` or with a model whose `Meta` sets
+`expose_in_admin = True`, and manages exactly the exposed models. A shown database has an overview
+page even without models. Admin looks up the extensions it manages (databases, task managers,
+e-mail clients) on every page load, so their order in `app_extensions` does not matter. Record forms are validated with the
 model's `Meta.create_validation_schema` / `update_validation_schema` when it has them. Otherwise the
 values are converted to the column types (an unticked checkbox is `False`, an empty optional field
 `None`), and only fields the form shows are written: fields in `exclude_from_create_form` /

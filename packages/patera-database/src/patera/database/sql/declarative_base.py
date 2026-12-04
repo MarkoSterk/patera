@@ -36,7 +36,13 @@ class ModelMeta:
 
     Do not mutate the default class-level lists/dicts directly.
     Override them in subclasses instead.
+
+    ``expose_in_admin`` makes the model editable in Patera Admin. ``Meta``
+    classes inherit, so setting it on a shared base model's ``Meta`` exposes
+    every model that extends it.
     """
+
+    expose_in_admin: ClassVar[bool] = False
 
     exclude_from_create_form: ClassVar[list[str]] = []
     exclude_from_update_form: ClassVar[list[str]] = []

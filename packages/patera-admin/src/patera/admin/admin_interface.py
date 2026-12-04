@@ -60,6 +60,43 @@ def admin_ignore(cls: Type[Injectable]):
     return cls
 
 
+AdminDatabaseT = TypeVar("AdminDatabaseT", bound=type)
+
+
+def admin_database(cls: AdminDatabaseT) -> AdminDatabaseT:
+    """
+    Shows a database in Patera Admin: its overview page and the models it
+    exposes. Put it on the application's ``SqlDatabase`` subclass::
+
+        @admin_database
+        class BlogDb(SqlDatabase):
+            __db_name__ = "blog"
+
+    A model of a shown database is managed in Admin when its ``Meta`` sets
+    ``expose_in_admin = True``. A database with an exposed model is shown
+    even without this decorator; one without either is not shown.
+    """
+    if not isinstance(cls, type) or "SqlDatabase" not in [
+        klass.__name__ for klass in cls.__mro__
+    ]:
+        raise TypeError("@admin_database decorates SqlDatabase subclasses.")
+    setattr(cls, "_admin_database", True)
+    return cls
+
+
+def exposed_models(database: Any) -> list[Type["DeclarativeBaseModel"]]:
+    """
+    The models of ``database`` whose ``Meta`` sets ``expose_in_admin``,
+    sorted by class name. Models are found through the database, when this
+    is called, so every model the application has imported is considered.
+    """
+    return [
+        model
+        for model in getattr(database, "models_list", [])
+        if getattr(getattr(model, "Meta", None), "expose_in_admin", False)
+    ]
+
+
 class AdminConfig(BaseModel):
     """
     Admin configuration model
@@ -124,7 +161,6 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
     Admin header, so they reach every worker and survive restarts.
     """
 
-    managed_models: ClassVar[list[type["DeclarativeBaseModel"]]] = []
     TRANSLATIONS_MAP: ClassVar[dict[str, dict[str, str]]] = TRANSLATIONS_MAP
 
     _supported_languages: ClassVar[list[str]] = ["en", "de", "sl", "es"]
@@ -136,7 +172,6 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
         """
         # Per-instance state (class-level containers would be shared between
         # every AdminInterface instance and every app in the process).
-        self._models_map: dict[str, Type] = {}
         self._translation_maps: dict[str, dict[str, str]] = {}
         self._request_stats: Optional[RequestStats] = None
         self._stats_route: Optional[str] = None
@@ -144,7 +179,6 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
         self._admin_root_path: str = os.path.dirname(__file__)
         templates_path = os.path.join(self._admin_root_path, "templates")
         self._app.add_template_path(templates_path)
-        self._create_models_map()
         self._register_admin_exception_handler()
         self._register_admin_controller()
         self._register_admin_file_explorer()
@@ -184,7 +218,7 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
         self._register_email_controller()
         if _is_installed("patera.taskmanager"):
             self._register_tm_controller()
-        if self.managed_models and _is_installed("patera.database"):
+        if _is_installed("patera.database"):
             self._register_db_controller()
 
     def _register_admin_exception_handler(self) -> None:
@@ -291,14 +325,16 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
         }
 
     def _find_database_extensions(self) -> list[dict[str, str | Any]]:
-        if not self._models_map:
-            return []
         databases = []
         for _, ext in self._extensions():
             ext_mro = [cls.__name__.lower() for cls in type(ext).__mro__]
             if "sqldatabase" not in ext_mro:
                 continue
             if not set(ext_mro).intersection(self.__class__._supported_extensions):
+                continue
+            if not (
+                getattr(type(ext), "_admin_database", False) or exposed_models(ext)
+            ):
                 continue
             databases.append(
                 {
@@ -392,13 +428,13 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
                 translated_value = translated_value.replace(f"%{i}", str(val))
         return translated_value
 
-    def _create_models_map(self) -> None:
-        for model in self.managed_models:
-            self._models_map[model.__name__] = model
-
     @property
     def databases_menu(self) -> list[dict[str, str | Any]]:
-        """Databases with managed models, looked up on every access."""
+        """
+        The databases Admin shows, looked up on every access: those marked
+        with ``@admin_database`` and those with a model that sets
+        ``Meta.expose_in_admin``.
+        """
         return self._find_database_extensions()
 
     @property

@@ -1,8 +1,12 @@
 # Administrative interfaces
 
-Install `patera-admin`. Subclass `AdminInterface` from `patera.admin` and set an
-explicit `managed_models` list. Register that class in `app_extensions`; configure
-the matching upper-snake key with `AdminConfig`.
+Install `patera-admin`. Subclass `AdminInterface` from `patera.admin`, register
+that class in `app_extensions`, and configure the matching upper-snake key with
+`AdminConfig`. Mark a `SqlDatabase` subclass with `@admin_database` (from
+`patera.admin`) to show its overview, and set `expose_in_admin = True` in a
+model's `Meta` to make that model editable; a database with an exposed model is
+shown without the decorator. Expose models deliberately: setting the flag on a
+shared base model's `Meta` exposes every model that extends it.
 
 Key fields include `ADMIN_BASE_URL`, `DEFAULT_LANGUAGE`, `URL_FOR_FOR_LOGIN` and
 `URL_FOR_FOR_LOGOUT` (the repeated FOR is intentional). Login/logout values are

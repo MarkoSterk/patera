@@ -34,7 +34,7 @@ from patera.controller import (
 from patera.database.sql import DeclarativeBaseModel, SqlDatabase
 from patera.auth import role_required
 
-from .admin_interface import AdminInterface, Permissions
+from .admin_interface import AdminInterface, Permissions, exposed_models
 from .form_values import AdminFormError, form_values, primary_key_values
 from .pagination import page_items
 from .exceptions import (
@@ -77,11 +77,7 @@ class _AdminDbController(Controller[Patera]):
         """
         db: SqlDatabase = self.get_db(db_name)
 
-        db_models = [
-            model
-            for model in self.admin_interface.managed_models
-            if model.__db_name__ == db_name
-        ]
+        db_models = exposed_models(db)
 
         overview = await db.collect_db_overview()
 
@@ -571,9 +567,10 @@ class _AdminDbController(Controller[Patera]):
 
     def get_db(self, db_name: str) -> SqlDatabase:
         """
-        The database Admin shows under ``db_name``. Only databases with
-        managed models count, so a name from the URL can never select
-        another extension of the application.
+        The database Admin shows under ``db_name``. Only databases Admin
+        shows count (marked with ``@admin_database`` or with an exposed
+        model), so a name from the URL can never select another extension of
+        the application.
         """
         for entry in self.admin_interface.databases_menu:
             if entry["db_name"] == db_name:
@@ -586,13 +583,11 @@ class _AdminDbController(Controller[Patera]):
         db_name: str,
     ) -> Type[DeclarativeBaseModel]:
         """
-        Gets a managed model by model name and database name.
+        Gets a model the database exposes (``Meta.expose_in_admin``) by
+        model name and database name.
         """
-        for model in self.admin_interface.managed_models:
-            if (
-                model.__name__.lower() == model_name.lower()
-                and model.__db_name__.lower() == db_name.lower()
-            ):
+        for model in exposed_models(self.get_db(db_name)):
+            if model.__name__.lower() == model_name.lower():
                 return model
 
         raise AdminUnknownModelException(model_name, db_name)

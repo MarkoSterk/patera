@@ -7,6 +7,14 @@ contain breaking changes; they are listed first in each release.
 
 ### Breaking changes
 
+- **patera-admin:** `AdminInterface.managed_models` was removed. A model is managed in Admin when
+  its `Meta` sets `expose_in_admin = True` (a new `ModelMeta` field in patera-database). Admin
+  shows a database marked with the new `@admin_database` decorator, or one with an exposed model,
+  and finds the models through the database, so a database can be shown with no models: its
+  overview page works on its own. Upgrade: delete `managed_models` and set `expose_in_admin = True`
+  in the `Meta` of each model it listed (or once in a shared base model's `Meta`). Databases that
+  were shown only because another database had managed models now need `@admin_database`.
+
 - **Core:** auto-discovery no longer filters by file name. Every module in a discovery folder
   (`api`, `controllers`, `exceptions`, `middleware`, `cli`, `logging` and the others, plus the
   `*_FOLDERS` options) is imported, so `controllers/users.py` is found without `controller` in

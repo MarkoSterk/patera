@@ -7,7 +7,7 @@ from typing import Optional
 import pytest
 
 from patera import Request, UploadedFile
-from patera.admin import AdminInterface
+from patera.admin import AdminInterface, admin_database, exposed_models
 from patera.admin.admin_interface import AdminConfig, Permissions
 from patera.admin.custom_elements import (
     DateInput,
@@ -602,6 +602,9 @@ class AdminNote(NoteBase):
     __tablename__ = "admin_notes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
+    class Meta(ModelMeta):
+        expose_in_admin = True
+
 
 class NotesDb(SqlDatabase):
     __db_name__ = "notes"
@@ -612,7 +615,7 @@ class NoteDatabases(SqlDatabaseManager):
 
 
 class NotesAdmin(AdminInterface):
-    managed_models = [AdminNote]
+    pass
 
 
 async def test_database_pages_only_accept_databases(make_app, client_for, tmp_path):
@@ -636,6 +639,92 @@ async def test_database_pages_only_accept_databases(make_app, client_for, tmp_pa
             assert res.json()["status"] == "error"
 
 
+# ---- Which databases and models Admin shows ----------------------------------
+
+
+class LedgerBase(DeclarativeBaseModel):
+    __abstract__ = True
+    __db_name__ = "ledger"
+
+
+class LedgerEntry(LedgerBase):
+    """Not exposed: its database is shown, but the model is not managed."""
+
+    __tablename__ = "admin_ledger_entries"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
+@admin_database
+class LedgerDb(SqlDatabase):
+    __db_name__ = "ledger"
+
+
+class HiddenDb(SqlDatabase):
+    """Neither marked nor with exposed models: not shown."""
+
+    __db_name__ = "hidden"
+
+
+class LedgerDatabases(SqlDatabaseManager):
+    databases = [LedgerDb, HiddenDb]
+
+
+class LedgerAdmin(AdminInterface):
+    pass
+
+
+async def test_marked_database_is_shown_without_exposed_models(
+    make_app, client_for, tmp_path
+):
+    app = make_app(
+        extensions=[LedgerDatabases, LedgerAdmin],
+        middleware=[HeaderAuth],
+        LEDGER_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'ledger.db'}"
+        ),
+        HIDDEN_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'hidden.db'}",
+            DATABASE_SESSION_NAME="hidden_session",
+        ),
+        LEDGER_ADMIN=ADMIN_CONFIG,
+    )
+    admin = app.get_extension(LedgerAdmin)
+    assert [entry["db_name"] for entry in admin.databases_menu] == ["ledger"]
+    assert exposed_models(app.get_extension(LedgerDb)) == []
+
+    headers = {"x-user": "admin"}
+    async with client_for(app) as client:
+        res = await client.get("/admin/en/databases/ledger", headers=headers)
+        assert res.status_code == 200
+        assert "LedgerEntry" not in res.text  # no models card
+        res = await client.get(
+            "/admin/en/databases/ledger/model/LedgerEntry", headers=headers
+        )
+        assert res.status_code == 404
+        res = await client.get("/admin/en/databases/hidden", headers=headers)
+        assert res.status_code == 404
+
+
+def test_database_with_an_exposed_model_is_shown_and_lists_only_exposed_models(
+    make_app, tmp_path
+):
+    app = make_app(
+        extensions=[NoteDatabases, NotesAdmin],
+        NOTES_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'notes.db'}"
+        ),
+        NOTES_ADMIN=ADMIN_CONFIG,
+    )
+    admin = app.get_extension(NotesAdmin)
+    assert [entry["db_name"] for entry in admin.databases_menu] == ["notes"]
+    assert exposed_models(app.get_extension(NotesDb)) == [AdminNote]
+
+
+def test_admin_database_only_decorates_sql_databases():
+    with pytest.raises(TypeError, match="SqlDatabase subclasses"):
+        admin_database(Jobs)
+
+
 class MemberBase(DeclarativeBaseModel):
     __abstract__ = True
     __db_name__ = "members"
@@ -651,6 +740,7 @@ class Member(MemberBase):
     role: Mapped[str] = mapped_column(String(20), default="member")
 
     class Meta(ModelMeta):
+        expose_in_admin = True
         exclude_from_create_form = ["role"]
         exclude_from_update_form = ["role"]
 
@@ -664,7 +754,7 @@ class MemberDatabases(SqlDatabaseManager):
 
 
 class MembersAdmin(AdminInterface):
-    managed_models = [Member]
+    pass
 
 
 MEMBER_BACKENDS = ["sqlite"] + (
@@ -768,6 +858,9 @@ class GuardedItem(GuardedBase):
     name: Mapped[str] = mapped_column(String(50))
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    class Meta(ModelMeta):
+        expose_in_admin = True
+
     async def admin_delete(self) -> None:
         if self.locked:
             raise AdminFormError(
@@ -790,7 +883,7 @@ class GuardedDatabases(SqlDatabaseManager):
 
 
 class GuardedAdmin(AdminInterface):
-    managed_models = [GuardedItem]
+    pass
 
 
 async def test_refused_deletes_and_unknown_models(make_app, client_for, tmp_path):
@@ -869,6 +962,7 @@ class Upload(UploadBase):
     due: Mapped[Optional[datetime.date]] = mapped_column(Date, nullable=True)
 
     class Meta(ModelMeta):
+        expose_in_admin = True
         custom_form_fields = [
             FileInput(name="attachment", accept="text/plain", max_size=100),
             DateInput(name="due"),
@@ -894,7 +988,7 @@ class UploadDatabases(SqlDatabaseManager):
 
 
 class UploadsAdmin(AdminInterface):
-    managed_models = [Upload]
+    pass
 
 
 def test_file_and_date_inputs_render_as_inputs():

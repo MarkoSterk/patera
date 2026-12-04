@@ -12,11 +12,23 @@ uv add "patera[admin]"
 The dashboard requires an [authentication](authentication.md) middleware.
 
 ```python
-from patera.admin import AdminConfig, AdminInterface
+from patera.admin import AdminConfig, AdminInterface, admin_database
 
 
 class Admin(AdminInterface):
-    managed_models = [Note]
+    pass
+
+
+@admin_database                     # show this database in Admin
+class BlogDb(SqlDatabase):
+    __db_name__ = "blog"
+
+
+class Note(Base):
+    ...
+
+    class Meta(Base.Meta):
+        expose_in_admin = True      # edit this model in Admin
 
 
 class Config(BaseConfig):
@@ -32,15 +44,22 @@ Register `Admin` in `app_extensions`. The dashboard is served at `/admin/<lang>/
 Admin looks up the extensions it manages (databases, task managers, e-mail clients) on every page
 load, so their order in `app_extensions` does not matter.
 
-To annotate the managed-model configuration explicitly, use its class-variable type:
+## Databases and models
 
-```python
-from typing import ClassVar
-from patera.database.sql import DeclarativeBaseModel
+Admin shows a database when its `SqlDatabase` subclass is marked with `@admin_database`, or when
+one of its models is exposed. A shown database has an overview page; it needs no models.
 
-class Admin(AdminInterface):
-    managed_models: ClassVar[list[type[DeclarativeBaseModel]]] = [Note]
-```
+A model is managed (listed, viewed, created, edited and deleted) when its `Meta` sets
+`expose_in_admin = True`. Admin finds the models through each database, so a model only has to be
+imported by the application, as models are by the services or repositories that use them.
+
+- `Meta` classes inherit: setting `expose_in_admin` on a shared base model's `Meta` exposes every
+  model that extends it, and a model can set it back to `False`.
+- Expose models deliberately. A model with password hashes or tokens is better edited through
+  dedicated endpoints, or exposed with those columns excluded from forms and tables.
+- A database that is neither marked nor has an exposed model is not shown, and its URLs answer
+  404, like an unknown database.
+- `patera.admin.exposed_models(database)` returns a database's exposed models.
 
 ## Settings
 

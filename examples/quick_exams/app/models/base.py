@@ -42,6 +42,8 @@ class Base(DeclarativeBaseModel):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
 
     class Meta(ModelMeta):
+        # Every model of the exams database is managed in Patera Admin.
+        expose_in_admin = True
         exclude_from_create_form = ["id"]
 
     @classmethod

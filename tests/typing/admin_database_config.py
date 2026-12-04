@@ -7,7 +7,7 @@ from typing import Any, ClassVar
 
 from patera import Patera
 from patera.base_extension import BaseExtension
-from patera.admin import AdminInterface
+from patera.admin import AdminInterface, admin_database
 from patera.admin.custom_elements import BaseHtmlInput, TagsInput
 from patera.auth.authentication import AuthUtils
 from patera.caching import BaseCacheBackend, Caching, MemoryCacheBackend
@@ -22,6 +22,7 @@ class App(Patera):
     pass
 
 
+@admin_database
 class SiteDb(SqlDatabase[App]):
     __db_name__: ClassVar[str] = "site"
 
@@ -31,7 +32,7 @@ class Databases(SqlDatabaseManager[App]):
 
 
 class SiteAdmin(AdminInterface):
-    managed_models: ClassVar[list[type[DeclarativeBaseModel]]] = []
+    pass
 
 
 class ConfiguredApp(Patera):
@@ -64,6 +65,7 @@ class Article(DeclarativeBaseModel):
     __db_name__: ClassVar[str] = "site"
 
     class Meta(DeclarativeBaseModel.Meta):
+        expose_in_admin: ClassVar[bool] = True
         exclude_from_create_form: ClassVar[list[str]] = ["id"]
         exclude_from_update_form: ClassVar[list[str]] = ["id"]
         exclude_from_table: ClassVar[list[str]] = ["body"]

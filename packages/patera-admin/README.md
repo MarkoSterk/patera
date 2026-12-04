@@ -20,11 +20,23 @@ the roles from `patera.admin.Permissions` (`ADMIN_CAN_ENTER` plus
 `ADMIN_CAN_VIEW`/`CREATE`/`EDIT`/`DELETE`).
 
 ```python
-from patera.admin import AdminConfig, AdminInterface
+from patera.admin import AdminConfig, AdminInterface, admin_database
 
 
 class Admin(AdminInterface):
-    managed_models = [Note]
+    pass
+
+
+@admin_database                     # show this database in Admin
+class BlogDb(SqlDatabase):
+    __db_name__ = "blog"
+
+
+class Note(Base):
+    ...
+
+    class Meta(Base.Meta):
+        expose_in_admin = True      # edit this model in Admin
 
 
 class Config(BaseConfig):
