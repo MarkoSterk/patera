@@ -128,8 +128,10 @@ config class can set the field like any other.
   an error naming the entry.
 - To keep an extension installed but switch it off, use its own setting where it has one, such as
   telemetry's `ENABLED`.
-- With `DEBUG` on, the application logs its extensions at startup, with where each came from:
-  `app_extensions`, `APP_EXTENSIONS` or injection.
+- With `DEBUG` on, the application logs its extensions at startup, one line per instance: the
+  Patera class it builds on (`Repository`, `SqlDatabase`, `service` for a plain `BaseExtension`,
+  and so on) and where it came from: `app_extensions`, `APP_EXTENSIONS`, or `created on demand`,
+  by injection or by another extension (a database manager creates its databases).
 
 The settings of such an extension usually come from the same environment, and the config class
 does not need a field for it. When it has none, the extension's settings are read from

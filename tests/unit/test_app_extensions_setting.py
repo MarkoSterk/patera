@@ -177,9 +177,31 @@ def test_extension_list_is_logged_in_debug(make_app):
         make_app, extensions=[Other], APP_EXTENSIONS=[f"{HERE}:Probe"], DEBUG=True
     )
     report = app._core_registrar.format_extensions()
-    assert "  Other  app_extensions" in report
-    assert "  Probe  APP_EXTENSIONS" in report
+    assert "  Other  service  app_extensions" in report
+    assert "  Probe  service  APP_EXTENSIONS" in report
     assert any("Extensions (shown because DEBUG is on)" in line for line in logged)
 
     _, quiet = _logged(make_app, extensions=[Other], DEBUG=False)
     assert not any("Extensions (shown because DEBUG is on)" in line for line in quiet)
+
+
+class TwiceRegistered(BaseExtension):
+    """Registers itself under a second name too, as a database does."""
+
+    def init(self) -> None:
+        self.app._extensions["twice_alias"] = self
+
+
+class Created(BaseExtension):
+    twice: Inject[TwiceRegistered]
+
+
+def test_extension_report_lists_each_instance_once_with_its_kind(make_app):
+    app = make_app(extensions=[Created], DEBUG=True)
+    lines = app._core_registrar.format_extensions().splitlines()
+    twice = [line for line in lines if "TwiceRegistered" in line]
+    assert len(twice) == 1
+    assert twice[0].split() == ["TwiceRegistered", "service", "created", "on", "demand"]
+    assert any(
+        line.split()[:3] == ["Created", "service", "app_extensions"] for line in lines
+    )

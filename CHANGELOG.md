@@ -55,8 +55,10 @@ contain breaking changes; they are listed first in each release.
 - **Core:** an extension or middleware whose settings field the config class does not declare
   reads its settings from the environment: `PATERA_<NAME>__<FIELD>` variables or a JSON object in
   `PATERA_<NAME>`. Before, such variables were ignored and the model's defaults applied.
-- **Core:** with `DEBUG` on, the application logs its extensions at startup with where each came
-  from: `app_extensions`, `APP_EXTENSIONS` or injection.
+- **Core:** with `DEBUG` on, the application logs its extensions at startup, one line per
+  instance, with the Patera class it builds on (`Repository`, `SqlDatabase`, `service`, ...) and
+  where it came from: `app_extensions`, `APP_EXTENSIONS`, or `created on demand` (by injection or
+  by another extension).
 
 ## patera 0.126.0 and extensions 0.16.0 (2026-11-13)
 

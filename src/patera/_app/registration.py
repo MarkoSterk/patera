@@ -356,20 +356,29 @@ class Registrar(AppPart):
 
     def format_extensions(self) -> str:
         """
-        A readable list of the application's extensions in creation order,
-        with where each came from: ``app_extensions``, ``APP_EXTENSIONS``,
-        or injection.
+        A readable list of the application's extensions in creation order:
+        each instance once (a database is registered under two names), with
+        the Patera class it extends and where it came from: ``app_extensions``,
+        ``APP_EXTENSIONS``, or created on demand, by injection or by another
+        extension (a database manager creates its databases, for example).
         """
         app = self._app
         lines = ["Extensions (shown because DEBUG is on):"]
-        instances = list(app._extensions.values())
+        instances = list({id(i): i for i in app._extensions.values()}.values())
         if not instances:
             lines.append("  no extensions")
-        width = max((len(type(i).__name__) for i in instances), default=0)
-        for instance in instances:
-            cls = type(instance)
-            source = self.extension_sources.get(cls, "created by injection")
-            lines.append(f"  {cls.__name__:<{width}}  {source}")
+        rows = [
+            (
+                type(instance).__name__,
+                _framework_kind(type(instance)),
+                self.extension_sources.get(type(instance), "created on demand"),
+            )
+            for instance in instances
+        ]
+        name_width = max((len(row[0]) for row in rows), default=0)
+        kind_width = max((len(row[1]) for row in rows), default=0)
+        for name, kind, source in rows:
+            lines.append(f"  {name:<{name_width}}  {kind:<{kind_width}}  {source}")
         return "\n".join(lines)
 
     def _injectors(self) -> dict[type, list[str]]:
@@ -421,3 +430,17 @@ def _import_extension(entry: str) -> type:
             "(a BaseExtension subclass)."
         )
     return extension
+
+
+def _framework_kind(cls: type) -> str:
+    """
+    The Patera class an extension builds on, for the extensions report:
+    the nearest base class defined in a ``patera`` package, such as
+    ``Repository`` or ``SqlDatabase``; ``service`` for a plain
+    ``BaseExtension``.
+    """
+    for klass in cls.__mro__[1:]:
+        module = klass.__module__
+        if module == "patera" or module.startswith("patera."):
+            return "service" if klass is BaseExtension else klass.__name__
+    return ""
