@@ -1,6 +1,6 @@
 [project]
 name = "patera-telemetry"
-version = "0.2.0"
+version = "0.2.1"
 description = "OpenTelemetry tracing, metrics and log correlation for Patera"
 readme = "README.md"
 license = "MIT"

@@ -3,7 +3,7 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
-## Unreleased
+## patera 0.127.x and extensions 0.16.0 (2026-11-13)
 
 ### Breaking changes
 
