@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import asyncio
+from typing import Any, Optional
+
+from patera.auth import AuthUtils
 from sqlalchemy import Boolean, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .base import Base, service
+from ..errors import Conflict, ExamError, require
+from ..schemas import Role, UserIn
+from .base import Base
 
 INSTRUCTOR = "INSTRUCTOR"
 ADMIN = "ADMIN"
@@ -39,12 +45,52 @@ class User(Base):
             if enabled
         ]
 
-    async def admin_clean(self, values, creating):
-        from ..services.accounts import AccountService
+    @staticmethod
+    async def hash_password(password: str) -> str:
+        return await asyncio.to_thread(AuthUtils.create_password_hash, password)
 
-        return await service(AccountService).admin_clean_user(self, values, creating)
+    @classmethod
+    async def ensure_email_free(cls, email: str, user_id: Optional[str] = None) -> None:
+        """No other user has this email address."""
+        existing = await cls.query().filter_by(email=email).first()
+        require(
+            existing is None or existing.id == user_id, "Email already exists", Conflict
+        )
 
-    async def admin_check_delete(self):
-        from ..services.accounts import AccountService
+    async def ensure_admin_remains(self) -> None:
+        """Removing this user, or their admin role, leaves another admin."""
+        if self.is_admin:
+            admins = await User.query().filter_by(is_admin=True).count()
+            require(admins > 1, "Keep at least one admin", Conflict)
 
-        await service(AccountService).ensure_admin_remains(self)
+    async def admin_clean(
+        self, values: dict[str, Any], creating: bool
+    ) -> dict[str, Any]:
+        roles: list[Role] = []
+        if values.get("is_instructor"):
+            roles.append("INSTRUCTOR")
+        if values.get("is_admin"):
+            roles.append("ADMIN")
+        data = UserIn(
+            email=values.get("email") or "",
+            password=values.pop("password", None),
+            roles=roles,
+        )
+        if creating and not data.password:
+            raise ExamError("Use a password of at least 12 characters")
+        await User.ensure_email_free(data.email, None if creating else self.id)
+        if not creating and ADMIN not in data.roles:
+            await self.ensure_admin_remains()
+        values.update(
+            email=data.email,
+            is_instructor=INSTRUCTOR in data.roles,
+            is_admin=ADMIN in data.roles,
+        )
+        if data.password:
+            values["password_hash"] = await User.hash_password(data.password)
+            if not creating:
+                values["token_version"] = (self.token_version or 0) + 1
+        return values
+
+    async def admin_check_delete(self) -> None:
+        await self.ensure_admin_remains()

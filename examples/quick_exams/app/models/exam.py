@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from patera.admin.custom_elements import DateInput
 from sqlalchemy import (
     Boolean,
@@ -13,7 +15,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .base import Base, service
+from ..errors import Conflict, ExamError, require
+from ..schemas import ExamSettingsIn, to_utc_iso
+from .base import Base
 
 
 class Exam(Base):
@@ -68,10 +72,53 @@ class Exam(Base):
             "random_count",
         ]
 
-    async def admin_clean(self, values, creating):
-        from ..services.authoring import AuthoringService
+    async def has_selection(self) -> bool:
+        """The exam has a fixed question selection or a category pool."""
+        return (
+            await ExamQuestion.query().filter_by(exam_id=self.id).exists()
+            or await ExamCategory.query().filter_by(exam_id=self.id).exists()
+        )
 
-        return await service(AuthoringService).admin_clean_exam(self, values, creating)
+    async def admin_clean(
+        self, values: dict[str, Any], creating: bool
+    ) -> dict[str, Any]:
+        from .subject import Subject
+
+        owner_id = await self.admin_owner(values, creating)
+        data = ExamSettingsIn.model_validate(
+            {
+                "subject_id": values.get("subject_id") or "",
+                "title": values.get("title") or "",
+                "available_from": values.get("available_from"),
+                "available_until": values.get("available_until"),
+                "pass_percentage": values.get("pass_percentage"),
+            }
+        )
+        await Subject.ensure_owned_by(data.subject_id, owner_id)
+        require(
+            creating
+            or data.subject_id == self.subject_id
+            or not await self.has_selection(),
+            "Remove the exam's questions and categories before changing its subject",
+            Conflict,
+        )
+        per_attempt = bool(values.get("random_per_attempt"))
+        count = values.get("random_count")
+        if per_attempt:
+            require(
+                isinstance(count, int) and count >= 1,
+                "A random-per-attempt exam needs a positive number of questions",
+            )
+        values.update(
+            subject_id=data.subject_id,
+            title=data.title,
+            available_from=to_utc_iso(data.available_from),
+            available_until=to_utc_iso(data.available_until),
+            pass_percentage=data.pass_percentage,
+            random_per_attempt=per_attempt,
+            random_count=count if per_attempt else None,
+        )
+        return values
 
 
 class ExamQuestion(Base):
@@ -101,10 +148,23 @@ class ExamQuestion(Base):
         exclude_from_create_form = ["id", "subject_id"]
         exclude_from_update_form = ["subject_id"]
 
-    async def admin_clean(self, values, creating):
-        from ..services.authoring import AuthoringService
+    async def admin_clean(
+        self, values: dict[str, Any], creating: bool
+    ) -> dict[str, Any]:
+        from .question import Question
 
-        return await service(AuthoringService).admin_clean_exam_question(values)
+        exam = await Exam.by_id(values.get("exam_id"))
+        question = await Question.by_id(values.get("question_id"))
+        require(exam and question, "Choose an existing exam and question")
+        require(
+            exam.subject_id == question.subject_id,  # type: ignore[union-attr]
+            "The question must belong to the exam's subject",
+        )
+        values["subject_id"] = exam.subject_id  # type: ignore[union-attr]
+        position = values.get("position")
+        if not isinstance(position, int) or position < 0:
+            raise ExamError("Position must be a non-negative number")
+        return values
 
 
 class ExamCategory(Base):
@@ -133,7 +193,17 @@ class ExamCategory(Base):
         exclude_from_create_form = ["id", "subject_id"]
         exclude_from_update_form = ["subject_id"]
 
-    async def admin_clean(self, values, creating):
-        from ..services.authoring import AuthoringService
+    async def admin_clean(
+        self, values: dict[str, Any], creating: bool
+    ) -> dict[str, Any]:
+        from .category import Category
 
-        return await service(AuthoringService).admin_clean_exam_category(values)
+        exam = await Exam.by_id(values.get("exam_id"))
+        category = await Category.by_id(values.get("category_id"))
+        require(exam and category, "Choose an existing exam and category")
+        require(
+            exam.subject_id == category.subject_id,  # type: ignore[union-attr]
+            "The category must belong to the exam's subject",
+        )
+        values["subject_id"] = exam.subject_id  # type: ignore[union-attr]
+        return values

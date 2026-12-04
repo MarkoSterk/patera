@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 import random
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 from patera.database.sql import Repository
 
-from patera import Service, UploadedFile
+from patera import Service
 from patera.injectable import Inject
 
-from ..errors import Conflict, ExamError, NotFound, require
-from ..models import Base, Category, Exam, Question, Subject
+from ..errors import NotFound, require
+from ..models import Category, Exam, Question, Subject
 from ..repository import (
     Categories,
     ExamCategories,
@@ -22,10 +22,8 @@ from ..repository import (
 from ..schemas import (
     CategoryIn,
     ExamIn,
-    ExamSettingsIn,
     QuestionIn,
     SubjectIn,
-    image_data_url,
     to_utc_iso,
 )
 
@@ -65,18 +63,8 @@ class AuthoringService(Service["App"]):
     async def list_subjects(self, owner_id: str) -> list[Subject]:
         return await self.subjects.owned_by(owner_id)
 
-    async def _check_subject_name(
-        self, owner_id: str, name: str, subject_id: Optional[str] = None
-    ) -> None:
-        existing = await self.subjects.first_by(owner_id=owner_id, name=name)
-        require(
-            existing is None or existing.id == subject_id,
-            "You already have a subject with this name",
-            Conflict,
-        )
-
     async def create_subject(self, owner_id: str, data: SubjectIn) -> Subject:
-        await self._check_subject_name(owner_id, data.name)
+        await Subject.ensure_name_free(owner_id, data.name)
         return await self.subjects.create_and_flush(
             owner_id=owner_id, name=data.name, description=data.description
         )
@@ -87,58 +75,26 @@ class AuthoringService(Service["App"]):
         subject: Subject = await self._owned(
             self.subjects, subject_id, owner_id, "Subject"
         )
-        await self._check_subject_name(owner_id, data.name, subject.id)
+        await Subject.ensure_name_free(owner_id, data.name, subject.id)
         subject.name = data.name
         subject.description = data.description
         await self.subjects.flush()
         return subject
 
-    async def ensure_subject_unused(self, subject: Subject) -> None:
-        require(
-            not await self.categories.exists(subject_id=subject.id)
-            and not await self.exams.exists(subject_id=subject.id),
-            "Delete the subject's categories and exams first",
-            Conflict,
-        )
-
     async def delete_subject(self, owner_id: str, subject_id: str) -> None:
         subject: Subject = await self._owned(
             self.subjects, subject_id, owner_id, "Subject"
         )
-        await self.ensure_subject_unused(subject)
+        await subject.ensure_unused()
         await self.subjects.delete(subject)
-
-    async def _check_subject(self, owner_id: str, subject_id: str) -> None:
-        subject = await self.subjects.get(subject_id)
-        require(
-            subject is not None and subject.owner_id == owner_id,
-            "Choose one of your subjects",
-        )
 
     async def list_categories(self, owner_id: str) -> list[Category]:
         return await self.categories.owned_by(owner_id)
 
     async def create_category(self, owner_id: str, data: CategoryIn) -> Category:
-        await self._check_subject(owner_id, data.subject_id)
+        await Subject.ensure_owned_by(data.subject_id, owner_id)
         return await self.categories.create_and_flush(
             owner_id=owner_id, subject_id=data.subject_id, name=data.name
-        )
-
-    async def _check_category_move(self, category: Category, subject_id: str) -> None:
-        if subject_id == category.subject_id:
-            return
-        require(
-            not await self.questions.exists(category_id=category.id),
-            "A category with questions cannot move to another subject",
-            Conflict,
-        )
-        await self._check_category_unused_by_exams(category)
-
-    async def _check_category_unused_by_exams(self, category: Category) -> None:
-        require(
-            not await self.exam_categories.exists(category_id=category.id),
-            "Remove the category from exams that draw random questions from it first",
-            Conflict,
         )
 
     async def update_category(
@@ -147,8 +103,8 @@ class AuthoringService(Service["App"]):
         category: Category = await self._owned(
             self.categories, category_id, owner_id, "Category"
         )
-        await self._check_subject(owner_id, data.subject_id)
-        await self._check_category_move(category, data.subject_id)
+        await Subject.ensure_owned_by(data.subject_id, owner_id)
+        await category.ensure_movable_to(data.subject_id)
         category.subject_id = data.subject_id
         category.name = data.name
         await self.categories.flush()
@@ -158,35 +114,11 @@ class AuthoringService(Service["App"]):
         category: Category = await self._owned(
             self.categories, category_id, owner_id, "Category"
         )
-        require(
-            not await self.questions.exists(category_id=category.id),
-            "Move or delete the category's questions first",
-            Conflict,
-        )
-        await self._check_category_unused_by_exams(category)
+        await category.ensure_deletable()
         await self.categories.delete(category)
 
     async def list_questions(self, owner_id: str) -> list[Question]:
         return await self.questions.owned_by(owner_id)
-
-    async def _check_placement(
-        self, owner_id: str, subject_id: str, category_id: str
-    ) -> None:
-        """The subject is the owner's, and the category belongs to it."""
-        await self._check_subject(owner_id, subject_id)
-        category = await self.categories.get(category_id)
-        require(
-            category is not None and category.subject_id == subject_id,
-            "Choose a category of the selected subject",
-        )
-
-    async def _check_question_move(self, question: Question, subject_id: str) -> None:
-        require(
-            subject_id == question.subject_id
-            or not await self.exam_questions.exists(question_id=question.id),
-            "Remove this question from exams before moving it to another subject",
-            Conflict,
-        )
 
     @staticmethod
     def _fill_question(question: Question, data: QuestionIn) -> Question:
@@ -200,7 +132,7 @@ class AuthoringService(Service["App"]):
         return question
 
     async def create_question(self, owner_id: str, data: QuestionIn) -> Question:
-        await self._check_placement(owner_id, data.subject_id, data.category_id)
+        await Question.ensure_placement(owner_id, data.subject_id, data.category_id)
         return await self.questions.save(
             self._fill_question(Question(owner_id=owner_id), data)
         )
@@ -211,19 +143,15 @@ class AuthoringService(Service["App"]):
         question: Question = await self._owned(
             self.questions, question_id, owner_id, "Question"
         )
-        await self._check_placement(owner_id, data.subject_id, data.category_id)
-        await self._check_question_move(question, data.subject_id)
+        await Question.ensure_placement(owner_id, data.subject_id, data.category_id)
+        await question.ensure_movable_to(data.subject_id)
         return await self.questions.save(self._fill_question(question, data))
 
     async def delete_question(self, owner_id: str, question_id: str) -> None:
         question: Question = await self._owned(
             self.questions, question_id, owner_id, "Question"
         )
-        require(
-            not await self.exam_questions.exists(question_id=question.id),
-            "Remove this question from live exams first",
-            Conflict,
-        )
+        await question.ensure_deletable()
         await self.questions.delete(question)
 
     async def list_exams(self, owner_id: str) -> list[dict[str, Any]]:
@@ -240,7 +168,7 @@ class AuthoringService(Service["App"]):
         return exam
 
     async def create_exam(self, owner_id: str, data: ExamIn) -> dict[str, Any]:
-        await self._check_subject(owner_id, data.subject_id)
+        await Subject.ensure_owned_by(data.subject_id, owner_id)
         question_ids, category_ids = await self._select_questions(owner_id, data)
         exam = await self.exams.save(self._fill_exam(Exam(owner_id=owner_id), data))
         await self.exam_questions.add_selection(exam.id, exam.subject_id, question_ids)
@@ -251,7 +179,7 @@ class AuthoringService(Service["App"]):
         self, owner_id: str, exam_id: str, data: ExamIn
     ) -> dict[str, Any]:
         exam = await self.get_exam(owner_id, exam_id)
-        await self._check_subject(owner_id, data.subject_id)
+        await Subject.ensure_owned_by(data.subject_id, owner_id)
         question_ids, category_ids = await self._select_questions(owner_id, data)
         # The old selection and pool refer to the exam's current subject, so
         # they go before the subject can change.
@@ -357,131 +285,3 @@ class AuthoringService(Service["App"]):
             "random_count": exam.random_count,
             "category_ids": category_ids,
         }
-
-    async def _admin_owner(
-        self, record: Base, values: dict[str, Any], creating: bool
-    ) -> str:
-        owner_id: Optional[str] = values.get("owner_id")
-        require(owner_id and await self.users.get(owner_id), "Choose an existing owner")
-        require(
-            creating or owner_id == record.owner_id,
-            "The owner cannot change",
-        )
-        return owner_id  # type: ignore[return-value]
-
-    async def admin_clean_subject(self, record, values, creating):
-        owner_id = await self._admin_owner(record, values, creating)
-        data = SubjectIn(
-            name=values.get("name") or "",
-            description=values.get("description") or "",
-        )
-        await self._check_subject_name(owner_id, data.name, record.id)
-        values.update(name=data.name, description=data.description)
-        return values
-
-    async def admin_clean_category(self, record, values, creating):
-        owner_id = await self._admin_owner(record, values, creating)
-        data = CategoryIn(
-            subject_id=values.get("subject_id") or "", name=values.get("name") or ""
-        )
-        await self._check_subject(owner_id, data.subject_id)
-        if not creating:
-            await self._check_category_move(record, data.subject_id)
-        values.update(subject_id=data.subject_id, name=data.name)
-        return values
-
-    async def admin_clean_question(self, record, values, creating):
-        owner_id = await self._admin_owner(record, values, creating)
-        image = values.get("image") or ""
-        if isinstance(image, UploadedFile):
-            try:
-                image = image_data_url(image.read())
-            except ValueError as exc:
-                raise ExamError(str(exc)) from exc
-        if values.pop("remove_image", False):
-            image = ""
-        data = QuestionIn(
-            subject_id=values.get("subject_id") or "",
-            category_id=values.get("category_id") or "",
-            question_text=values.get("question_text") or "",
-            answers=[values.get(f"answer_{n}") or "" for n in range(1, 5)],
-            correct_answer=values.get("correct_answer"),
-            points=values.get("points"),
-            image=image,
-        )
-        await self._check_placement(owner_id, data.subject_id, data.category_id)
-        if not creating:
-            await self._check_question_move(record, data.subject_id)
-        values.update(
-            subject_id=data.subject_id,
-            category_id=data.category_id,
-            question_text=data.question_text,
-            image=data.image,
-            correct_answer=data.correct_answer,
-            points=data.points,
-            **{f"answer_{n}": answer for n, answer in enumerate(data.answers, start=1)},
-        )
-        return values
-
-    async def admin_clean_exam(self, record, values, creating):
-        owner_id = await self._admin_owner(record, values, creating)
-        data = ExamSettingsIn(
-            subject_id=values.get("subject_id") or "",
-            title=values.get("title") or "",
-            available_from=values.get("available_from"),
-            available_until=values.get("available_until"),
-            pass_percentage=values.get("pass_percentage"),
-        )
-        await self._check_subject(owner_id, data.subject_id)
-        require(
-            creating
-            or data.subject_id == record.subject_id
-            or not (
-                await self.exam_questions.exists(exam_id=record.id)
-                or await self.exam_categories.exists(exam_id=record.id)
-            ),
-            "Remove the exam's questions and categories before changing its subject",
-            Conflict,
-        )
-        per_attempt = bool(values.get("random_per_attempt"))
-        count = values.get("random_count")
-        if per_attempt:
-            require(
-                isinstance(count, int) and count >= 1,
-                "A random-per-attempt exam needs a positive number of questions",
-            )
-        values.update(
-            subject_id=data.subject_id,
-            title=data.title,
-            available_from=to_utc_iso(data.available_from),
-            available_until=to_utc_iso(data.available_until),
-            pass_percentage=data.pass_percentage,
-            random_per_attempt=per_attempt,
-            random_count=count if per_attempt else None,
-        )
-        return values
-
-    async def admin_clean_exam_category(self, values):
-        exam = await self.exams.get(values.get("exam_id") or "")
-        category = await self.categories.get(values.get("category_id") or "")
-        require(exam and category, "Choose an existing exam and category")
-        require(
-            exam.subject_id == category.subject_id,
-            "The category must belong to the exam's subject",
-        )
-        values["subject_id"] = exam.subject_id
-        return values
-
-    async def admin_clean_exam_question(self, values):
-        exam = await self.exams.get(values.get("exam_id") or "")
-        question = await self.questions.get(values.get("question_id") or "")
-        require(exam and question, "Choose an existing exam and question")
-        require(
-            exam.subject_id == question.subject_id,
-            "The question must belong to the exam's subject",
-        )
-        values["subject_id"] = exam.subject_id
-        position = values.get("position")
-        if not isinstance(position, int) or position < 0:
-            raise ExamError("Position must be a non-negative number")
-        return values

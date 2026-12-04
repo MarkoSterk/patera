@@ -14,8 +14,11 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import async_object_session
 from sqlalchemy.orm import Mapped, mapped_column
 
+from typing import Any
+
 from ..errors import ExamError
-from .base import Base, service
+from ..schemas import normalize_email
+from .base import Base
 
 
 class Attempt(Base):
@@ -58,10 +61,17 @@ class Attempt(Base):
             "passed",
         ]
 
-    async def admin_clean(self, values, creating):
-        from ..services.attempts import AttemptService
-
-        return service(AttemptService).admin_clean_attempt(self, values, creating)
+    async def admin_clean(
+        self, values: dict[str, Any], creating: bool
+    ) -> dict[str, Any]:
+        """Admin may only correct a student's email; attempts start from exams."""
+        if creating:
+            raise ExamError("Students create attempts by starting exams")
+        try:
+            email = normalize_email(values.get("student_email") or "")
+        except ValueError as exc:
+            raise ExamError(str(exc)) from exc
+        return {"student_email": email}
 
     async def admin_delete(self) -> None:
         # The archived questions go first, in Admin's own session; Admin then

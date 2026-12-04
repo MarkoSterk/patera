@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 from patera import Service
 from patera.injectable import Inject
 
-from ..errors import ExamError, NotFound, require
+from ..errors import NotFound, require
 from ..models import Attempt, AttemptQuestion
 from ..models import Exam
 from ..repository import (
@@ -21,7 +21,6 @@ from ..schemas import (
     StartAttemptIn,
     SubmitIn,
     from_iso,
-    normalize_email,
     to_utc_iso,
     utc_now,
 )
@@ -156,14 +155,3 @@ class AttemptService(Service["App"]):
             "percentage": attempt.score_percentage or 0,
             "passed": bool(attempt.passed),
         }
-
-    def admin_clean_attempt(
-        self, record: Attempt, values: dict[str, Any], creating: bool
-    ) -> dict[str, Any]:
-        if creating:
-            raise ExamError("Students create attempts by starting exams")
-        try:
-            email = normalize_email(values.get("student_email") or "")
-        except ValueError as exc:
-            raise ExamError(str(exc)) from exc
-        return {"student_email": email}

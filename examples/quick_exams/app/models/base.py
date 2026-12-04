@@ -1,26 +1,21 @@
 from __future__ import annotations
 
 import secrets
-from typing import Any
+from typing import Any, Optional, Self
 
 from patera.admin.form_values import AdminFormError
-from patera.ctx import current_request
 from patera.database.sql import DeclarativeBaseModel
 from patera.database.sql.declarative_base import ModelMeta
 from pydantic import ValidationError
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ..errors import ExamError
+from ..errors import ExamError, require
 
 
 def new_id() -> str:
     """Unpredictable identifier; exam and attempt ids double as capabilities."""
     return secrets.token_urlsafe(24)
-
-
-def service(service_type: type) -> Any:
-    return current_request.app.get_extension(service_type)
 
 
 def _form_error(exc: ExamError) -> AdminFormError:
@@ -31,9 +26,14 @@ def _form_error(exc: ExamError) -> AdminFormError:
 
 class Base(DeclarativeBaseModel):
     """
-    Base model of the exams database. Admin forms pass through
-    ``admin_clean`` and deletions through ``admin_check_delete``, which models
-    override to apply the same service rules as the API.
+    Base model of the exams database.
+
+    The data rules (unique names, ownership, what may move or be deleted) are
+    methods of the models. The services call them for the API, and the models'
+    Admin hooks call them for Admin forms: ``admin_clean`` checks and
+    normalizes a form, ``admin_check_delete`` refuses a deletion. Both paths
+    therefore enforce the same rules. Rules that involve another model import
+    it inside the method, because the models refer to each other.
     """
 
     __abstract__ = True
@@ -43,6 +43,28 @@ class Base(DeclarativeBaseModel):
 
     class Meta(ModelMeta):
         exclude_from_create_form = ["id"]
+
+    @classmethod
+    async def by_id(cls, record_id: Optional[str]) -> Optional[Self]:
+        """The record with this id, in the request's session, or None."""
+        if not record_id:
+            return None
+        return await cls.get_session().get(cls, record_id)
+
+    async def admin_owner(self, values: dict[str, Any], creating: bool) -> str:
+        """
+        The owner chosen in an Admin form: an existing user, and unchanged
+        when the record is updated.
+        """
+        from .user import User
+
+        owner_id: Optional[str] = values.get("owner_id")
+        require(owner_id and await User.by_id(owner_id), "Choose an existing owner")
+        require(
+            creating or owner_id == getattr(self, "owner_id", None),
+            "The owner cannot change",
+        )
+        return owner_id  # type: ignore[return-value]
 
     async def admin_create(self, new_data: dict[str, Any]) -> None:
         await self._admin_apply(new_data, creating=True)

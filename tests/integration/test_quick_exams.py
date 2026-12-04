@@ -468,6 +468,14 @@ async def test_admin_uses_the_application_authentication(exams_app, db):
         res = await client.delete(base + "User/pk/id/" + owner)
         assert res.status_code == 422
         assert res.json()["message"] == "Keep at least one admin"
+        res = await client.delete(base + "Subject/pk/id/" + subject)
+        assert res.status_code == 422
+        assert (
+            res.json()["message"] == "Delete the subject's categories and exams first"
+        )
+        res = await client.delete(base + "Category/pk/id/" + category["id"])
+        assert res.status_code == 422
+        assert res.json()["message"] == "Move or delete the category's questions first"
         res = await client.get(base + "Session")
         assert res.status_code == 404 and "Unknown database or model" in res.text
 

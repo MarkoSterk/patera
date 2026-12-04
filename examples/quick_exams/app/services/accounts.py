@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Optional
 
 import jwt
 from patera.admin import Permissions
@@ -12,7 +12,6 @@ from patera import Service
 from patera.injectable import Inject
 
 from ..errors import (
-    Conflict,
     ExamError,
     Forbidden,
     InvalidCredentials,
@@ -21,7 +20,7 @@ from ..errors import (
 )
 from ..models import ADMIN, User
 from ..repository import Users
-from ..schemas import Role, UserIn
+from ..schemas import UserIn
 
 if TYPE_CHECKING:
     from app import App  # noqa: F401 - used in quoted generic bases
@@ -34,7 +33,7 @@ class AccountService(Service["App"]):
         self._dummy_hash: Optional[str] = None
 
     async def hash_password(self, password: str) -> str:
-        return await asyncio.to_thread(AuthUtils.create_password_hash, password)
+        return await User.hash_password(password)
 
     async def _password_matches(self, password: str, hashed: str) -> bool:
         if hashed.startswith((AuthUtils.PASSWORD_HASH_PREFIX, "$2")):
@@ -97,7 +96,7 @@ class AccountService(Service["App"]):
     async def create_user(self, data: UserIn) -> User:
         if not data.password:
             raise ExamError("Use a password of at least 12 characters")
-        await self._ensure_unique_email(data.email)
+        await User.ensure_email_free(data.email)
         return await self.users.create_and_flush(
             email=data.email,
             password_hash=await self.hash_password(data.password),
@@ -108,9 +107,9 @@ class AccountService(Service["App"]):
     async def update_user(self, user_id: str, data: UserIn) -> User:
         user = await self.users.get(user_id)
         require(user, "User not found", NotFound)
-        await self._ensure_unique_email(data.email, user.id)
+        await User.ensure_email_free(data.email, user.id)
         if ADMIN not in data.roles:
-            await self.ensure_admin_remains(user)
+            await user.ensure_admin_remains()
         user.email = data.email
         user.is_instructor = "INSTRUCTOR" in data.roles
         user.is_admin = ADMIN in data.roles
@@ -137,46 +136,3 @@ class AccountService(Service["App"]):
         user.token_version = (user.token_version or 0) + 1
         await self.users.flush()
         return user
-
-    async def ensure_admin_remains(self, user: User) -> None:
-        if user.is_admin:
-            require(
-                await self.users.count_admins() > 1, "Keep at least one admin", Conflict
-            )
-
-    async def _ensure_unique_email(
-        self, email: str, user_id: Optional[str] = None
-    ) -> None:
-        existing = await self.users.first_by(email=email)
-        require(
-            existing is None or existing.id == user_id, "Email already exists", Conflict
-        )
-
-    async def admin_clean_user(
-        self, record: User, values: dict[str, Any], creating: bool
-    ) -> dict[str, Any]:
-        roles: list[Role] = []
-        if values.get("is_instructor"):
-            roles.append("INSTRUCTOR")
-        if values.get("is_admin"):
-            roles.append("ADMIN")
-        data = UserIn(
-            email=values.get("email") or "",
-            password=values.pop("password", None),
-            roles=roles,
-        )
-        if creating and not data.password:
-            raise ExamError("Use a password of at least 12 characters")
-        await self._ensure_unique_email(data.email, None if creating else record.id)
-        if not creating and ADMIN not in data.roles:
-            await self.ensure_admin_remains(record)
-        values.update(
-            email=data.email,
-            is_instructor="INSTRUCTOR" in data.roles,
-            is_admin=ADMIN in data.roles,
-        )
-        if data.password:
-            values["password_hash"] = await self.hash_password(data.password)
-            if not creating:
-                values["token_version"] = (record.token_version or 0) + 1
-        return values

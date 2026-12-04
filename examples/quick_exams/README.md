@@ -132,15 +132,16 @@ diagrams.
 
 ```
 app/
-  __init__.py          App: extensions and services
+  __init__.py          App: infrastructure extensions (database, Admin)
   configs.py           typed settings (Config)
   database.py          ExamsDb (SqlDatabase + Migrate) and its manager
-  models/              ORM models; Admin hooks delegate to the services
+  models/              ORM models with the data rules; their Admin hooks apply them
   repository/          Repository subclasses with the queries
   schemas/             Pydantic request and response bodies
   errors.py            domain errors, free of HTTP
   exceptions/          ExamExceptionHandler: maps domain errors to HTTP responses
-  services/            accounts (passwords, JWT), authoring, attempts, reports
+  services/            accounts (passwords, JWT), authoring, attempts, reports;
+                       created when injected, and using the models' rules
   api/                 JSON controllers, one per file
   public/              the HTML page
   static/              exams.js, math_text.js and the vendored Temml library
@@ -348,12 +349,16 @@ The **Admin** link in the header opens Patera Admin at `/admin/en/dashboard`
 configured by `Config.ADMIN`. Users with the ADMIN role receive every Admin
 permission; an INSTRUCTOR without ADMIN is sent to Admin's "unauthorized" page.
 
-All nine models are registered under **Databases → Quick Exams**. Admin forms
-go through the models' `admin_clean` hooks, which call the same service rules as
-the API: owners cannot change, subjects must be their owner's, a question's
-category must belong to its subject, an exam's selected questions must belong
-to the exam's subject, exam windows must be valid, and the last administrator
-cannot be demoted.
+All nine models are registered under **Databases → Quick Exams**. The data
+rules are methods of the models, such as `Subject.ensure_name_free`,
+`Question.ensure_placement` and `User.ensure_admin_remains`. The services call
+them for the API, and the models' Admin hooks call them for Admin forms
+(`admin_clean`) and deletions (`admin_check_delete`), so both enforce the same
+rules without Admin depending on the services: owners cannot change, subjects
+must be their owner's, a question's category must belong to its subject, an
+exam's selected questions must belong to the exam's subject, exam windows must
+be valid, and the last administrator cannot be demoted or deleted. A subject,
+category or question that is still in use cannot be deleted.
 A password typed into the User form is hashed and invalidates the user's
 existing tokens. Archived attempts allow email corrections only, and deleting
 one removes its archived questions with it. The copied questions are immutable
