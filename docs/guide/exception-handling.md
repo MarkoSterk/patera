@@ -30,7 +30,7 @@ class ApiExceptionHandler(ExceptionHandler):
         return req.res.json({"message": exc.message, "data": exc.data}).status(exc.status_code)
 ```
 
-Put the class in an `exceptions` folder (file name containing `handler`) or register it with
+Put the class in an `exceptions` folder or register it with
 `app.register_exception_handler(...)`.
 
 - `@handles` accepts several exception classes and can be stacked.

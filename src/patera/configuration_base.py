@@ -132,7 +132,7 @@ class BaseConfig(BaseSettings):
     OPEN_API: bool = Field(True, description="Enable OpenAPI endpoint")
     OPEN_API_URL: str = Field("/openapi", description="OpenAPI base path")
     OPEN_API_DESCRIPTION: str = Field("Simple API", description="OpenAPI description")
-    MAX_CONTENT_LENGTH: Optional[int] = Field(
+    MAX_CONTENT_LENGTH: int = Field(
         10 * 1024 * 1024,
         ge=0,
         description=(

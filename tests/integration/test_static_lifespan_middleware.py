@@ -337,6 +337,83 @@ async def test_auto_discovery_of_project_modules(make_app, client_for):
         assert res.headers["x-discovered"] == "yes"
 
 
+DISCOVERY_ANY_NAME_FILES = {
+    # No keyword in the file name: the folder is what counts.
+    "controllers/users.py": """
+        from patera.controller import Controller, path, get
+
+        @path("/users")
+        class UsersApi(Controller):
+            @get("/")
+            async def index(self, req):
+                return req.res.text("users")
+
+        class BaseApi(Controller):
+            pass
+    """,
+    # Imports a discovered controller; it is still registered only once.
+    "controllers/orders.py": """
+        from patera.controller import Controller, path, get
+        from patera import ignore
+        from .users import UsersApi
+
+        @path("/orders")
+        class OrdersApi(Controller):
+            @get("/")
+            async def index(self, req):
+                return req.res.text("orders")
+
+        @ignore
+        @path("/legacy")
+        class LegacyApi(Controller):
+            pass
+    """,
+    "controllers/schemas.py": """
+        VALUE = 1
+    """,
+    # Private modules are never imported.
+    "controllers/_private.py": """
+        raise RuntimeError("private modules must not be imported")
+    """,
+    "controllers/__init__.py": "",
+}
+
+
+async def test_discovery_imports_every_public_module_in_discovery_folders(
+    make_app, client_for
+):
+    app = make_app(files=DISCOVERY_ANY_NAME_FILES, CONTROLLER_FOLDERS=["missing"])
+    assert app.get_controller("UsersApi") is not None
+    assert app.get_controller("OrdersApi") is not None
+    assert app.get_controller("LegacyApi") is None
+    async with client_for(app) as client:
+        assert (await client.get("/users/")).text == "users"
+        assert (await client.get("/orders/")).text == "orders"
+
+    report = app._core_loader.format_report()
+    assert "  Controllers (controllers):" in report
+    assert "    controllers/orders.py: OrdersApi; skipped LegacyApi (@ignore)" in report
+    assert "    controllers/schemas.py: nothing registered" in report
+    assert "    controllers/users.py: UsersApi; skipped BaseApi (no @path)" in report
+    assert "_private" not in report
+    assert "CONTROLLER_FOLDERS: folder 'missing' does not exist" in report
+    assert "  Middleware: no modules found (no discovery folder exists)" in report
+    assert "  CLI controllers (registered only by CLI commands): no modules" in report
+
+
+def test_discovery_report_is_logged_only_in_debug(make_app):
+    debug_app = make_app(files=DISCOVERY_ANY_NAME_FILES, DEBUG=True)
+    prod_app = make_app(files=DISCOVERY_ANY_NAME_FILES, DEBUG=False)
+    for application, expected in ((debug_app, True), (prod_app, False)):
+        logged: list[str] = []
+        sink = application.logger.add(lambda m: logged.append(str(m)), level="INFO")
+        try:
+            application._core_loader.load_controllers_exc_handlers_middleware()
+        finally:
+            application.logger.remove(sink)
+        assert any("Auto-discovery" in line for line in logged) is expected
+
+
 @path("/ws")
 class SocketController(Controller):
     @socket("/echo/<name>")

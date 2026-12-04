@@ -71,8 +71,7 @@ records, oldest first.
 
 ## Custom sinks
 
-Additional sinks are classes in a `logging` / `loggers` folder (file name containing `logger`,
-`log_sink` or `logging`):
+Additional sinks are classes in a `logging` / `loggers` folder:
 
 ```python
 # app/loggers/file_logger.py

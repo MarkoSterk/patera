@@ -417,6 +417,27 @@ def find_python_files_by_name(root_path: Path, keywords: Iterable[str]) -> List[
     ]
 
 
+def find_discoverable_modules(root_path: Path) -> List[Path]:
+    """
+    Recursively finds the public Python modules below root_path, sorted by
+    path. A module is public when neither its file name nor any folder below
+    root_path starts with ``_`` or ``.`` (so ``__init__.py``, ``_helpers.py``
+    and ``_internal/`` are left out).
+
+    :param root_path: The root directory to scan
+    :return: List of Path objects, empty when root_path does not exist
+    """
+    if not root_path.is_dir():
+        return []
+    return sorted(
+        path
+        for path in root_path.rglob("*.py")
+        if not any(
+            part.startswith(("_", ".")) for part in path.relative_to(root_path).parts
+        )
+    )
+
+
 def development(func_or_cls: Callable | Type[Any]) -> Callable | Type[Any]:
     """
     Decorator to mark a controller/cli controller/middleware/logger or endpoint method as development only.

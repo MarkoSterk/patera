@@ -89,7 +89,7 @@ class GreetingApi(Controller["App"]):
         return req.res.json({"message": f"Hello, {greeting.name}!"})
 ```
 
-The controller lives in an `api` folder and its file name contains `api`, so Patera
+The controller lives in an `api` folder and is decorated with `@path`, so Patera
 [discovers it](project-layout.md) automatically.
 
 ## 4. Run it

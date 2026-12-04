@@ -370,13 +370,10 @@ class Patera(Injectable, Generic[ConfT]):
     def _load_detected_modules_once(
         self,
         folders: list[str],
-        name_patterns: list[str],
         load_class: Type,
     ) -> None:
         """See ModuleLoader.load_detected_modules_once."""
-        return self._core_loader.load_detected_modules_once(
-            folders, name_patterns, load_class
-        )
+        return self._core_loader.load_detected_modules_once(folders, load_class)
 
     def _load_detected_module(self, file_paths: List[Path], load_class: Type) -> None:
         """See ModuleLoader.load_detected_module."""

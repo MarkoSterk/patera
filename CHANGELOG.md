@@ -3,6 +3,25 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Breaking changes
+
+- **Core:** auto-discovery no longer filters by file name. Every module in a discovery folder
+  (`api`, `controllers`, `exceptions`, `middleware`, `cli`, `logging` and the others, plus the
+  `*_FOLDERS` options) is imported, so `controllers/users.py` is found without `controller` in
+  its name. Modules whose file or folder name starts with `_` are not imported. A module in a
+  discovery folder that was skipped before because of its name now runs at startup; rename it with
+  a leading `_` or move it out of the folder if it must not. Modules are imported in path order,
+  and a class imported into several discovered modules is handled once.
+
+### Added
+
+- **Core:** with `DEBUG` on, the application logs an auto-discovery report at startup: the
+  folders searched for each component kind, what each imported module registered, classes skipped
+  (`@ignore`, `@development`, or a missing decorator such as `@path`), and configured discovery
+  folders that do not exist.
+
 ## patera 0.126.0 and extensions 0.16.0 (2026-11-13)
 
 ### Breaking changes

@@ -185,4 +185,21 @@ dev = [
     "patera-desktop-ui",
     # Telemetry tests use the SDK's in-memory exporter and the instrumentations.
     "patera-telemetry[all]",
+    # Extension test suites. Listed here so a plain `uv sync` / `uv run` keeps
+    # them installed (both sync the root project and the dev group only).
+    "patera-joltui",
+    "patera-database",
+    "patera-migrate",
+    "patera-email",
+    "patera-apiinterface",
+    "patera-auth",
+    "patera-caching",
+    "patera-taskmanager",
+    "patera-admin",
+    # Without the augmentation extra, which pulls in PyTorch.
+    "patera-aiinterface",
+    # tests/integration/test_quick_exams.py runs the example application. The
+    # example is not a buildable package, so its own dependencies are listed.
+    "qrcode>=8.2",
+    "python-docx>=1.1",
 ]

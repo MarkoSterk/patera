@@ -13,6 +13,7 @@ from patera.utilities import (
     _extract_response_type,
     base64_to_bytes,
     development,
+    find_discoverable_modules,
     find_python_files_by_name,
     fs_safe_join,
     ignore,
@@ -68,6 +69,30 @@ def test_find_python_files_by_name(tmp_path: Path):
     found = {p.name for p in find_python_files_by_name(tmp_path, ["api", "controller"])}
     assert found == {"users_api.py", "orders_controller.py"}
     assert find_python_files_by_name(tmp_path / "missing", ["api"]) == []
+
+
+def test_find_discoverable_modules_ignores_file_names_but_skips_private(
+    tmp_path: Path,
+):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "_internal").mkdir()
+    (tmp_path / ".hidden").mkdir()
+    for rel in [
+        "users.py",
+        "sub/orders.py",
+        "sub/__init__.py",
+        "__init__.py",
+        "_helpers.py",
+        "_internal/secret.py",
+        ".hidden/tmp.py",
+        "notes.txt",
+    ]:
+        (tmp_path / rel).write_text("")
+    found = [
+        p.relative_to(tmp_path).as_posix() for p in find_discoverable_modules(tmp_path)
+    ]
+    assert found == ["sub/orders.py", "users.py"]
+    assert find_discoverable_modules(tmp_path / "missing") == []
 
 
 def test_development_and_ignore_markers():

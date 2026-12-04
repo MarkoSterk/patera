@@ -1,18 +1,21 @@
 # Project layout and auto-discovery
 
-When the application is created, Patera imports modules from well-known folders inside the
-application package and registers the classes it finds. A module is imported if its **folder**
-and **file name** match:
+When the application is created, Patera imports every module in well-known folders inside the
+application package and registers the classes it finds. The file name does not matter: what
+counts is the **folder** and the **decorator** on the class.
 
-| Kind | Folders | File name contains | Registered when |
-| --- | --- | --- | --- |
-| Controllers | `api`, `public`, `controllers`, `routers`, `routes` | `api`, `controller`, `public`, `router`, `routes` | decorated with `@path` |
-| Exception handlers | `exceptions`, `exc_controllers` | `handler`, `exception_controller`, `controller` | decorated with `@exception_handler` |
-| Middleware | `middleware`, `middlewares` | `middleware`, `mw` | decorated with `@middleware` |
-| CLI controllers | `cli`, `cli_controllers`, `clis` | `cli`, `cli_controller` | decorated with `@cli_controller` (CLI mode only) |
-| Loggers | `logging`, `loggers` | `logger`, `log_sink`, `logging` | decorated with `@logger` |
+| Kind | Folders | Registered when |
+| --- | --- | --- |
+| Controllers | `api`, `public`, `controllers`, `routers`, `routes` | decorated with `@path` |
+| Exception handlers | `exceptions`, `exc_controllers` | decorated with `@exception_handler` |
+| Middleware | `middleware`, `middlewares` | decorated with `@middleware` |
+| CLI controllers | `cli`, `cli_controllers`, `clis` | decorated with `@cli_controller` (CLI mode only) |
+| Loggers | `logging`, `loggers` | decorated with `@logger` |
 
 Folders are searched recursively. Include `__init__.py` files so the folders are packages.
+Modules whose file or folder name starts with `_` (such as `__init__.py`, `_helpers.py` or an
+`_internal/` folder) are not imported, so keep code that must not run at startup there or outside
+the discovery folders.
 
 A typical project:
 
@@ -47,6 +50,7 @@ app/
 
 - Add folders with the `CONTROLLER_FOLDERS`, `CLI_CONTROLLER_FOLDERS`,
   `EXCEPTION_HANDLER_FOLDERS`, `MIDDLEWARE_FOLDERS` and `LOGGER_FOLDERS` options.
+- Modules whose name starts with `_` are not imported.
 - Classes marked with `@ignore` are skipped.
 - Classes (and endpoint methods) marked with `@development` are only registered when `DEBUG` is on.
 - Anything can also be registered explicitly with the `register_*` methods of the
@@ -74,6 +78,31 @@ class DebugApi(Controller["App"]):
 class LegacyApi(Controller["App"]):
     ...
 ```
+
+## Seeing what was discovered
+
+With `DEBUG` on (as with `patera dev`), the application logs a discovery report at startup: the
+folders searched for each kind, what each imported module registered, and why classes were
+skipped. A configured folder that does not exist is reported too, so a typo in
+`CONTROLLER_FOLDERS` does not go unnoticed.
+
+```text
+Auto-discovery (shown because DEBUG is on):
+  Loggers: no modules found (no discovery folder exists)
+  CLI controllers (registered only by CLI commands): no modules found (no discovery folder exists)
+  Controllers (api, controllers):
+    api/greeting_api.py: GreetingApi
+    controllers/base.py: nothing registered; skipped BaseApi (no @path)
+    controllers/users.py: UsersApi; skipped LegacyApi (@ignore)
+    CONTROLLER_FOLDERS: folder 'contollers' does not exist
+  Exception handlers (exceptions):
+    exceptions/app_exception_handler.py: AppExceptionHandler
+  Middleware (middleware):
+    middleware/request_id_middleware.py: RequestIdMiddleware
+```
+
+A "no `@path`" entry is expected for a base class that other controllers extend; for any other
+class it usually means a missing decorator.
 
 ## Application package name
 

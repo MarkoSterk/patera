@@ -49,8 +49,8 @@ class TenantMiddleware(MiddlewareBase):
 
 ## Registration
 
-Middleware is discovered in `middleware` folders (file names containing `middleware` or `mw`) or
-registered explicitly before the first request:
+Middleware is discovered in `middleware` and `middlewares` folders or registered explicitly
+before the first request:
 
 ```python
 app.register_middleware(TimingMiddleware, order=10)
