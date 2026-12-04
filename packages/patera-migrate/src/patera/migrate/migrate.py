@@ -201,12 +201,16 @@ class PywayCLIController(CLIController[AppT]):
 
 
 class Migrate(Generic[AppT]):
-    __db_name__: str
+    """
+    Migrations for one database. Listed among a ``SqlDatabase`` subclass's
+    bases, it is a marker: the database then creates a ``Migrate`` instance
+    of its own (``db._migrate``). It declares no ``__db_name__``, so it does
+    not conflict with the database's ``ClassVar`` of that name.
+    """
 
     def __init__(self, app: AppT, db: SqlDatabase):
         self._app = app
         self._db = db
-        self.__db_name__ = db.db_name
         _configs = db.configs.model_dump()
         self._configs = _PateraPywayConfigs(**_configs)
 
