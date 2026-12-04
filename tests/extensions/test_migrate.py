@@ -243,3 +243,118 @@ async def test_pyway_names_are_restored_after_a_command(make_app, tmp_path):
     assert settings.SQL_MIGRATION_PREFIX == "V"
     assert Utils.__dict__["get_version_from_name"] is original
     assert Utils.get_version_from_name("V2_1__x.sql") == "2.1"
+
+
+# ---- Status API ---------------------------------------------------------------
+
+
+def _sqlite_db(make_app, tmp_path, **settings):
+    database = tmp_path / "app.db"
+    app = make_app(
+        cli_mode=True,
+        MIGRATED_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{database}", **settings
+        ),
+    )
+    return MigratedDb(app)
+
+
+async def test_status_compares_scripts_with_the_history(make_app, tmp_path):
+    from patera.migrate import MigrationState
+
+    db = _sqlite_db(make_app, tmp_path)
+    mig = db.migrations
+    assert mig is db._migrate
+    folder = mig.migrations_path
+    (folder / "V1_0__create_notes.sql").write_text(
+        "CREATE TABLE notes (id INTEGER PRIMARY KEY);"
+    )
+    (folder / "V1_1__add_tags.sql").write_text(
+        "CREATE TABLE tags (id INTEGER PRIMARY KEY);"
+    )
+    (folder / "V1_2__drop_x.sql").write_text(
+        "CREATE TABLE gone (id INTEGER PRIMARY KEY);"
+    )
+    (folder / "README.md").write_text("not a migration")
+    await db.connect()
+    try:
+        before = await mig.status()
+        assert not before.history_table_exists
+        assert before.current_version is None
+        assert [m.state for m in before.migrations] == [MigrationState.PENDING] * 3
+
+        await mig._cli_controller.migrate()
+        # Afterwards: one file edited, one deleted, one new, one misnamed.
+        (folder / "V1_1__add_tags.sql").write_text("-- edited")
+        (folder / "V1_2__drop_x.sql").unlink()
+        (folder / "V2_0__more.sql").write_text("SELECT 1;")
+        (folder / "notes.sql").write_text("SELECT 1;")
+
+        status = await mig.status()
+    finally:
+        await db.disconnect()
+
+    assert status.history_table_exists
+    states = {m.name: m.state for m in status.migrations}
+    assert states == {
+        "V1_0__create_notes.sql": MigrationState.APPLIED,
+        "V1_1__add_tags.sql": MigrationState.CHECKSUM_MISMATCH,
+        "V1_2__drop_x.sql": MigrationState.MISSING_FILE,
+        "V2_0__more.sql": MigrationState.PENDING,
+        "notes.sql": MigrationState.INVALID_NAME,
+    }
+    assert [m.name for m in status.migrations][-1] == "notes.sql"
+    first = status.migrations[0]
+    assert (first.version, first.description) == ("01.00", "create notes")
+    assert first.applied_at is not None and first.checksum == first.applied_checksum
+    assert status.current_version == "01.02"
+    assert [m.name for m in status.pending] == ["V2_0__more.sql"]
+    assert {m.name for m in status.problems} == {
+        "V1_1__add_tags.sql",
+        "V1_2__drop_x.sql",
+        "notes.sql",
+    }
+
+
+async def test_status_with_custom_naming(make_app, tmp_path):
+    from patera.migrate import MigrationState
+
+    db = _sqlite_db(
+        make_app,
+        tmp_path,
+        MIGRATE_SQL_MIGRATION_PREFIX="R",
+        MIGRATE_SQL_MIGRATION_SEPARATOR="--",
+        MIGRATE_SQL_MIGRATION_SUFFIXES=".up.sql, .ddl",
+    )
+    (db.migrations.migrations_path / "R1_0--notes_table.up.sql").write_text("SELECT 1;")
+    await db.connect()
+    try:
+        status = await db.migrations.status()
+    finally:
+        await db.disconnect()
+    (only,) = status.migrations
+    assert only.state is MigrationState.PENDING
+    assert (only.version, only.description) == ("01.00", "notes table")
+
+
+def test_script_reads_only_listed_scripts(make_app, tmp_path):
+    db = _sqlite_db(make_app, tmp_path)
+    folder = db.migrations.migrations_path
+    (folder / "V1_0__notes.sql").write_text("CREATE TABLE notes (id INTEGER);")
+    (folder / "README.md").write_text("secret")
+    assert db.migrations.script_names() == ["V1_0__notes.sql"]
+    assert db.migrations.script("V1_0__notes.sql").startswith("CREATE TABLE")
+    for name in ("README.md", "../app.db", ".pyway.conf", "missing.sql"):
+        with pytest.raises(KeyError):
+            db.migrations.script(name)
+
+
+def test_database_without_migrate_has_no_migrations(make_app):
+    class PlainDb(SqlDatabase):
+        __db_name__ = "plain"
+
+    app = make_app(
+        cli_mode=True,
+        PLAIN_DB=SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite:///./plain.db"),
+    )
+    assert PlainDb(app).migrations is None

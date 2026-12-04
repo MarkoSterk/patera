@@ -61,6 +61,18 @@ imported by the application, as models are by the services or repositories that 
   404, like an unknown database.
 - `patera.admin.exposed_models(database)` returns a database's exposed models.
 
+### Migrations
+
+For a database that uses [migrations](migrations.md) (`class BlogDb(SqlDatabase, Migrate)`), the
+overview page lists the migration scripts with their version, description, state (applied,
+pending, changed since applied, applied under another name, file missing, invalid name) and the
+time each was applied, along with the current version and the number of pending scripts and
+problems. Each script opens read-only. Viewing needs `ADMIN_CAN_ENTER` and `ADMIN_CAN_VIEW`.
+
+The page does not run migrations: apply them with `patera cli migrate:migrate` as a deployment
+step. Admin reads the status through the database's `migrations` attribute, so it does not
+depend on `patera-migrate`; if the status cannot be read, the card shows the error instead.
+
 ## Settings
 
 | Option | Default | Description |

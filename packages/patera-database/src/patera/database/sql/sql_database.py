@@ -250,6 +250,24 @@ class SqlDatabase(BaseExtension[AppT, SqlDatabaseConfig], Generic[AppT]):
                 result = await session.execute(statement)
             return cast(list[RowMapping], result.mappings().all())
 
+    @property
+    def migrations(self) -> Any:
+        """
+        The database's migrations (a ``patera.migrate.Migrate``) when its
+        class lists ``Migrate`` among its bases, otherwise None. Use its
+        ``status()`` to compare the migration scripts with the database.
+        """
+        return getattr(self, "_migrate", None)
+
+    async def has_table(self, name: str, schema: str | None = None) -> bool:
+        """Whether the connected database has the table ``name``."""
+        if self._engine is None:
+            raise RuntimeError("Database is not connected.")
+        async with self._engine.connect() as conn:
+            return await conn.run_sync(
+                lambda sync_conn: inspect(sync_conn).has_table(name, schema=schema)
+            )
+
     async def count_tables(self, schema: str | None = None) -> int:
         if self._engine is None:
             return 0

@@ -9,6 +9,8 @@ this module checks the framework integration points it relies on.
 
 from __future__ import annotations
 
+import re
+
 import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
@@ -407,6 +409,20 @@ async def test_admin_uses_the_application_authentication(exams_app, db):
             "AttemptQuestion",
         ):
             assert (await client.get(base + model)).status_code == 200, model
+
+        # The database overview lists the example's migrations, all applied.
+        res = await client.get("/admin/en/databases/exams")
+        assert res.status_code == 200
+        assert 'id="migrations"' in res.text
+        for script in (
+            "V1_0__relational_exams.sql",
+            "V1_1__stateless_jwt_auth.sql",
+            "V1_2__subjects.sql",
+            "V1_3__random_per_attempt.sql",
+        ):
+            assert script in res.text, script
+        assert re.search(r"Current version:\s*01\.03", res.text)
+        assert not re.search(r"\d+\s+pending", res.text)  # no pending badge
 
         owner = db.execute(
             "SELECT id FROM users WHERE email='teacher@example.com'"

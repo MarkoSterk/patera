@@ -27,6 +27,7 @@ from patera.database.sql import (
     SqlDatabaseManager,
 )
 from patera.database.sql.declarative_base import ModelMeta
+from patera.migrate import Migrate
 from sqlalchemy import Boolean, Date, Integer, String, select
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -723,6 +724,93 @@ def test_database_with_an_exposed_model_is_shown_and_lists_only_exposed_models(
 def test_admin_database_only_decorates_sql_databases():
     with pytest.raises(TypeError, match="SqlDatabase subclasses"):
         admin_database(Jobs)
+
+
+# ---- Migrations on the database overview -------------------------------------
+
+
+@admin_database
+class MigratedLedgerDb(SqlDatabase, Migrate):
+    __db_name__ = "migrated_ledger"
+
+
+class MigratedDatabases(SqlDatabaseManager):
+    databases = [MigratedLedgerDb]
+
+
+class MigrationsAdmin(AdminInterface):
+    pass
+
+
+async def test_database_overview_lists_migrations(make_app, client_for, tmp_path):
+    app = make_app(
+        extensions=[MigratedDatabases, MigrationsAdmin],
+        middleware=[HeaderAuth],
+        MIGRATED_LEDGER_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'ledger.db'}"
+        ),
+        MIGRATIONS_ADMIN=ADMIN_CONFIG,
+    )
+    db = app.get_extension(MigratedLedgerDb)
+    folder = db.migrations.migrations_path
+    (folder / "V1_0__create_entries.sql").write_text(
+        "CREATE TABLE entries (id INTEGER PRIMARY KEY);\n-- 2 < 3 & <b>escaped</b>"
+    )
+    (folder / "README.md").write_text("not a migration")
+
+    headers = {"x-user": "admin"}
+    base = "/admin/en/databases/migrated_ledger"
+    async with client_for(app) as client:
+        res = await client.get(base, headers=headers)
+        assert res.status_code == 200
+        assert 'id="migrations"' in res.text
+        assert "V1_0__create_entries.sql" in res.text
+        assert "create entries" in res.text
+        assert "1 pending" in res.text
+
+        res = await client.get(
+            base + "/migrations/V1_0__create_entries.sql", headers=headers
+        )
+        assert res.status_code == 200
+        assert "CREATE TABLE entries" in res.text
+        assert "&lt;b&gt;escaped&lt;/b&gt;" in res.text  # shown, never rendered
+
+        for name in ("README.md", "missing.sql", ".pyway.conf"):
+            res = await client.get(base + "/migrations/" + name, headers=headers)
+            assert res.status_code == 404, name
+
+        # Viewing needs the same permissions as the rest of the database pages.
+        res = await client.get(
+            base + "/migrations/V1_0__create_entries.sql",
+            headers={"x-user": "outsider"},
+        )
+        assert res.status_code != 200
+
+
+async def test_database_without_migrations_has_no_migrations_card(
+    make_app, client_for, tmp_path
+):
+    app = make_app(
+        extensions=[LedgerDatabases, LedgerAdmin],
+        middleware=[HeaderAuth],
+        LEDGER_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'ledger.db'}"
+        ),
+        HIDDEN_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'hidden.db'}",
+            DATABASE_SESSION_NAME="hidden_session",
+        ),
+        LEDGER_ADMIN=ADMIN_CONFIG,
+    )
+    headers = {"x-user": "admin"}
+    async with client_for(app) as client:
+        res = await client.get("/admin/en/databases/ledger", headers=headers)
+        assert res.status_code == 200
+        assert 'id="migrations"' not in res.text
+        res = await client.get(
+            "/admin/en/databases/ledger/migrations/V1_0__x.sql", headers=headers
+        )
+        assert res.status_code == 404
 
 
 class MemberBase(DeclarativeBaseModel):

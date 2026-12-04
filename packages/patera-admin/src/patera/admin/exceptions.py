@@ -23,6 +23,15 @@ class AdminUnknownDatabaseException(RuntimeError):
         super().__init__(f"Database with name {db_name} not found.")
 
 
+class AdminUnknownMigrationException(RuntimeError):
+    def __init__(self, script_name: str, db_name: str):
+        self.script_name = script_name
+        self.db_name = db_name
+        super().__init__(
+            f"Migration script {script_name} of database {db_name} not found."
+        )
+
+
 class AdminRecordNotFound(RuntimeError):
     def __init__(self, db_name: str, model_name, **pk_values):
         self.db_name = db_name

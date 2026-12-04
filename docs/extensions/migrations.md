@@ -60,6 +60,38 @@ value set in the file overrides the URI for that developer.
 
 Use `patera cli --list` to see the migration commands of every database.
 
+## Status from code
+
+`db.migrations` is the database's migration helper (`None` for a database without `Migrate`).
+Its `status()` compares the scripts with the database's migration history, as `migrate:info` and
+`migrate:validate` do, without running Pyway: it reads the folder and queries the history table
+through the application's own connection, so it is safe to call while the application serves
+requests (the database must be connected, as it is during the lifespan).
+
+```python
+status = await db.migrations.status()
+status.current_version          # "01.02", the highest applied version, or None
+status.pending                  # scripts not applied yet
+status.problems                 # anything Pyway's validate would reject
+for migration in status.migrations:
+    print(migration.version, migration.name, migration.state, migration.applied_at)
+```
+
+Each `MigrationInfo` has a `state` (`patera.migrate.MigrationState`):
+
+| State | Meaning |
+| --- | --- |
+| `applied` | Recorded as applied; the file is unchanged. |
+| `pending` | Not applied yet. |
+| `checksum_mismatch` | Applied, but the file has changed since. |
+| `name_mismatch` | Its version was applied under another file name. |
+| `missing_file` | Recorded as applied, but no file has its version. |
+| `invalid_name` | A file with a migration ending that does not follow the naming settings. |
+
+`db.migrations.script_names()` lists the scripts in the folder, and `db.migrations.script(name)`
+returns a script's text; it only reads listed scripts and raises `KeyError` for any other name.
+[Patera Admin](admin.md) shows this status on the database overview page.
+
 ## Good practice
 
 - Do not rewrite applied migrations to resolve checksum mismatches; add a new migration.

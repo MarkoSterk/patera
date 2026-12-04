@@ -1,3 +1,15 @@
-from .migrate import Migrate, MigrateConfig
+from .migrate import (
+    Migrate,
+    MigrateConfig,
+    MigrationInfo,
+    MigrationsStatus,
+    MigrationState,
+)
 
-__all__ = ["Migrate", "MigrateConfig"]
+__all__ = [
+    "Migrate",
+    "MigrateConfig",
+    "MigrationInfo",
+    "MigrationsStatus",
+    "MigrationState",
+]

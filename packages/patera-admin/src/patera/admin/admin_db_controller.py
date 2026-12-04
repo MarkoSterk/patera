@@ -38,6 +38,7 @@ from .admin_interface import AdminInterface, Permissions, exposed_models
 from .form_values import AdminFormError, form_values, primary_key_values
 from .pagination import page_items
 from .exceptions import (
+    AdminUnknownMigrationException,
     AdminUnknownModelException,
     AdminUnknownDatabaseException,
     AdminRecordNotFound,
@@ -80,6 +81,7 @@ class _AdminDbController(Controller[Patera]):
         db_models = exposed_models(db)
 
         overview = await db.collect_db_overview()
+        migrations, migrations_error = await self._migrations_status(db)
 
         return await req.res.html(
             "_admin/databases/db_overview.html",
@@ -88,8 +90,61 @@ class _AdminDbController(Controller[Patera]):
                 "db_overview": overview,
                 "db_tables": db_models,
                 "db": db,
+                "migrations": migrations,
+                "migrations_error": migrations_error,
             },
         )
+
+    @get("/<string:db_name>/migrations/<string:script_name>")
+    @role_required(
+        Permissions.ADMIN_CAN_ENTER,
+        Permissions.ADMIN_CAN_VIEW,
+        require_all=True,
+        raise_authentication_exception=AdminLoginRequiredException,
+        raise_authorization_exception=AdminAuthorizationRequiredException,
+    )
+    async def migration_script(
+        self, req: Request, db_name: str, script_name: str
+    ) -> Response:
+        """
+        A migration script of the database, read-only. Only scripts in the
+        database's migration folder can be shown.
+        """
+        db: SqlDatabase = self.get_db(db_name)
+        migrations = getattr(db, "migrations", None)
+        try:
+            if migrations is None:
+                raise KeyError(script_name)
+            text = migrations.script(script_name)
+        except KeyError:
+            raise AdminUnknownMigrationException(script_name, db_name) from None
+        return await req.res.html(
+            "_admin/databases/migration_script.html",
+            {
+                **self.admin_interface.context_variables,
+                "db": db,
+                "script_name": script_name,
+                "script_text": text,
+            },
+        )
+
+    async def _migrations_status(self, db: SqlDatabase) -> tuple[Any, Optional[str]]:
+        """
+        The database's migration status (patera-migrate), or None when the
+        database does not use migrations. Admin finds it through the
+        database's ``migrations`` attribute, so it does not import the
+        package. A failure is reported on the page instead of failing it.
+        """
+        migrations = getattr(db, "migrations", None)
+        if migrations is None or not hasattr(migrations, "status"):
+            return None, None
+        try:
+            return await migrations.status(), None
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            self.admin_interface.app.logger.warning(
+                f"Admin could not read the migrations of {db.db_name!r}: {exc}"
+            )
+            return None, str(exc)
 
     @get("/<string:db_name>/model/<string:model_name>")
     @role_required(

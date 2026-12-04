@@ -5,6 +5,8 @@ Pyway implementation for Patera
 import os
 import re
 from contextlib import contextmanager
+from dataclasses import dataclass
+from enum import StrEnum
 from urllib.parse import unquote, urlparse
 from typing import Any, Dict, Generic, Iterator, Optional, TypeVar
 from patera import Patera
@@ -13,6 +15,7 @@ from patera.database.sql import SqlDatabase
 
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy import column, select, table
 
 from pyway import settings as pyway_settings
 from pyway.configfile import ConfigFile as PywayConfigFile
@@ -84,6 +87,18 @@ class MigrationNaming:
             tuple(suffix.lower() for suffix in self.suffixes)
         )
 
+    def description(self, name: str) -> str:
+        """The description part of a file name, readable: V1_0__add_tags.sql -> add tags."""
+        match = self._pattern.match(name)
+        if match is None:
+            return ""
+        rest = name[match.end("version") + len(self.separator) :]
+        for suffix in sorted(self.suffixes, key=len, reverse=True):
+            if rest.lower().endswith(suffix.lower()):
+                rest = rest[: -len(suffix)]
+                break
+        return rest.replace("_", " ").strip()
+
     def version(self, name: str) -> str:
         """The version of a migration file name, as Pyway stores it (1.0)."""
         match = self._pattern.match(name)
@@ -130,6 +145,82 @@ class MigrationNaming:
             ) = saved_settings
             PywayUtils.get_local_files = saved_files  # type: ignore[method-assign]
             PywayUtils.get_version_from_name = saved_version  # type: ignore[method-assign]
+
+
+class MigrationState(StrEnum):
+    """How one migration script relates to the database's migration history."""
+
+    #: Recorded as applied, and the file is unchanged.
+    APPLIED = "applied"
+    #: A script the database has not applied yet.
+    PENDING = "pending"
+    #: Applied, but the file has changed since (Pyway's validate fails).
+    CHECKSUM_MISMATCH = "checksum_mismatch"
+    #: Applied under another file name for the same version.
+    NAME_MISMATCH = "name_mismatch"
+    #: Recorded as applied, but no file has its version any more.
+    MISSING_FILE = "missing_file"
+    #: A file with a migration ending whose name does not follow the naming.
+    INVALID_NAME = "invalid_name"
+
+
+@dataclass(frozen=True)
+class MigrationInfo:
+    """One migration script, or one applied migration whose file is gone."""
+
+    name: str
+    state: MigrationState
+    #: The version as Pyway stores it (01.00); None for an invalid name.
+    version: Optional[str] = None
+    description: str = ""
+    #: Checksum of the local file (Pyway's CRC32), if there is a file.
+    checksum: Optional[str] = None
+    #: Name and checksum recorded when the migration was applied.
+    applied_name: Optional[str] = None
+    applied_checksum: Optional[str] = None
+    applied_at: Optional[Any] = None
+
+    @property
+    def is_applied(self) -> bool:
+        return self.applied_at is not None or self.state in (
+            MigrationState.APPLIED,
+            MigrationState.CHECKSUM_MISMATCH,
+            MigrationState.NAME_MISMATCH,
+            MigrationState.MISSING_FILE,
+        )
+
+    @property
+    def is_problem(self) -> bool:
+        return self.state not in (MigrationState.APPLIED, MigrationState.PENDING)
+
+
+@dataclass(frozen=True)
+class MigrationsStatus:
+    """The migration scripts of a database compared with its history."""
+
+    #: Every script and every applied migration, in version order; scripts
+    #: with an invalid name come last.
+    migrations: tuple[MigrationInfo, ...]
+    #: Whether the history table exists (it does once Pyway has run).
+    history_table_exists: bool
+
+    @property
+    def current_version(self) -> Optional[str]:
+        """The highest applied version, or None before the first migration."""
+        applied = [m.version for m in self.migrations if m.is_applied and m.version]
+        return applied[-1] if applied else None
+
+    @property
+    def pending(self) -> tuple[MigrationInfo, ...]:
+        return tuple(m for m in self.migrations if m.state is MigrationState.PENDING)
+
+    @property
+    def problems(self) -> tuple[MigrationInfo, ...]:
+        return tuple(m for m in self.migrations if m.is_problem)
+
+
+def _version_key(version: Optional[str]) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split(".")) if version else ()
 
 
 class PywayCLIController(CLIController[AppT]):
@@ -246,6 +337,117 @@ class Migrate(Generic[AppT]):
             self._configs.MIGRATE_SQL_MIGRATION_SEPARATOR,
             self._configs.MIGRATE_SQL_MIGRATION_SUFFIXES,
         )
+
+    @property
+    def migrations_path(self) -> Path:
+        """The folder of this database's migration scripts."""
+        return self._migrations_path
+
+    def script_names(self) -> list[str]:
+        """
+        The migration scripts in the folder: files with a migration ending,
+        as Pyway sees them, sorted by name. Names that do not follow the
+        configured naming are included; ``status()`` reports them.
+        """
+        if not self._migrations_path.is_dir():
+            return []
+        return sorted(
+            entry.name
+            for entry in self._migrations_path.iterdir()
+            if entry.is_file() and self.naming.is_migration_file(entry.name)
+        )
+
+    def script(self, name: str) -> str:
+        """
+        The text of the migration script ``name``. Only scripts listed by
+        ``script_names()`` can be read; any other name raises KeyError, so a
+        name from a URL cannot reach another file.
+        """
+        if name not in self.script_names():
+            raise KeyError(name)
+        return (self._migrations_path / name).read_text(
+            encoding="utf-8", errors="replace"
+        )
+
+    async def status(self) -> MigrationsStatus:
+        """
+        Compares the migration scripts with the database's migration
+        history, as Pyway's ``info`` and ``validate`` do, without running
+        Pyway: the scripts are read from the folder and the history through
+        the application's own connection, so it is safe to call while the
+        application serves requests. The database must be connected (it is
+        during the application's lifespan).
+        """
+        history_exists = await self._db.has_table(self._configs.MIGRATE_TABLE)
+        recorded: dict[str, dict[str, Any]] = {}
+        if history_exists:
+            history = table(
+                self._configs.MIGRATE_TABLE,
+                column("installed_rank"),
+                column("version"),
+                column("name"),
+                column("checksum"),
+                column("apply_timestamp"),
+            )
+            rows = await self._db.execute_raw(
+                select(
+                    history.c.version,
+                    history.c.name,
+                    history.c.checksum,
+                    history.c.apply_timestamp,
+                ).order_by(history.c.installed_rank)
+            )
+            recorded = {str(row["version"]): dict(row) for row in rows}
+
+        migrations: list[MigrationInfo] = []
+        invalid: list[MigrationInfo] = []
+        seen: set[str] = set()
+        for name in self.script_names():
+            try:
+                version = PywayUtils.format_version(self.naming.version(name))
+            except ValueError:
+                invalid.append(MigrationInfo(name, MigrationState.INVALID_NAME))
+                continue
+            checksum = PywayUtils.load_checksum_from_name(
+                name, str(self._migrations_path)
+            )
+            row = recorded.get(version)
+            seen.add(version)
+            if row is None:
+                state = MigrationState.PENDING
+            elif row["name"] != name:
+                state = MigrationState.NAME_MISMATCH
+            elif row["checksum"] != checksum:
+                state = MigrationState.CHECKSUM_MISMATCH
+            else:
+                state = MigrationState.APPLIED
+            migrations.append(
+                MigrationInfo(
+                    name=name,
+                    state=state,
+                    version=version,
+                    description=self.naming.description(name),
+                    checksum=checksum,
+                    applied_name=row["name"] if row else None,
+                    applied_checksum=row["checksum"] if row else None,
+                    applied_at=row["apply_timestamp"] if row else None,
+                )
+            )
+        for version, row in recorded.items():
+            if version not in seen:
+                migrations.append(
+                    MigrationInfo(
+                        name=str(row["name"]),
+                        state=MigrationState.MISSING_FILE,
+                        version=version,
+                        description=self.naming.description(str(row["name"])),
+                        applied_name=str(row["name"]),
+                        applied_checksum=row["checksum"],
+                        applied_at=row["apply_timestamp"],
+                    )
+                )
+        migrations.sort(key=lambda m: (_version_key(m.version), m.name))
+        return MigrationsStatus(tuple(migrations + invalid), history_exists)
 
     def pyway_settings(self) -> Dict[str, str]:
         """

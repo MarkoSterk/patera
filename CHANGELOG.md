@@ -30,6 +30,19 @@ contain breaking changes; they are listed first in each release.
 
 ### Added
 
+- **patera-migrate:** `db.migrations.status()` compares a database's migration scripts with its
+  migration history without running Pyway: it reads the folder and queries the history table
+  through the application's own connection, so it is safe while the application serves requests.
+  It returns a `MigrationsStatus` (`current_version`, `pending`, `problems`) of `MigrationInfo`
+  entries whose `MigrationState` is `applied`, `pending`, `checksum_mismatch`, `name_mismatch`,
+  `missing_file` or `invalid_name`. `script_names()` lists the scripts, `script(name)` reads one
+  (listed scripts only), and `migrations_path` is the folder.
+- **patera-database:** `SqlDatabase.migrations` is the database's migration helper, or None
+  without `Migrate`; `SqlDatabase.has_table(name)` checks for a table.
+- **patera-admin:** the database overview page lists the database's migrations with their state,
+  the current version and the pending scripts, and opens each script read-only. It does not run
+  migrations.
+
 - **Core:** with `DEBUG` on, the application logs an auto-discovery report at startup: the
   folders searched for each component kind, what each imported module registered, classes skipped
   (`@ignore`, `@development`, or a missing decorator such as `@path`), and configured discovery

@@ -12,6 +12,7 @@ from .exceptions import (
     AdminAuthorizationRequiredException,
     AdminUnknownEmailClientException,
     AdminUnknownDatabaseException,
+    AdminUnknownMigrationException,
     AdminUnknownModelException,
 )
 from .admin_interface import AdminInterface, Permissions
@@ -110,6 +111,18 @@ class _AdminExceptionHandler(ExceptionHandler[Patera]):
         return req.res.json(
             {
                 "message": f"Unknown model {exc.model_name} in database {exc.db_name}",
+                "status": "error",
+            }
+        ).status(HttpStatus.NOT_FOUND)
+
+    @handles(AdminUnknownMigrationException)
+    async def unknown_migration(
+        self, req: Request, exc: AdminUnknownMigrationException
+    ) -> Response:
+        return req.res.json(
+            {
+                "message": f"Unknown migration script {exc.script_name} "
+                f"in database {exc.db_name}",
                 "status": "error",
             }
         ).status(HttpStatus.NOT_FOUND)

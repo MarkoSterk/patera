@@ -267,6 +267,97 @@
     </div>
     {% endif %}
 
+    {% if migrations or migrations_error %}
+    {% set state_colors = {
+      'applied': 'success',
+      'pending': 'warning',
+    } %}
+    {% set state_labels = {
+      'applied': translate('migration_state_applied'),
+      'pending': translate('migration_state_pending'),
+      'checksum_mismatch': translate('migration_state_checksum_mismatch'),
+      'name_mismatch': translate('migration_state_name_mismatch'),
+      'missing_file': translate('migration_state_missing_file'),
+      'invalid_name': translate('migration_state_invalid_name'),
+    } %}
+    <div class="card content-card shadow-sm mt-4" id="migrations">
+      <div class="card-header bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div>
+          <h2 class="h5 mb-0">
+            <i class="bi bi-clock-history me-1"></i>
+            {{ translate('migrations') }}
+          </h2>
+          <small class="text-muted">
+            {{ translate('migrations_description') }}
+          </small>
+        </div>
+        {% if migrations %}
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge text-bg-light border">
+            {{ translate('migrations_current_version') }}: {{ migrations.current_version or '-' }}
+          </span>
+          {% if migrations.pending %}
+          <span class="badge text-bg-warning">
+            {{ migrations.pending | length }} {{ translate('migrations_pending') }}
+          </span>
+          {% endif %}
+          {% if migrations.problems %}
+          <span class="badge text-bg-danger">
+            {{ migrations.problems | length }} {{ translate('migrations_problems') }}
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card-body p-0">
+        {% if migrations_error %}
+          <div class="alert alert-danger m-3">
+            {{ translate('migrations_unavailable') }}: {{ migrations_error }}
+          </div>
+        {% elif not migrations.migrations %}
+          <p class="text-muted m-3">{{ translate('migrations_none') }}</p>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">{{ translate('migrations_version') }}</th>
+                  <th scope="col">{{ translate('migrations_script') }}</th>
+                  <th scope="col">{{ translate('migrations_state') }}</th>
+                  <th scope="col">{{ translate('migrations_applied_at') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for migration in migrations.migrations %}
+                <tr>
+                  <td><code>{{ migration.version or '-' }}</code></td>
+                  <td>
+                    {% if migration.state != 'missing_file' %}
+                      <a href="{{ admin_interface.url_for('_AdminDbController.migration_script', db_name=db.db_name, script_name=migration.name) }}">{{ migration.name }}</a>
+                    {% else %}
+                      {{ migration.name }}
+                    {% endif %}
+                    {% if migration.description %}
+                      <div class="text-muted small">{{ migration.description }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge text-bg-{{ state_colors.get(migration.state | string, 'danger') }}">
+                      {{ state_labels.get(migration.state | string, migration.state | string) }}
+                    </span>
+                  </td>
+                  <td class="text-muted small">{{ migration.applied_at or '' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
   </div>
 </main>
 {% endblock %}
