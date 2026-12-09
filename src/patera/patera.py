@@ -8,7 +8,7 @@ import importlib.metadata
 import os
 import inspect
 import sys
-from collections.abc import AsyncIterator, Iterable
+from collections.abc import AsyncIterator, Iterable, Sequence
 from enum import StrEnum
 from pathlib import Path
 from typing import (
@@ -69,7 +69,7 @@ from .logging.log_files import JsonLogFiles, LogFilesConfig
 from .injectable import Injectable
 from .serializers import SerializerRegistry
 from .response_renderer import ResponseRenderer
-from .base_extension import BaseExtension
+from .component import Component, ensure_registration_allowed
 from .request_record import RequestObserver, RequestRecord
 from ._app.cli_commands import CliCommands
 from ._app.discovery import ModuleLoader
@@ -232,7 +232,7 @@ def validate_config(config_type: type[ConfT]) -> ConfT:
 class Patera(Injectable, Generic[ConfT]):
     """Patera class implementation. Used to create a new application instance"""
 
-    app_extensions: ClassVar[list[Type[BaseExtension[Any, Any]]]] = []
+    app_extensions: ClassVar[Sequence[Type[Component[Any, Any]]]] = []
 
     def __init__(self, cli_mode: bool = False):
         """Init function"""
@@ -551,6 +551,7 @@ class Patera(Injectable, Generic[ConfT]):
         once its response has been sent, so they must be quick and must not
         block; an observer that raises is logged and skipped.
         """
+        ensure_registration_allowed(self, "a request observer")
         return self._core_http.add_request_observer(observer)
 
     async def _handle_http_request(self, scope, receive, send):
@@ -647,6 +648,7 @@ class Patera(Injectable, Generic[ConfT]):
         Give at most one of ``order``, ``before`` and ``after``; see
         ``MiddlewareStack.register_middleware``.
         """
+        ensure_registration_allowed(self, "middleware")
         return self._core_middleware.register_middleware(
             middleware_class, order=order, before=before, after=after
         )
@@ -701,6 +703,7 @@ class Patera(Injectable, Generic[ConfT]):
         endpoint_name: str,
     ):
         """See Registrar.add_route_function."""
+        ensure_registration_allowed(self, "routes")
         return self._core_registrar.add_route_function(
             method, url_path, func, endpoint_name
         )
@@ -714,6 +717,7 @@ class Patera(Injectable, Generic[ConfT]):
         Registers controller classes with the application. Their routes get
         the URL_PREFIX setting in front unless with_url_prefix is False.
         """
+        ensure_registration_allowed(self, "controllers")
         return self._core_registrar.register_controller(
             *ctrls, with_url_prefix=with_url_prefix
         )
@@ -742,6 +746,7 @@ class Patera(Injectable, Generic[ConfT]):
 
     def register_cli_controller(self, ctrl: CLIController) -> None:
         """See Registrar.register_cli_controller."""
+        ensure_registration_allowed(self, "CLI controllers")
         return self._core_registrar.register_cli_controller(ctrl)
 
     def register_exception_handler(self, *handlers: "type[ExceptionHandler]"):
@@ -751,6 +756,7 @@ class Patera(Injectable, Generic[ConfT]):
         A handler class that is already registered is skipped. A different
         class with the same name raises ValueError.
         """
+        ensure_registration_allowed(self, "exception handlers")
         return self._core_registrar.register_exception_handler(*handlers)
 
     def url_for(self, endpoint: str, **values) -> str:
@@ -812,6 +818,7 @@ class Patera(Injectable, Generic[ConfT]):
         Registers an alias for an endpoint name.
         Useful for url_for lookups.
         """
+        ensure_registration_allowed(self, "URL aliases")
         return self._core_registrar.register_alias(alias, endpoint)
 
     def cli_commands(self) -> "list[CLICommand]":
@@ -833,6 +840,7 @@ class Patera(Injectable, Generic[ConfT]):
 
     def add_template_path(self, path: str):
         """Adds a template path (searched after the already registered ones)."""
+        ensure_registration_allowed(self, "template paths")
         if path in self._all_templates_paths:
             return
         self._all_templates_paths.append(path)
@@ -843,6 +851,7 @@ class Patera(Injectable, Generic[ConfT]):
         Makes the templates in ``path`` available as "<prefix>/<template>".
         Prefixed templates never collide with the regular template paths.
         """
+        ensure_registration_allowed(self, "template prefixes")
         self._template_prefix_loaders[prefix] = FileSystemLoader(path)
 
     def _register_app_extensions(self) -> None:

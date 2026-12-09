@@ -1,3 +1,0 @@
-patera[dev,admin,auth,database,migrate]>=0.121.1
-qrcode>=8.2,<9
-python-docx>=1.1,<2

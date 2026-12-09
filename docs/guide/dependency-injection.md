@@ -1,9 +1,15 @@
 # Services and dependency injection
 
-Application services are subclasses of `BaseExtension` (alias: `Service`). Each service is a
-**singleton per application**. Declare dependencies with `Inject[...]` on the application class,
-controllers, services, middleware, exception handlers or CLI controllers: they are created on
-first use and shared.
+Application services are subclasses of `Service`. Each service is a **singleton per
+application**. Declare dependencies with `Inject[...]` on the application class, controllers,
+services, middleware, exception handlers or CLI controllers: they are created on first use and
+shared.
+
+A service holds application logic. Its `init()` may add startup and shutdown methods, but it
+cannot register controllers, routes, middleware, CLI controllers, exception handlers, templates,
+URL aliases or request observers: that raises `RuntimeError`. A class that extends the
+application itself subclasses `BaseExtension` instead (see [custom extensions](custom-extensions.md)).
+Repositories are services.
 
 ```python
 from typing import TYPE_CHECKING
@@ -99,8 +105,8 @@ class Config(BaseConfig):
 
 ## Creating services at startup
 
-Services that must exist from startup (for example to register hooks or middleware) are listed
-in `App.app_extensions`; others are created when they are first injected. List order alone does
+Services and extensions that must exist from startup (for example an extension that registers
+middleware) are listed in `App.app_extensions`; others are created when they are first injected. List order alone does
 not establish all dependency ordering, since injection can construct a service earlier.
 
 ### Extensions for one environment
@@ -124,13 +130,13 @@ config class can set the field like any other.
   telemetry without development installing the OpenTelemetry packages.
 - Put extensions here that nothing injects. A component that injects an extension creates it in
   every environment, listed or not; Patera then logs a warning naming the components.
-- An entry that cannot be imported, or that is not an extension class, stops the application with
-  an error naming the entry.
+- An entry that cannot be imported, or that is not a service or extension class, stops the
+  application with an error naming the entry.
 - To keep an extension installed but switch it off, use its own setting where it has one, such as
   telemetry's `ENABLED`.
 - With `DEBUG` on, the application logs its extensions at startup, one line per instance: the
-  Patera class it builds on (`Repository`, `SqlDatabase`, `service` for a plain `BaseExtension`,
-  and so on) and where it came from: `app_extensions`, `APP_EXTENSIONS`, or `created on demand`,
+  Patera class it builds on (`Repository`, `SqlDatabase`, `service` for a plain `Service`,
+  `extension` for a plain `BaseExtension`, and so on) and where it came from: `app_extensions`, `APP_EXTENSIONS`, or `created on demand`,
   by injection or by another extension (a database manager creates its databases).
 
 The settings of such an extension usually come from the same environment, and the config class

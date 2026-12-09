@@ -30,6 +30,9 @@ Declare `AUDIT_SERVICE: AuditConfig` on app Config and set
 `PATERA_AUDIT_SERVICE__ENABLED=true` in `.env`. Register the class in
 `app_extensions` or inject it.
 The two generic parameters are application type then configuration type.
+Subclass `BaseExtension` when `init` registers controllers, routes, middleware
+and the like; a class that only holds application logic is a `Service`, which
+has the same generics and configuration lookup but cannot register them.
 
 Construction resolves injections, registers the instance, then calls synchronous
 `init`. Prefer that hook over overriding `__init__`. In `init`, register controller

@@ -32,6 +32,8 @@ from ..exceptions import ExceptionHandler
 from ..cli import CLIController
 from ..injectable import Injectable
 from ..base_extension import BaseExtension
+from ..component import Component
+from ..service import Service
 
 from ._base import AppPart
 
@@ -318,10 +320,10 @@ class Registrar(AppPart):
                     "not instances."
                 )
 
-            if not issubclass(extension, BaseExtension):
+            if not issubclass(extension, Component):
                 raise TypeError(
                     f"App extension {extension.__name__} must inherit from "
-                    "BaseExtension."
+                    "Service or BaseExtension."
                 )
             if getattr(extension, "_ignore", False):
                 continue
@@ -424,10 +426,10 @@ def _import_extension(entry: str) -> type:
             f"APP_EXTENSIONS entry {entry!r}: module {module_path!r} has no "
             f"attribute {name!r}."
         ) from None
-    if not (inspect.isclass(extension) and issubclass(extension, BaseExtension)):
+    if not (inspect.isclass(extension) and issubclass(extension, Component)):
         raise TypeError(
-            f"APP_EXTENSIONS entry {entry!r} is not an extension class "
-            "(a BaseExtension subclass)."
+            f"APP_EXTENSIONS entry {entry!r} is not a service or extension "
+            "class (a Service or BaseExtension subclass)."
         )
     return extension
 
@@ -436,11 +438,12 @@ def _framework_kind(cls: type) -> str:
     """
     The Patera class an extension builds on, for the extensions report:
     the nearest base class defined in a ``patera`` package, such as
-    ``Repository`` or ``SqlDatabase``; ``service`` for a plain
-    ``BaseExtension``.
+    ``Repository`` or ``SqlDatabase``; ``service`` for a plain ``Service``
+    and ``extension`` for a plain ``BaseExtension``.
     """
+    plain: dict[type, str] = {Service: "service", BaseExtension: "extension"}
     for klass in cls.__mro__[1:]:
         module = klass.__module__
         if module == "patera" or module.startswith("patera."):
-            return "service" if klass is BaseExtension else klass.__name__
+            return plain.get(klass, klass.__name__)
     return ""

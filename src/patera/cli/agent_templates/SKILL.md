@@ -11,8 +11,8 @@ installed source when upgrading. They are distilled from the Patera tutorial and
 architecture books, with experimental package guidance checked against its source.
 
 Use the concrete application type in backend controller and application-specific
-extension bases, for example `Controller["App"]`, `CLIController["App"]`, and
-`BaseExtension["App", AuditConfig]`. Import `TYPE_CHECKING` from `typing` and
+extension bases, for example `Controller["App"]`, `CLIController["App"]`,
+`Service["App"]` and `BaseExtension["App", AuditConfig]`. Import `TYPE_CHECKING` from `typing` and
 place the application import inside `if TYPE_CHECKING:` to avoid circular
 imports. Keep config models and `Inject` targets available at runtime.
 

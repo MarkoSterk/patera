@@ -3,63 +3,37 @@ Base extension class
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Any, cast, TypeVar, Generic
-from pydantic import BaseModel
+from typing import ClassVar
 
-from .injectable import Injectable, resolve_component_configs
+from .component import AppT, Component, ConfT
 from ._app.snapshot import restore_registrations, snapshot_registrations
 
-if TYPE_CHECKING:
-    from .patera import Patera
-
-AppT = TypeVar("AppT", bound="Patera[Any]")
-ConfT = TypeVar("ConfT", bound=BaseModel, default=BaseModel)
+__all__ = ["BaseExtension", "AppT", "ConfT"]
 
 
-class BaseExtension(Injectable, Generic[AppT, ConfT]):
-    _app: AppT
+class BaseExtension(Component[AppT, ConfT]):
+    """
+    Base class for extensions: injectable classes that extend the
+    application itself.
 
-    def __init__(self, app: AppT) -> None:
-        self._app = app
+    Unlike a ``Service``, an extension's ``init()`` may register
+    controllers, middleware, routes, CLI controllers, exception handlers,
+    templates, URL aliases, observers and startup/shutdown methods. If any
+    part of construction fails, every registration made since it started,
+    including those of nested dependencies, is rolled back.
+    """
+
+    _may_register: ClassVar[bool] = True
+
+    def _construct(self) -> None:
         # Initialization is synchronous. Roll back framework registrations,
         # including nested dependencies, if any part of construction fails.
+        app = self._app
         snapshot = snapshot_registrations(app)
-        self._extension_initializing = True
         try:
             self._resolve_injections()
-            self._app.add_extension(self)
+            app.add_extension(self)
             self.init()
         except BaseException:
             restore_registrations(app, snapshot)
             raise
-        finally:
-            self._extension_initializing = False
-
-    def init(self) -> None:
-        pass
-
-    @property
-    def app(self) -> AppT:
-        if self._app is None:
-            raise RuntimeError("Extension not initialized with a Patera app.")
-        return cast(AppT, self._app)
-
-    @property
-    def configs(self) -> ConfT:
-        """
-        Returns the extension's configuration instance.
-
-        The configuration is looked up by the extension's UPPER_SNAKE_CASE
-        class name. Dictionaries are validated with the declared config model
-        and a missing configuration falls back to the model's defaults.
-        """
-        cached = self.__dict__.get("_resolved_configs")
-        if cached is None:
-            cached = resolve_component_configs(self, BaseExtension)
-            self.__dict__["_resolved_configs"] = cached
-        return cast(ConfT, cached)
-
-    @property
-    def nice_name(self) -> str | None:
-        """Returns nice name of the extension or None"""
-        return getattr(self.configs, "NICE_NAME", None)

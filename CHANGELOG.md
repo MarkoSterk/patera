@@ -3,6 +3,23 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Breaking changes
+
+- **Core:** `Service` is no longer an alias of `BaseExtension`; the two are separate classes on a
+  shared base (`patera.component.Component`). Both are injected, registered once per application,
+  configured by class name and can be listed in `app_extensions` / `APP_EXTENSIONS`. A service is
+  constructed without the registration snapshot and rollback, and its `init()` cannot register
+  controllers, routes, middleware, CLI controllers, exception handlers, templates, URL aliases or
+  request observers: that raises `RuntimeError`. Startup and shutdown methods are still allowed.
+  An extension created while a service is constructed (an injected dependency) may register as
+  before. Upgrade: a `Service` subclass whose `init()` registers any of those must subclass
+  `BaseExtension` instead. `isinstance(obj, BaseExtension)` is now false for services.
+- **patera-database:** `Repository` subclasses `Service` instead of `BaseExtension`.
+- **Core:** the extensions report shown with `DEBUG` labels a plain `Service` as `service` and a
+  plain `BaseExtension` as `extension` (it said `service` for both).
+
 ## patera 0.127.x and extensions 0.16.0 (2026-11-13)
 
 ### Breaking changes

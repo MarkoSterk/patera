@@ -534,8 +534,11 @@ return req.res.json({"ok": True}).status(HttpStatus.CREATED).set_header("x-id", 
 
 ## Services and dependency injection
 
-Application services are subclasses of `BaseExtension` (alias: `Service`). Each service is a
-singleton per application. Declare dependencies with `Inject[...]` on the application class,
+Application services are subclasses of `Service`. Each service is a singleton per application.
+A service holds application logic: its `init()` may add startup and shutdown methods, but it cannot
+register controllers, routes, middleware, CLI controllers, exception handlers, templates, URL
+aliases or request observers (that raises `RuntimeError`). Classes that extend the application
+itself subclass `BaseExtension` instead; repositories are services. Declare dependencies with `Inject[...]` on the application class,
 controllers, services, middleware, exception handlers or CLI controllers – they are created on first
 use and shared:
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from patera import BaseConfig, BaseExtension
+from patera import BaseConfig, BaseExtension, Service
 from patera.configuration_base import settings_from_environment
 from patera.controller import Controller, get, path
 from patera.injectable import Inject
@@ -94,7 +94,7 @@ def test_extensions_from_the_environment(make_app, monkeypatch):
             "cannot import 'not_a_real_module_xyz'",
         ),
         (f"{HERE}:Missing", ImportError, "has no attribute 'Missing'"),
-        (f"{HERE}:NotAnExtension", TypeError, "is not an extension class"),
+        (f"{HERE}:NotAnExtension", TypeError, "is not a service or extension class"),
     ],
 )
 def test_bad_entries_name_the_setting_and_the_entry(make_app, entry, error, message):
@@ -177,8 +177,8 @@ def test_extension_list_is_logged_in_debug(make_app):
         make_app, extensions=[Other], APP_EXTENSIONS=[f"{HERE}:Probe"], DEBUG=True
     )
     report = app._core_registrar.format_extensions()
-    assert "  Other  service  app_extensions" in report
-    assert "  Probe  service  APP_EXTENSIONS" in report
+    assert "  Other  extension  app_extensions" in report
+    assert "  Probe  extension  APP_EXTENSIONS" in report
     assert any("Extensions (shown because DEBUG is on)" in line for line in logged)
 
     _, quiet = _logged(make_app, extensions=[Other], DEBUG=False)
@@ -192,7 +192,7 @@ class TwiceRegistered(BaseExtension):
         self.app._extensions["twice_alias"] = self
 
 
-class Created(BaseExtension):
+class Created(Service):
     twice: Inject[TwiceRegistered]
 
 
@@ -201,7 +201,13 @@ def test_extension_report_lists_each_instance_once_with_its_kind(make_app):
     lines = app._core_registrar.format_extensions().splitlines()
     twice = [line for line in lines if "TwiceRegistered" in line]
     assert len(twice) == 1
-    assert twice[0].split() == ["TwiceRegistered", "service", "created", "on", "demand"]
+    assert twice[0].split() == [
+        "TwiceRegistered",
+        "extension",
+        "created",
+        "on",
+        "demand",
+    ]
     assert any(
         line.split()[:3] == ["Created", "service", "app_extensions"] for line in lines
     )

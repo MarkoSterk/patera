@@ -25,8 +25,13 @@ class HelloController(Controller["App"]):
         return req.res.json({"message": self.greetings.greet(name)})
 ```
 
-`Service` is an alias for `BaseExtension`. Dependencies are class annotations,
-resolved before `init()` on extensions and `@after_init` hooks on controllers.
+`Service` and `BaseExtension` are separate classes. Use `Service` for application
+logic: its `init()` may add startup/shutdown methods but cannot register
+controllers, routes, middleware, CLI controllers, exception handlers, templates,
+URL aliases or request observers (that raises `RuntimeError`). Use `BaseExtension`
+when the class extends the application itself. Repositories are services.
+Dependencies are class annotations, resolved before `init()` on services and
+extensions and `@after_init` hooks on controllers.
 Use concrete, runtime-importable types. Avoid hiding injected types behind
 `TYPE_CHECKING`; unresolved string annotations can prevent discovery of injection
 metadata. Check existing annotations before introducing postponed evaluation.

@@ -30,7 +30,7 @@ from .declarative_base import DeclarativeBaseModel
 
 from patera.ctx import current_request
 from patera import Patera
-from patera.base_extension import BaseExtension
+from patera.service import Service
 
 T = TypeVar("T", bound=DeclarativeBaseModel)
 M = TypeVar("M", bound=DeclarativeBaseModel)
@@ -62,7 +62,7 @@ def query(sql_query: str) -> Callable[[F], F]:
     return decorator
 
 
-class Repository(BaseExtension[AppT], Generic[T, AppT]):
+class Repository(Service[AppT], Generic[T, AppT]):
     model: type[T]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
