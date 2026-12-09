@@ -7,7 +7,9 @@ The former returns the account or None; the latter returns its role list. Inject
 an account service for credential lookup. Mark the class with `@middleware`
 without an order: Authentication inherits -99, inside the database boundary.
 Place it in a discoverable `middleware/*_middleware.py` module. Its configuration
-model is exported as `AuthConfig`. HTTP metadata selects protected routes:
+model is exported as `AuthConfig`; declare the field named after your subclass,
+e.g. `JWT_AUTHENTICATION: AuthConfig` for `JwtAuthentication`, on `Config`, or
+the application does not start. HTTP metadata selects protected routes:
 
 ```python
 from patera.auth import login_required, role_required

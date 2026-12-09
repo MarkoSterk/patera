@@ -187,13 +187,13 @@ def test_app_only_options_are_rejected(tmp_path, monkeypatch, option):
     assert list(tmp_path.iterdir()) == []
 
 
-def example(topic):
+def example(topic, index=0):
     text = (
         files("patera.cli")
         .joinpath("agent_templates", "references", topic + ".md")
         .read_text(encoding="utf-8")
     )
-    code = re.search(r"```python\n(.*?)```", text, re.DOTALL).group(1)
+    code = re.findall(r"```python\n(.*?)```", text, re.DOTALL)[index]
     namespace = {"__name__": "agent_example"}
     exec(compile(code, topic + ".md", "exec"), namespace)  # noqa: S102 - trusted bundled examples
     return namespace
@@ -215,6 +215,21 @@ async def test_documented_controller_and_service_examples_run(make_app, client_f
         assert invalid.status_code == 422
         assert invalid.json()["data"][0]["loc"] == ["query", "page"]
         assert (await client.get("/hello/Ada")).json() == {"message": "Hello, Ada!"}
+
+
+async def test_documented_autowire_example_runs(
+    make_app, client_for, tmp_path, monkeypatch
+):
+    ns = example("dependency-injection", index=1)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "notes").mkdir()
+    (tmp_path / "notes" / "todo.txt").write_text("Write tests", encoding="utf-8")
+    app = make_app(extensions=[ns["NotesService"]])
+    async with client_for(app):
+        notes = app.get_extension(ns["NotesService"])
+        assert type(notes.storage) is ns["FileNoteStorage"]
+        assert app.get_extension(ns["FileNoteStorage"]) is notes.storage
+        assert await notes.note("todo") == "Write tests"
 
 
 def test_documented_cli_example_runs(make_app, capsys):
@@ -247,8 +262,8 @@ async def test_documented_middleware_and_error_handler_work(make_app, client_for
         controllers=[ExampleController],
         middleware=[middleware["TraceMiddleware"]],
         exception_handlers=[errors["ApplicationErrors"]],
-        extensions=[extensions["AuditService"]],
-        AUDIT_SERVICE=extensions["AuditConfig"](),
+        extensions=[extensions["Audit"]],
+        AUDIT=extensions["AuditConfig"](),
     )
     async with client_for(app) as client:
         assert (await client.get("/example/ok")).headers["X-Trace-Source"] == "http"

@@ -17,8 +17,8 @@ class Jobs(TaskManager["App"]):
         self.app.logger.info("Heartbeat")
 ```
 
-Register Jobs in `app_extensions`; declare `JOBS: TaskManagerConfig` when
-configuring it. The default AsyncIOScheduler starts/stops through lifespan; app
+Register Jobs in `app_extensions` and declare `JOBS: TaskManagerConfig` on
+`Config` (required, even when every setting keeps its default). The default AsyncIOScheduler starts/stops through lifespan; app
 construction alone does not run jobs. Decorator arguments go to APScheduler.
 Use explicit timezones for calendar triggers. Job IDs and replace_existing avoid
 duplicate registration in a scheduler, not execution across worker processes.

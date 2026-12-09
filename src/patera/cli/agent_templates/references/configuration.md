@@ -46,8 +46,9 @@ Use model fields rather than guessed setting names. Settings are validated when
 the application is constructed; set environment values before construction.
 
 Construction fails with one error that lists every problem:
-`MissingAppConfigurations` for invalid fields of the config class itself,
-`ComponentConfigurationError` (both from `patera.exceptions`) for component fields that are missing, `None` or invalid.
+`MissingAppConfigurations` (from `patera.patera`) for invalid fields of the config
+class itself, `ComponentConfigurationError` (from `patera.exceptions`) for
+component fields that are missing, `None` or invalid.
 Patera prints it as a framed "Patera could not start" block on standard error
 after the queued log lines, naming the field to add or the environment variable
 to set; input values are not shown. Under `patera dev` the worker exits without

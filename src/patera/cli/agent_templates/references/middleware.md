@@ -18,8 +18,10 @@ Use a matching path such as `middleware/trace_middleware.py`. Give every
 middleware exactly one position: `order=` (greater than 0 for application
 middleware; lower values enter first and exit last; equal orders keep
 registration order), or `before=`/`after=` another middleware class to sit
-directly next to it, e.g. `@middleware(before=Authentication)`. Discovery skips
-undecorated classes; registering one without a position raises `ValueError`. Framework tiers: `<= -200`
+directly next to it, e.g. `@middleware(before=Authentication)`. Subclasses of
+framework middleware such as `Authentication` keep their built-in order with a
+bare `@middleware`. Discovery skips undecorated classes; registering one without
+a position raises `ValueError`. Framework tiers: `<= -200`
 observability (sees every request), -110 desktop UI guard, -102 JoltUI dispatch,
 -101 CORS, -100 database sessions, -99 authentication. The chain is built on the
 first ASGI call; with `DEBUG` on, the resolved chain is logged. An extension

@@ -1,8 +1,9 @@
 # Administrative interfaces
 
 Install `patera-admin`. Subclass `AdminInterface` from `patera.admin`, register
-that class in `app_extensions`, and configure the matching upper-snake key with
-`AdminConfig`. Mark a `SqlDatabase` subclass with `@admin_database` (from
+that class in `app_extensions`, and declare the matching upper-snake field with
+`AdminConfig` on `Config` (e.g. `BLOG_ADMIN: AdminConfig` for `BlogAdmin`); it is
+required. Mark a `SqlDatabase` subclass with `@admin_database` (from
 `patera.admin`) to show its overview, and set `expose_in_admin = True` in a
 model's `Meta` to make that model editable; a database with an exposed model is
 shown without the decorator. Expose models deliberately: setting the flag on a
