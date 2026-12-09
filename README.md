@@ -538,7 +538,9 @@ Application services are subclasses of `Service`. Each service is a singleton pe
 A service holds application logic: its `init()` may add startup and shutdown methods, but it cannot
 register controllers, routes, middleware, CLI controllers, exception handlers, templates, URL
 aliases or request observers (that raises `RuntimeError`). Classes that extend the application
-itself subclass `BaseExtension` instead; repositories are services. Declare dependencies with `Inject[...]` on the application class,
+itself subclass `BaseExtension` instead; repositories are services.
+A service marked `@request_scoped` has one instance per request instead, disposed when the
+request ends (see `examples/service_scopes`). Declare dependencies with `Inject[...]` on the application class,
 controllers, services, middleware, exception handlers or CLI controllers – they are created on first
 use and shared:
 
@@ -589,10 +591,12 @@ class GreetingApi(Controller["App"]):
 UPPER_SNAKE_CASE (`GreetingService` → `GREETING_SERVICE`). The second type argument of
 `Service[...]`/`BaseExtension[...]` declares the configuration model, which means:
 
+- the field must be declared on the config class, even when every setting has a default; the
+  application checks every service, extension and middleware with a settings model at startup and
+  refuses to start when a field is missing or invalid (`ComponentConfigurationError`),
 - a configuration model instance in the config class is used as is,
-- a plain dict (e.g. from `PATERA_GREETING_SERVICE__PREFIX=Hi`) is validated with the model,
-- a missing configuration falls back to the model's defaults (or raises a clear error if the model
-  has required fields).
+- a plain dict is validated with the model,
+- environment variables (e.g. `PATERA_GREETING_SERVICE__PREFIX=Hi`) fill the declared field.
 
 ```python
 class Config(BaseConfig):
@@ -961,8 +965,7 @@ you subclass them, configure them through a config field named after your subcla
 them in `App.app_extensions` (or inject them). Extensions that only one environment needs are named
 in the `APP_EXTENSIONS` setting instead, as `package.module:ClassName` import strings, for example
 `PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry` in the production `.env`. They are created after
-`app_extensions`, and their settings can come from `PATERA_<NAME>__<FIELD>` variables without a
-field on the config class.
+`app_extensions`. Their settings, like every component's, must be declared on the config class.
 
 ### SQL databases
 

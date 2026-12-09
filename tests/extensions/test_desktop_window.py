@@ -390,7 +390,9 @@ def test_a_program_keeps_its_port(monkeypatch, tmp_path):
 
 
 def test_desktop_run_enables_the_inspector_in_dev_mode(make_app):
-    desktop = make_app(extensions=[Desktop], cli_mode=True).get_extension(Desktop)
+    desktop = make_app(
+        extensions=[Desktop], cli_mode=True, DESKTOP=DesktopConfig()
+    ).get_extension(Desktop)
     assert desktop.dev_tools("dev") is True
     assert desktop.dev_tools("prod") is False
     desktop = make_app(
@@ -406,5 +408,5 @@ def test_the_spec_file_takes_the_icon(make_app, tmp_path):
     root = Path(app.root_path)
     text = spec_text(app, root.parent / "desktop.spec")
     assert f'ICON = "{root.name}/app.ico"' in text
-    plain = make_app(extensions=[Desktop], cli_mode=True)
+    plain = make_app(extensions=[Desktop], cli_mode=True, DESKTOP=DesktopConfig())
     assert "ICON = None" in spec_text(plain, tmp_path / "desktop.spec")

@@ -1,7 +1,8 @@
 # Extensions
 
-Optional features ship as separate packages that install into the `patera` namespace. Each one is
-a [service](../guide/dependency-injection.md): you subclass it, configure it through a config
+Optional features ship as separate packages that install into the `patera` namespace. Most provide
+an extension (`BaseExtension`) or a [service](../guide/dependency-injection.md) such as the e-mail
+client and repositories: you subclass it, configure it through a config
 field named after your subclass, and register it in `App.app_extensions` (or inject it).
 
 ```python

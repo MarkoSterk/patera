@@ -39,7 +39,7 @@ class JoltuiComponentsController(JoltuiController):
         return await self.joltui.dispatch(req)
 ```
 
-`JoltuiInterface` is an injectable service; the application owns the endpoint.
+`JoltuiInterface` is an injectable extension; the application owns the endpoint.
 `@dispatcher` registers the `POST` route of a `JoltuiController` subclass that
 receives the component requests, in place of `@post`: bare `@dispatcher`
 serves the controller's path, `@dispatcher("/components")` a path below it. The

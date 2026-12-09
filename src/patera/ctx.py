@@ -1,6 +1,7 @@
 # patera/ctx.py
 from __future__ import annotations
 
+import threading
 from contextvars import ContextVar, Token
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -32,6 +33,22 @@ class ActiveSessions:
 
 
 @dataclass
+class RequestScopedStore:
+    """
+    The request-scoped services of one request (or one ``request_scope``
+    block): created on first use, disposed in reverse creation order when
+    the request ends, then closed.
+    """
+
+    instances: dict[type, Any] = field(default_factory=dict)
+    order: list[Any] = field(default_factory=list)
+    resolving: list[type] = field(default_factory=list)
+    closed: bool = False
+    # Sync handlers run in worker threads with the same context.
+    lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
+
+
+@dataclass
 class RequestContextData:
     app: Optional["Patera"] = None
     request: Optional["Request"] = None
@@ -41,6 +58,7 @@ class RequestContextData:
     roles: Optional[list[Any]] = None
     extras: dict[str, Any] = field(default_factory=dict)
     flashed_messages: list[tuple[str, str | None]] = field(default_factory=list)
+    scoped: Optional[RequestScopedStore] = None
 
 
 _current_context: ContextVar[Optional[RequestContextData]] = ContextVar(
@@ -145,6 +163,7 @@ def request_context(*, app=None, request=None, controller=None) -> Any:
         app=app,
         request=request,
         controller=controller,
+        scoped=RequestScopedStore(),
     )
     token: Token = _current_context.set(ctx)
     try:
@@ -160,8 +179,8 @@ def child_context(*, app: Any = None) -> Iterator[RequestContextData]:
     scope.
 
     Inside a request it keeps the request's app, request, controller, user,
-    roles, shared flashed messages and a copy of its extras, so the block
-    still sees who is asking,
+    roles, shared flashed messages, request-scoped services and a copy of
+    its extras, so the block still sees who is asking,
     but it has sessions of its own: the block never replaces the request's
     sessions, and the request never sees the block's. Outside a request it
     is a fresh context for ``app``.
@@ -178,6 +197,8 @@ def child_context(*, app: Any = None) -> Iterator[RequestContextData]:
             roles=parent.roles,
             extras=dict(parent.extras),
             flashed_messages=parent.flashed_messages,
+            # The same request: request-scoped services are shared.
+            scoped=parent.scoped,
         )
     token: Token = _current_context.set(ctx)
     try:

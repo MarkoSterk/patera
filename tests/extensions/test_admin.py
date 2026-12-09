@@ -17,9 +17,9 @@ from patera.admin.custom_elements import (
     SelectInput,
 )
 from patera.admin.form_values import AdminFormError
-from patera.auth import Authentication
+from patera.auth import AuthConfig, Authentication
 from patera.middleware import middleware
-from patera.taskmanager import TaskManager
+from patera.taskmanager import TaskManager, TaskManagerConfig
 from patera.database.sql import (
     DeclarativeBaseModel,
     SqlDatabase,
@@ -68,7 +68,11 @@ ADMIN_CONFIG = AdminConfig(
 @pytest.fixture
 def app(make_app):
     return make_app(
-        extensions=[Jobs, Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG
+        extensions=[Jobs, Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
 
 
@@ -121,6 +125,8 @@ async def test_dashboard_explains_disabled_log_files(make_app, client_for):
         middleware=[HeaderAuth],
         ADMIN=ADMIN_CONFIG,
         LOG_FILES={"ENABLED": False},
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
     async with client_for(app) as client:
         res = await client.get("/admin/en/dashboard", headers={"x-user": "admin"})
@@ -129,7 +135,12 @@ async def test_dashboard_explains_disabled_log_files(make_app, client_for):
 
 
 def test_admin_state_is_per_instance(make_app, app):
-    other = make_app(extensions=[Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG)
+    other = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+    )
     assert app.get_extension(Admin).has_task_managers
     assert not other.get_extension(Admin).has_task_managers
 
@@ -153,6 +164,8 @@ def files_app(make_app):
         middleware=[HeaderAuth],
         ADMIN=ADMIN_CONFIG,
         files={"static/existing.txt": "hello", "static/sub/inner.txt": "inner"},
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
 
 
@@ -324,7 +337,13 @@ class LateJobs(TaskManager):
 
 
 def test_extensions_created_after_admin_are_found(make_app):
-    app = make_app(extensions=[Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG)
+    app = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+        LATE_JOBS=TaskManagerConfig(),
+    )
     admin = app.get_extension(Admin)
     assert not admin.has_task_managers
     late = LateJobs(app)  # created after Admin, e.g. injected later
@@ -333,7 +352,13 @@ def test_extensions_created_after_admin_are_found(make_app):
 
 
 async def test_late_task_manager_panel_is_served(make_app, client_for):
-    app = make_app(extensions=[Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG)
+    app = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+        LATE_JOBS=TaskManagerConfig(),
+    )
     LateJobs(app)
     async with client_for(app) as client:
         res = await client.get("/admin/en/task-managers/LATE_JOBS/", headers=ADMIN)
@@ -349,7 +374,13 @@ def test_admin_ignore_hides_an_extension(make_app):
     class HiddenJobs(TaskManager):
         pass
 
-    app = make_app(extensions=[Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG)
+    app = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+        HIDDEN_JOBS=TaskManagerConfig(),
+    )
     HiddenJobs(app)
     assert not app.get_extension(Admin).has_task_managers
 
@@ -377,6 +408,7 @@ def mail_app(make_app):
         middleware=[HeaderAuth],
         ADMIN=ADMIN_CONFIG,
         PANEL_MAILER=MAILER_CONFIG,
+        HEADER_AUTH=AuthConfig(),
     )
 
 
@@ -582,6 +614,7 @@ async def test_admin_under_a_url_prefix(make_app, client_for):
         middleware=[HeaderAuth],
         ADMIN=ADMIN_CONFIG,
         URL_PREFIX="/v1",
+        HEADER_AUTH=AuthConfig(),
     )
     async with client_for(app) as client:
         res = await client.get("/v1/admin/en/dashboard", follow_redirects=False)
@@ -627,6 +660,8 @@ async def test_database_pages_only_accept_databases(make_app, client_for, tmp_pa
             DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'notes.db'}"
         ),
         NOTES_ADMIN=ADMIN_CONFIG,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
     async with client_for(app) as client:
         res = await client.get("/admin/en/databases/notes", headers={"x-user": "admin"})
@@ -688,6 +723,7 @@ async def test_marked_database_is_shown_without_exposed_models(
             DATABASE_SESSION_NAME="hidden_session",
         ),
         LEDGER_ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
     )
     admin = app.get_extension(LedgerAdmin)
     assert [entry["db_name"] for entry in admin.databases_menu] == ["ledger"]
@@ -750,6 +786,7 @@ async def test_database_overview_lists_migrations(make_app, client_for, tmp_path
             DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'ledger.db'}"
         ),
         MIGRATIONS_ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
     )
     db = app.get_extension(MigratedLedgerDb)
     folder = db.migrations.migrations_path
@@ -801,6 +838,7 @@ async def test_database_without_migrations_has_no_migrations_card(
             DATABASE_SESSION_NAME="hidden_session",
         ),
         LEDGER_ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
     )
     headers = {"x-user": "admin"}
     async with client_for(app) as client:
@@ -862,6 +900,8 @@ async def test_admin_forms_without_a_schema(make_app, client_for, tmp_path, back
         middleware=[HeaderAuth],
         MEMBERS_DB=SqlDatabaseConfig(DATABASE_URI=uri),
         MEMBERS_ADMIN=ADMIN_CONFIG,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
     db = app.get_extension(MemberDatabases).get_database("members")
     await db.connect()
@@ -982,6 +1022,8 @@ async def test_refused_deletes_and_unknown_models(make_app, client_for, tmp_path
             DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'guarded.db'}"
         ),
         GUARDED_ADMIN=ADMIN_CONFIG,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
     db = app.get_extension(GuardedDatabases).get_database("guarded")
     await db.connect()
@@ -1148,7 +1190,12 @@ def test_latex_input_renders_a_form_control_and_preview():
 
 
 async def test_latex_input_assets_are_served_by_admin(make_app, client_for):
-    app = make_app(extensions=[Admin], middleware=[HeaderAuth], ADMIN=ADMIN_CONFIG)
+    app = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+    )
     async with client_for(app) as client:
         for path in (
             "js/inputs/latexInput.js",
@@ -1170,6 +1217,8 @@ async def test_file_and_date_inputs_through_admin_forms(make_app, client_for, tm
             DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'uploads.db'}"
         ),
         UPLOADS_ADMIN=ADMIN_CONFIG,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
     )
     db = app.get_extension(UploadDatabases).get_database("uploads")
     await db.connect()
@@ -1329,7 +1378,13 @@ async def test_request_statistics_can_be_disabled(make_app, client_for):
         URL_FOR_FOR_LOGOUT="OpenAPIController.docs",
         REQUEST_STATISTICS=False,
     )
-    app = make_app(extensions=[Jobs, Admin], middleware=[HeaderAuth], ADMIN=config)
+    app = make_app(
+        extensions=[Jobs, Admin],
+        middleware=[HeaderAuth],
+        ADMIN=config,
+        JOBS=TaskManagerConfig(),
+        HEADER_AUTH=AuthConfig(),
+    )
     assert app._request_observers == []
     async with client_for(app) as client:
         page = await client.get("/admin/en/dashboard", headers={"x-user": "admin"})

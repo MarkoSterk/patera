@@ -10,11 +10,12 @@ slot in the application's registry. Subclass ``Service`` or
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, cast
 
 from pydantic import BaseModel
 
-from .injectable import Injectable, resolve_component_configs
+from .injectable import Injectable, is_request_scoped, resolve_component_configs
 
 if TYPE_CHECKING:
     from .patera import Patera
@@ -22,9 +23,12 @@ if TYPE_CHECKING:
 AppT = TypeVar("AppT", bound="Patera[Any]")
 ConfT = TypeVar("ConfT", bound=BaseModel, default=BaseModel)
 
-#: Application attribute holding the components under construction,
-#: outermost first.
-_CONSTRUCTING = "_constructing_components"
+#: The components under construction, outermost first. A context variable,
+#: so request-scoped services built concurrently (in different tasks or
+#: worker threads) never see each other's constructions.
+_constructing: ContextVar[tuple["Component[Any, Any]", ...]] = ContextVar(
+    "patera_constructing_components", default=()
+)
 
 
 class Component(Injectable, Generic[AppT, ConfT]):
@@ -44,13 +48,12 @@ class Component(Injectable, Generic[AppT, ConfT]):
 
     def __init__(self, app: AppT) -> None:
         self._app = app
-        stack: list[Component[Any, Any]] = app.__dict__.setdefault(_CONSTRUCTING, [])
-        stack.append(self)
+        token = _constructing.set((*_constructing.get(), self))
         self._extension_initializing = True
         try:
             self._construct()
         finally:
-            stack.pop()
+            _constructing.reset(token)
             self._extension_initializing = False
 
     def _construct(self) -> None:
@@ -68,7 +71,7 @@ class Component(Injectable, Generic[AppT, ConfT]):
             raise RuntimeError(
                 f"{type(self).__name__} is not initialized with a Patera app."
             )
-        return cast(AppT, self._app)
+        return self._app
 
     @property
     def configs(self) -> ConfT:
@@ -102,8 +105,8 @@ def ensure_registration_allowed(app: Any, what: str) -> None:
     extension constructed while a service is (an injected dependency, for
     example) may still register.
     """
-    stack = getattr(app, "__dict__", {}).get(_CONSTRUCTING)
-    if not stack or stack[-1]._may_register:
+    stack = _constructing.get()
+    if not stack or stack[-1]._may_register or stack[-1]._app is not app:
         return
     name = type(stack[-1]).__name__
     raise RuntimeError(
@@ -111,3 +114,20 @@ def ensure_registration_allowed(app: Any, what: str) -> None:
         f"application logic and do not change the application; make {name} "
         "a BaseExtension if it has to."
     )
+
+
+def ensure_lifecycle_registration_allowed(app: Any, what: str) -> None:
+    """
+    Raises RuntimeError when a request-scoped service being constructed adds
+    a startup or shutdown method: it lives for one request, after startup
+    and before shutdown. Use ``dispose()`` for its cleanup.
+    """
+    stack = _constructing.get()
+    if not stack or stack[-1]._app is not app:
+        return
+    if is_request_scoped(type(stack[-1])):
+        name = type(stack[-1]).__name__
+        raise RuntimeError(
+            f"{name} is request-scoped and cannot add {what}: it lives for one "
+            "request. Release its resources in dispose()."
+        )

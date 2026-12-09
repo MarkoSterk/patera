@@ -17,7 +17,7 @@ import asyncio
 import uuid
 import weakref
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import ClassVar, TYPE_CHECKING, Any, Generic, Optional, Type, TypeVar, cast
@@ -199,7 +199,7 @@ class SqlHistoryProvider(BaseHistoryProvider, Generic[ModelT]):
         return lock
 
     @asynccontextmanager
-    async def _writing(self, session_id: Any) -> AsyncIterator[AsyncSession]:
+    async def _writing(self, session_id: Any) -> AsyncGenerator[AsyncSession, None]:
         """
         The session for one write to a chat session, with that chat session
         locked until the write commits.

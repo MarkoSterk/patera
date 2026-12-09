@@ -30,7 +30,14 @@ from ..controller import path
 from ..controller import Controller
 from ..exceptions import ExceptionHandler
 from ..cli import CLIController
-from ..injectable import Injectable
+from ..injectable import (
+    Injectable,
+    component_settings,
+    declared_config_model,
+    is_request_scoped,
+)
+from ..middleware import MiddlewareBase
+from ..exceptions.runtime_exceptions import ComponentConfigurationError
 from ..base_extension import BaseExtension
 from ..component import Component
 from ..service import Service
@@ -381,7 +388,75 @@ class Registrar(AppPart):
         kind_width = max((len(row[1]) for row in rows), default=0)
         for name, kind, source in rows:
             lines.append(f"  {name:<{name_width}}  {kind:<{kind_width}}  {source}")
+        scoped = {
+            target: users
+            for target, users in self._injectors().items()
+            if is_request_scoped(target)
+        }
+        if scoped:
+            lines.append("Request-scoped services (one instance per request):")
+            width = max(len(target.__name__) for target in scoped)
+            for target in sorted(scoped, key=lambda t: t.__name__):
+                users = ", ".join(sorted(scoped[target]))
+                lines.append(f"  {target.__name__:<{width}}  injected by {users}")
         return "\n".join(lines)
+
+    def components_with_settings(self) -> dict[type, type]:
+        """
+        Every service, extension and middleware class the application uses
+        that declares a settings model, with that model: registered
+        instances, middleware classes, and every class reachable through
+        injection, including request-scoped services that are only created
+        during requests.
+        """
+        app = self._app
+        pending: list[type] = [type(app)]
+        pending += [type(c) for c in app._controllers.values()]
+        pending += [type(c) for c in app._cli_controllers.values()]
+        pending += [type(h) for h in app._exception_handler_instances.values()]
+        pending += [type(e) for e in app._extensions.values()]
+        pending += list(app._middleware_classes.values())
+
+        seen: set[type] = set()
+        result: dict[type, type] = {}
+        while pending:
+            cls = pending.pop()
+            if cls in seen:
+                continue
+            seen.add(cls)
+            pending += [
+                d.target_type for d in getattr(cls, "__autowires__", {}).values()
+            ]
+            if issubclass(cls, Component):
+                model = declared_config_model(cls, Component)
+            elif issubclass(cls, MiddlewareBase):
+                model = declared_config_model(cls, MiddlewareBase)
+            else:
+                continue
+            if model is not None:
+                result[cls] = model
+        return result
+
+    def check_component_settings(self) -> None:
+        """
+        Checks, at startup, that every component with a settings model has
+        its settings declared on the application's config class and valid.
+        Raises one ComponentConfigurationError listing every problem.
+        """
+        configs = self._app.configs
+        problems: list[str] = []
+        components = self.components_with_settings()
+        for cls in sorted(components, key=lambda c: c.__name__):
+            try:
+                component_settings(
+                    configs, cls, components[cls], pascal_to_upper_snake(cls.__name__)
+                )
+            except ComponentConfigurationError as exc:
+                problems.append(f"- {exc}")
+        if problems:
+            raise ComponentConfigurationError(
+                "Component settings are missing or invalid:\n" + "\n".join(problems)
+            )
 
     def _injectors(self) -> dict[type, list[str]]:
         """Which registered components inject which classes, by class."""

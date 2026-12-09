@@ -20,7 +20,7 @@ class Jobs(TaskManager):
 
 @pytest.fixture
 def app(make_app):
-    return make_app(extensions=[Jobs])
+    return make_app(extensions=[Jobs], JOBS=TaskManagerConfig())
 
 
 async def test_scheduled_jobs_start_with_the_app(app, client_for):
@@ -37,8 +37,8 @@ async def test_scheduled_jobs_start_with_the_app(app, client_for):
 
 
 async def test_instances_do_not_share_job_stores(make_app, client_for):
-    app1 = make_app(extensions=[Jobs])
-    app2 = make_app(extensions=[Jobs])
+    app1 = make_app(extensions=[Jobs], JOBS=TaskManagerConfig())
+    app2 = make_app(extensions=[Jobs], JOBS=TaskManagerConfig())
     jobs1, jobs2 = app1.get_extension(Jobs), app2.get_extension(Jobs)
     jobs1.runs = jobs2.runs = []
     assert (
@@ -124,7 +124,7 @@ async def test_jobs_in_a_second_job_store_are_listed(make_app, client_for):
     class TwoStores(TaskManager):
         pass
 
-    app = make_app(extensions=[TwoStores])
+    app = make_app(extensions=[TwoStores], TWO_STORES=TaskManagerConfig())
     jobs = app.get_extension(TwoStores)
     jobs.scheduler.add_jobstore(MemoryJobStore(), "archive")
     async with client_for(app):
@@ -168,7 +168,7 @@ async def test_jobs_work_with_a_persistent_job_store(make_app, client_for, tmp_p
     path = tmp_path / "jobs.db"
     for _ in range(2):  # a restart finds the stored job and replaces it
         stored_jobs = _persistent_jobs(path)
-        app = make_app(extensions=[stored_jobs])
+        app = make_app(extensions=[stored_jobs], STORED_JOBS=TaskManagerConfig())
         jobs = app.get_extension(stored_jobs)
         STORED_RUNS.clear()
         async with client_for(app):
@@ -194,7 +194,7 @@ async def test_declared_jobs_get_a_default_id(make_app, client_for):
         @schedule_job("interval", hours=1)
         async def cleanup(self) -> None: ...
 
-    app = make_app(extensions=[Named])
+    app = make_app(extensions=[Named], NAMED=TaskManagerConfig())
     async with client_for(app):
         assert list(app.get_extension(Named).jobs) == ["Named.cleanup"]
 
@@ -240,10 +240,10 @@ async def test_duplicate_persistent_namespace_does_not_replace_running_manager(
     from patera.taskmanager.task_manager import _TASK_MANAGERS
 
     stored = _persistent_jobs(tmp_path / "duplicate.db")
-    first_app = make_app(extensions=[stored])
+    first_app = make_app(extensions=[stored], STORED_JOBS=TaskManagerConfig())
     first = first_app.get_extension(stored)
     async with client_for(first_app):
-        second_app = make_app(extensions=[stored])
+        second_app = make_app(extensions=[stored], STORED_JOBS=TaskManagerConfig())
         second = second_app.get_extension(stored)
         with pytest.raises(RuntimeError, match="JOB_NAMESPACE"):
             await second._start_scheduler()

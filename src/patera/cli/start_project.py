@@ -450,6 +450,8 @@ def _start_dev(
 
     load_env_file(cwd, env_file)
     os.environ["PATERA_DEBUG"] = "True"
+    # Startup errors then tell that the server waits for a change to reload.
+    os.environ["PATERA_DEV_SERVER"] = "1"
 
     root = _resolve_root(cwd)
     app_path = _resolve_app_path(app, root, Patera)

@@ -54,7 +54,7 @@ add headers to the response). The controller's other endpoints are ordinary and
 keep their usual decorators. The interface is the controller's single injected
 `PateraJoltui` attribute; injecting none or several fails at build, as do a
 second `@dispatcher`, another route decorator on it, or a `@dispatcher` outside
-a `JoltuiController`. `PateraJoltui` subclasses are injectable services:
+a `JoltuiController`. `PateraJoltui` subclasses are injectable extensions:
 `Inject[JoltuiInterface]` creates the app-wide instance. There is no `COMPONENTS_PATH` setting; configuring
 it raises an error. Pick any URL; set the frontend's `serverComponentsUrl` to
 it, including `URL_PREFIX`. Several interfaces may each have their own controller.

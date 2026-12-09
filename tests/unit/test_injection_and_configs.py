@@ -13,6 +13,7 @@ import pytest
 from pydantic import BaseModel
 
 from patera import BaseExtension
+from patera.exceptions import ComponentConfigurationError
 from patera.controller import Controller, get, path
 from patera.injectable import Autowire, ConfigVar, Inject, declared_config_model
 
@@ -144,16 +145,22 @@ def test_config_var_descriptor(make_app):
 
 
 def test_nested_injection(make_app):
-    app = make_app(extensions=[OtherService])
+    app = make_app(extensions=[OtherService], GREETER=GreeterConfig())
     other = app.get_extension(OtherService)
     assert isinstance(other.service, Service)
     assert isinstance(other.service.greeter, Greeter)
 
 
-def test_extension_config_defaults_when_missing(make_app):
+def test_extension_settings_must_be_declared(make_app):
     app = make_app()
     greeter = Greeter(app)
-    assert greeter.greet("Ana") == "Hello Ana!"
+    with pytest.raises(
+        ComponentConfigurationError, match="add 'GREETER: GreeterConfig'"
+    ):
+        greeter.greet("Ana")
+    with pytest.raises(ComponentConfigurationError, match="GREETER"):
+        make_app(extensions=[Greeter])
+    assert Greeter(make_app(GREETER=GreeterConfig())).greet("Ana") == "Hello Ana!"
 
 
 def test_extension_config_from_dict_and_model(make_app):

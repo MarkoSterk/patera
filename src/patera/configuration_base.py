@@ -5,7 +5,6 @@ Base configuration class
 from __future__ import annotations
 
 import json
-import os
 from typing import Annotated, Any, Optional, Sequence
 from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -293,67 +292,3 @@ class BaseConfig(BaseSettings):
         Returns True if value in [True, "true", "True", "1", 1]
         """
         return value in [True, "true", "True", "1", 1]
-
-
-def settings_from_environment(
-    configs: BaseSettings, name: str
-) -> Optional[dict[str, Any]]:
-    """
-    Reads the settings of a component whose configuration field the config
-    class does not declare, straight from the environment, using the config
-    class's prefix and nested delimiter:
-
-        PATERA_TELEMETRY__SETUP_SDK=true         -> {"SETUP_SDK": "true"}
-        PATERA_TELEMETRY='{"SETUP_SDK": true}'   -> {"SETUP_SDK": True}
-
-    pydantic-settings only reads variables for declared fields, so without
-    this an extension listed in APP_EXTENSIONS, with no field on the config
-    class, could not be configured from the environment. Nested variables
-    override the JSON object's keys. Values that look like JSON lists or
-    objects are decoded; other values stay strings for the model to convert.
-    Returns None when nothing is set.
-    """
-    model_config = configs.model_config
-    prefix = str(model_config.get("env_prefix") or "")
-    delimiter = str(model_config.get("env_nested_delimiter") or "__")
-    case_sensitive = bool(model_config.get("case_sensitive", False))
-
-    def norm(text: str) -> str:
-        return text if case_sensitive else text.upper()
-
-    whole = norm(f"{prefix}{name}")
-    head = norm(f"{prefix}{name}{delimiter}")
-    result: dict[str, Any] = {}
-    nested: list[tuple[list[str], str]] = []
-
-    for key, value in os.environ.items():
-        normalized = norm(key)
-        if normalized == whole:
-            decoded = _decode_env_value(value)
-            if isinstance(decoded, dict):
-                result.update(decoded)
-        elif normalized.startswith(head):
-            path = normalized[len(head) :].split(norm(delimiter))
-            if all(path):
-                nested.append((path, value))
-
-    for path, value in nested:
-        target = result
-        for part in path[:-1]:
-            child = target.get(part)
-            if not isinstance(child, dict):
-                child = target[part] = {}
-            target = child
-        target[path[-1]] = _decode_env_value(value)
-
-    return result or None
-
-
-def _decode_env_value(value: str) -> Any:
-    text = value.strip()
-    if text.startswith(("[", "{")):
-        try:
-            return json.loads(text)
-        except ValueError:
-            return value
-    return value

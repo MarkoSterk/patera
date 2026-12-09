@@ -17,12 +17,11 @@ from typing import (
     Generic,
     Optional,
     TypeVar,
-    cast,
 )
 from pydantic import BaseModel, Field, model_validator
 
 from patera import Request
-from patera.base_extension import BaseExtension
+from patera.service import Service
 
 if TYPE_CHECKING:
     from patera import Patera
@@ -142,16 +141,15 @@ def html_to_text(html: str) -> str:
 AppT = TypeVar("AppT", bound="Patera[Any]", default="Patera[Any]")
 
 
-class EmailClient(BaseExtension[AppT, EmailConfig], Generic[AppT]):
+class EmailClient(Service[AppT, EmailConfig], Generic[AppT]):
     """
-    Email client extension class
+    Email client service. Subclass it, configure it through a config field
+    named after the subclass, and inject it where e-mail is sent.
     """
 
     def init(self) -> None:
-        """Initializes the extension with the Patera app"""
-        # Reading the settings validates them, so a missing SMTP value fails
-        # when the application starts instead of at the first e-mail.
-        _ = self.configs
+        """Keeps the application's template engine. The settings were
+        checked at startup with every other component's."""
         self.render_engine = self._app.jinja_environment
 
     def get_client(self) -> smtplib.SMTP:
@@ -160,8 +158,8 @@ class EmailClient(BaseExtension[AppT, EmailConfig], Generic[AppT]):
         TLS; STARTTLS (USE_TLS) is issued explicitly in send_email.
         """
         return smtplib.SMTP(
-            hostname=cast(str, self.configs.SMTP_SERVER),
-            port=cast(int, self.configs.SMTP_PORT),
+            hostname=self.configs.SMTP_SERVER,
+            port=self.configs.SMTP_PORT,
             use_tls=bool(self.configs.USE_SSL),
             start_tls=False,
         )
@@ -230,7 +228,7 @@ class EmailClient(BaseExtension[AppT, EmailConfig], Generic[AppT]):
         if isinstance(to_address, str):
             to_address = [to_address]
 
-        sender = cast(str, self.configs.SENDER_NAME_OR_ADDRESS)
+        sender = self.configs.SENDER_NAME_OR_ADDRESS
         msg: EmailMessage = EmailMessage()
         msg["From"] = sender
         msg["To"] = ", ".join(to_address)
@@ -252,12 +250,12 @@ class EmailClient(BaseExtension[AppT, EmailConfig], Generic[AppT]):
                 )
 
         async with self.get_client() as client:
-            if cast(bool, self.configs.USE_TLS):
+            if self.configs.USE_TLS:
                 await client.starttls()
             if self.configs.USERNAME is not None and self.configs.PASSWORD is not None:
                 await client.login(
-                    cast(str, self.configs.USERNAME),
-                    cast(str, self.configs.PASSWORD),
+                    self.configs.USERNAME,
+                    self.configs.PASSWORD,
                 )
             await client.send_message(msg)
 

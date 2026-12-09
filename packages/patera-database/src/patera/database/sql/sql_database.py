@@ -17,7 +17,7 @@ from typing import (
     TypeVar,
     Generic,
 )
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from functools import wraps
 from sqlalchemy import MetaData, Table, event, select, func
@@ -406,7 +406,7 @@ class SqlDatabase(BaseExtension[AppT, SqlDatabaseConfig], Generic[AppT]):
         return session
 
     @asynccontextmanager
-    async def work_session(self) -> AsyncIterator[AsyncSession]:
+    async def work_session(self) -> AsyncGenerator[AsyncSession, None]:
         """
         The session for a service's own reads and writes (chat history,
         documents, ...):
@@ -429,7 +429,7 @@ class SqlDatabase(BaseExtension[AppT, SqlDatabaseConfig], Generic[AppT]):
     @asynccontextmanager
     async def session_scope(
         self, *, transactional: bool = True
-    ) -> AsyncIterator[AsyncSession]:
+    ) -> AsyncGenerator[AsyncSession, None]:
         """
         Opens a managed session outside a request: in a scheduled job, a
         background task or a service called from one.

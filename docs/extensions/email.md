@@ -25,7 +25,10 @@ class Config(BaseConfig):
     )
 ```
 
-Register `Mailer` in `app_extensions` or inject it. Keep credentials in environment-backed
+`EmailClient` is a [service](../guide/dependency-injection.md): inject `Mailer` where e-mail is sent, or
+list it in `app_extensions` so its settings are checked at startup. Its `init()` cannot register
+template paths or other parts of the application; keep e-mail templates in the application's own
+template folders. Keep credentials in environment-backed
 settings, for example `PATERA_MAILER__PASSWORD`.
 
 ## Sending

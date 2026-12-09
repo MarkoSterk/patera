@@ -115,7 +115,7 @@ def test_injected_service_is_one_registered_instance(make_app):
 
 
 def test_service_can_be_listed_in_app_extensions(make_app):
-    app = make_app(extensions=[Greeter])
+    app = make_app(extensions=[Greeter], GREETER=GreeterConfig())
     assert isinstance(app.get_extension(Greeter), Greeter)
 
 
@@ -151,7 +151,7 @@ def test_failed_service_is_unregistered_but_its_dependencies_stay(make_app):
 
 
 def test_registration_is_allowed_again_after_a_service_is_constructed(make_app):
-    app = make_app(extensions=[Greeter])
+    app = make_app(extensions=[Greeter], GREETER=GreeterConfig())
     app.add_template_path("after-service")
     assert "after-service" in app._all_templates_paths
 
@@ -165,7 +165,7 @@ async def test_service_lifecycle_methods_run(make_app, client_for):
 
 
 def test_service_report_kind(make_app):
-    app = make_app(extensions=[Greeter, Templates], DEBUG=True)
+    app = make_app(extensions=[Greeter, Templates], GREETER=GreeterConfig(), DEBUG=True)
     lines = app._core_registrar.format_extensions().splitlines()
     assert any(line.split()[:2] == ["Greeter", "service"] for line in lines)
     assert any(line.split()[:2] == ["Templates", "extension"] for line in lines)

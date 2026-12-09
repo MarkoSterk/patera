@@ -13,6 +13,7 @@ __path__ = extend_path(__path__, __name__)
 from .patera import Patera, app, on_shutdown, on_startup  # noqa: E402
 from .base_extension import BaseExtension  # noqa: E402
 from .service import Service  # noqa: E402
+from .scopes import app_scoped, request_scoped, request_scope  # noqa: E402
 from .middleware import MiddlewareBase  # noqa: E402
 from .exceptions import abort, html_abort  # noqa: E402
 from .configuration_base import BaseConfig  # noqa: E402
@@ -50,4 +51,7 @@ __all__ = [
     "development",
     "ignore",
     "Service",
+    "app_scoped",
+    "request_scoped",
+    "request_scope",
 ]

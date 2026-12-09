@@ -21,6 +21,8 @@ from .runtime_exceptions import (
     UnexpectedDecorator,
     DuplicateRouteError,
     CircularDependencyError,
+    RequestScopeError,
+    ComponentConfigurationError,
 )
 
 from .exception_handler import ExceptionHandler, handles, exception_handler
@@ -42,6 +44,8 @@ __all__ = [
     "UnexpectedDecorator",
     "DuplicateRouteError",
     "CircularDependencyError",
+    "RequestScopeError",
+    "ComponentConfigurationError",
     "ExceptionHandler",
     "handles",
     "NotFound",

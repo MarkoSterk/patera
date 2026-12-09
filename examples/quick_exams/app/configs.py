@@ -3,6 +3,7 @@ from typing import Optional
 from patera.telemetry import TelemetryConfig
 from patera import BaseConfig
 from patera.admin import AdminConfig
+from patera.auth import AuthConfig
 from patera.database.sql import SqlDatabaseConfig
 from pydantic import Field
 
@@ -39,6 +40,9 @@ class Config(BaseConfig):
         URL_FOR_FOR_LOGIN="AuthApi.login",
         URL_FOR_FOR_LOGOUT="AuthApi.logout",
     )
+
+    # Settings of the JwtAuthentication middleware (app/middleware).
+    JWT_AUTHENTICATION: AuthConfig
 
     TELEMETRY: TelemetryConfig = TelemetryConfig(
         SETUP_SDK=True,

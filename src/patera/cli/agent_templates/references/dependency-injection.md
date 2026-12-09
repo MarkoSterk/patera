@@ -36,8 +36,16 @@ Use concrete, runtime-importable types. Avoid hiding injected types behind
 `TYPE_CHECKING`; unresolved string annotations can prevent discovery of injection
 metadata. Check existing annotations before introducing postponed evaluation.
 
-There is one instance per application, with no transient/request injection scope.
-Do not store current users, requests, or sessions on those instances. Registry
+By default there is one instance per application; do not store current users,
+requests, or sessions on those instances. For per-request state mark a service
+`@request_scoped` (from `patera`): one instance per request, created on first
+use, shared by every injector during that request, and `dispose()` (optional,
+sync or async) runs after the response. Application-scoped components may inject
+it; the attribute resolves per request. Use outside a request raises
+`RequestScopeError`; CLI commands, jobs and tests open a scope with
+`async with request_scope(app):`. Only `Service` subclasses can be request-scoped,
+they never enter the registry (`app_extensions`, `get_extension`), and their
+`init()` cannot add startup/shutdown methods. Example: `examples/service_scopes`. Registry
 keys derive from class names; distinct classes with the same name collide.
 There is no automatic resolution by superclass. For an interface with a concrete
 implementation use `Annotated[Interface, Autowire(Implementation)]`, importing

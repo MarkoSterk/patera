@@ -231,6 +231,7 @@ async def test_documented_middleware_and_error_handler_work(make_app, client_for
 
     errors = example("error-handlers")
     middleware = example("middleware")
+    extensions = example("extensions")
 
     @path("/example")
     class ExampleController(Controller):
@@ -246,7 +247,8 @@ async def test_documented_middleware_and_error_handler_work(make_app, client_for
         controllers=[ExampleController],
         middleware=[middleware["TraceMiddleware"]],
         exception_handlers=[errors["ApplicationErrors"]],
-        extensions=[example("extensions")["AuditService"]],
+        extensions=[extensions["AuditService"]],
+        AUDIT_SERVICE=extensions["AuditConfig"](),
     )
     async with client_for(app) as client:
         assert (await client.get("/example/ok")).headers["X-Trace-Source"] == "http"

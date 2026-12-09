@@ -264,8 +264,8 @@ class Authentication(MiddlewareBase[AppT, AuthenticationConfig], ABC, Generic[Ap
         Initilizer for authentication module
         """
         super().__init__(app, next_app)  # type: ignore
-        # Uses the AuthenticationConfig defaults if the app has no configuration
-        # for this middleware (see MiddlewareBase.configs).
+        # The settings field named after the subclass (JwtAuth -> JWT_AUTH)
+        # must be declared on the application's config class.
         self.authentication_error = self.configs.AUTHENTICATION_ERROR_MSG
         self.authorization_error = self.configs.AUTHORIZATION_ERROR_MSG
 

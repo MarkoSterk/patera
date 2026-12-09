@@ -76,6 +76,7 @@ def app(make_app):
     return make_app(
         controllers=[PublicController, AccountController, EditorController],
         middleware=[TokenAuth],
+        TOKEN_AUTH=AuthConfig(),
     )
 
 
@@ -285,7 +286,11 @@ class ReportsController(Controller):
 async def test_role_required_any_or_all(make_app, client_for):
     USERS["both"] = ["admin", "editor"]
     try:
-        app = make_app(controllers=[ReportsController], middleware=[TokenAuth])
+        app = make_app(
+            controllers=[ReportsController],
+            middleware=[TokenAuth],
+            TOKEN_AUTH=AuthConfig(),
+        )
         async with client_for(app) as client:
             assert (
                 await client.get("/reports/", headers=token("bo"))

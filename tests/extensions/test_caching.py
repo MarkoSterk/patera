@@ -58,7 +58,11 @@ class CachedController(Controller):
 @pytest.fixture
 def app(make_app):
     CALLS.clear()
-    return make_app(controllers=[CachedController], extensions=[PublicCache])
+    return make_app(
+        controllers=[CachedController],
+        extensions=[PublicCache],
+        PUBLIC_CACHE=CachingConfig(),
+    )
 
 
 async def test_cache_hit_and_query_variants(app, client_for):
@@ -219,7 +223,10 @@ class WhoController(Controller):
 def user_app(make_app):
     CALLS.clear()
     return make_app(
-        controllers=[WhoController], extensions=[PublicCache], middleware=[FakeLogin]
+        controllers=[WhoController],
+        extensions=[PublicCache],
+        middleware=[FakeLogin],
+        PUBLIC_CACHE=CachingConfig(),
     )
 
 
@@ -247,7 +254,9 @@ async def test_per_user_false_shares_one_entry(user_app, client_for):
 def test_user_cache_key(make_app):
     from types import SimpleNamespace
 
-    caching = make_app(extensions=[PublicCache]).get_extension(PublicCache)
+    caching = make_app(
+        extensions=[PublicCache], PUBLIC_CACHE=CachingConfig()
+    ).get_extension(PublicCache)
 
     def request_with(user):
         return SimpleNamespace(user=user)
@@ -506,7 +515,9 @@ async def test_post_cache_requires_opt_in_and_varies_by_body(make_app, client_fo
             calls.append(1)
             return req.res.json(await req.json())
 
-    app = make_app(extensions=[PublicCache], controllers=[Posts])
+    app = make_app(
+        extensions=[PublicCache], controllers=[Posts], PUBLIC_CACHE=CachingConfig()
+    )
     async with client_for(app) as client:
         assert (await client.post("/post-cache/default")).json() == {"calls": 1}
         assert (await client.post("/post-cache/default")).json() == {"calls": 2}
@@ -532,7 +543,9 @@ async def test_callable_key_can_vary_by_header(make_app, client_for, asynchronou
         async def index(self, req):
             return req.res.text(key(req))
 
-    app = make_app(extensions=[PublicCache], controllers=[Languages])
+    app = make_app(
+        extensions=[PublicCache], controllers=[Languages], PUBLIC_CACHE=CachingConfig()
+    )
     async with client_for(app) as client:
         for language in ("en", "sl", "en"):
             assert (

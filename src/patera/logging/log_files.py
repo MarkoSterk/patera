@@ -122,6 +122,31 @@ def serialize_record(record: dict[str, Any], default_logger_name: str) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
 
 
+def _keep_newest(count: int):
+    """
+    Retention that keeps the ``count`` newest rotated files.
+
+    Loguru's own count retention breaks modification-time ties by keeping the
+    alphabetically first name, which is the oldest rotation. Linux records
+    modification times with clock-tick granularity, so files rotated within
+    one tick tie and the newest could be deleted. Rotated names carry the
+    rotation time to the microsecond, so ties are broken by name instead,
+    newest first, the same order :meth:`JsonLogFiles.files` uses.
+    """
+
+    def retention(logs: list[str]) -> None:
+        ordered = sorted(
+            logs, key=lambda log: (os.stat(log).st_mtime, log), reverse=True
+        )
+        for log in ordered[count:]:
+            try:
+                os.remove(log)
+            except OSError:
+                pass
+
+    return retention
+
+
 class JsonLogFiles:
     """
     Writes log records to rotating JSON Lines files and reads them back.
@@ -179,9 +204,8 @@ class JsonLogFiles:
         }
         if self.config.ROTATION is not None:
             options["rotation"] = self.config.ROTATION
-            # Loguru's count retention keeps that many rotated files next
-            # to the active one.
-            options["retention"] = self.config.FILE_COUNT - 1
+            # Keep that many rotated files next to the active one.
+            options["retention"] = _keep_newest(self.config.FILE_COUNT - 1)
         self._sink_id = loguru_logger.add(self.path.as_posix(), **options)
         return self._sink_id
 

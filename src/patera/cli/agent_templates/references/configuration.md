@@ -10,8 +10,12 @@ Assign values directly only for Python objects such as `REQUEST_CLASS` and
 
 An extension's concrete class name determines its upper-snake configuration key:
 `PublicCache` reads `PUBLIC_CACHE`. Renaming the class changes that key. A nested
-dictionary is validated against the component's configuration model; absent
-configuration uses that model's defaults if it has no required fields.
+dictionary is validated against the component's configuration model. Every
+service, extension or middleware with a settings model MUST have its field
+declared on the config class, even if all its settings have defaults: the app
+checks them at startup and raises `ComponentConfigurationError` for a missing,
+`None` or invalid field (models without fields are exempt). Environment
+variables fill declared fields only.
 
 ```python
 from pathlib import Path

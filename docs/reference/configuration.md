@@ -92,8 +92,9 @@ Built-in options of `patera.BaseConfig`. Every option can be set from the enviro
 Extension settings are fields named after your extension subclass. See each
 [extension page](../extensions/index.md) for its configuration model.
 
-When the config class declares no field for an extension (or a middleware with a configuration
-model), its settings are read from the environment instead: `PATERA_<NAME>__<FIELD>` variables,
-nested further with `__`, or a JSON object in `PATERA_<NAME>`. Nested variables override keys of
-the JSON object, and values that look like JSON lists or objects are decoded. This is how an
-extension listed only in `APP_EXTENSIONS` is configured.
+The field is required: every service, extension or middleware with a settings model, including
+one listed only in `APP_EXTENSIONS`, must have its field declared on the config class. The
+application checks them all at startup and raises `ComponentConfigurationError` for a missing,
+`None` or invalid value. `PATERA_<NAME>__<FIELD>` variables (or a JSON object in `PATERA_<NAME>`)
+fill a declared field; they do not replace the declaration. A settings model without any fields
+needs no declaration.

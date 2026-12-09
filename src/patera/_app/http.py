@@ -31,7 +31,7 @@ from ..response import Response
 from ..utilities import (
     _extract_response_type,
 )
-from ..ctx import request_context
+from ..scopes import scoped_request_context
 from ..exceptions.runtime_exceptions import ClientDisconnected
 from ..request_record import RequestObserver, RequestRecord
 
@@ -384,8 +384,8 @@ class HttpDispatcher(AppPart):
         escaped: Optional[BaseException] = None
         try:
             try:
-                with request_context(
-                    app=app,
+                async with scoped_request_context(
+                    app,
                     request=req,
                     controller=(
                         route_handler.__self__  # type: ignore

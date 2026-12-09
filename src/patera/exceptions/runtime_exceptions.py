@@ -52,3 +52,19 @@ class UnexpectedDecorator(CustomException):
 
     def __init__(self, message):
         self.message = message
+
+
+class RequestScopeError(CustomException, RuntimeError):
+    """
+    Raised when a request-scoped service is used where no request scope is
+    active (at startup, in a CLI command or a detached task), or after its
+    request has ended.
+    """
+
+
+class ComponentConfigurationError(CustomException, TypeError):
+    """
+    Raised at startup when a service, extension or middleware that declares a
+    settings model has no field for it on the application's config class, or
+    when the field's value is not valid for that model.
+    """

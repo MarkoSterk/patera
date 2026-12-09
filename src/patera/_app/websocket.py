@@ -20,6 +20,7 @@ from werkzeug.routing import WebsocketMismatch, RequestRedirect
 from ..utilities import (
     run_sync_or_async,
 )
+from ..scopes import dispose_request_scope
 from ..ctx import request_context
 
 from ._base import AppPart
@@ -129,7 +130,10 @@ class WebSocketDispatcher(AppPart):
                         **path_kwargs,
                     )
                 finally:
-                    await app._close_context_sessions(ctx)
+                    try:
+                        await dispose_request_scope(ctx.scoped, app.logger)
+                    finally:
+                        await app._close_context_sessions(ctx)
 
         except Exception as exc:
             await send(

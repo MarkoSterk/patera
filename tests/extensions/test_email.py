@@ -263,3 +263,27 @@ def test_html_to_text():
         html_to_text("<p>Lines<br>split &amp; joined</p><script>x()</script>")
         == "Lines\nsplit & joined"
     )
+
+
+def test_email_client_is_a_service():
+    from patera import BaseExtension, Service
+
+    assert issubclass(EmailClient, Service)
+    assert not issubclass(EmailClient, BaseExtension)
+
+
+def test_email_client_cannot_register_template_paths(make_app):
+    class TemplatedMailer(EmailClient):
+        def init(self) -> None:
+            super().init()
+            self.app.add_template_path("mail-templates")
+
+    with pytest.raises(RuntimeError, match="is a Service and cannot register"):
+        make_app(
+            extensions=[TemplatedMailer],
+            TEMPLATED_MAILER=EmailConfig(
+                SENDER_NAME_OR_ADDRESS="App <noreply@example.com>",
+                SMTP_SERVER="smtp.example.com",
+                SMTP_PORT=587,
+            ),
+        )

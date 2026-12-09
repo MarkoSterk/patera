@@ -17,8 +17,47 @@ contain breaking changes; they are listed first in each release.
   before. Upgrade: a `Service` subclass whose `init()` registers any of those must subclass
   `BaseExtension` instead. `isinstance(obj, BaseExtension)` is now false for services.
 - **patera-database:** `Repository` subclasses `Service` instead of `BaseExtension`.
+- **patera-email:** `EmailClient` subclasses `Service` instead of `BaseExtension`. A subclass whose
+  `init()` registers template paths or other parts of the application now raises
+  `RuntimeError`; keep e-mail templates in the application's template folders.
 - **Core:** the extensions report shown with `DEBUG` labels a plain `Service` as `service` and a
   plain `BaseExtension` as `extension` (it said `service` for both).
+- **Core:** component settings must be declared on the application's config class. Every service,
+  extension and middleware with a settings model (the second type argument) needs its field,
+  named after the class in UPPER_SNAKE_CASE, even when all its settings have defaults. The
+  application checks them all at the end of construction and again when the HTTP app is built,
+  including request-scoped services and dependencies reached only through injection, and raises
+  one `ComponentConfigurationError` (a `TypeError`) listing every missing, `None` or invalid field.
+  Removed: the fallback to the model's defaults when no field exists, the lookup by the plain
+  class name, and reading `PATERA_<NAME>__<FIELD>` variables for undeclared fields (an extension
+  listed only in `APP_EXTENSIONS` now needs its field too; environment variables still fill
+  declared fields). A settings model without any fields needs no declaration. Upgrade: add a
+  field for each component the error lists, for example
+  `JWT_AUTHENTICATION: AuthConfig = AuthConfig()`.
+
+### New
+
+- **Core:** request-scoped services. `@request_scoped` on a `Service` gives it one instance per
+  request (or WebSocket connection), created on first use and shared by every component that
+  injects it during that request. Its optional `dispose()` (sync or async) runs after the
+  response, in reverse creation order. Application-scoped components may inject request-scoped
+  services; the attribute resolves to the current request's instance. Use outside a request, or
+  after it has ended, raises the new `RequestScopeError`. `request_scope(app)` opens a scope for
+  CLI commands, jobs and tests. `@app_scoped` marks the default explicitly on a service, or resets a subclass of a
+  request-scoped one; both decorators accept only `Service` subclasses. The `DEBUG` startup
+  report lists request-scoped services. New example: `examples/service_scopes`.
+- **Core:** configuration errors that stop the application (missing or invalid component settings,
+  an invalid config class, a missing `@app` decorator) are printed as a framed block on standard
+  error, after the queued log lines, instead of one line among the log output. Errors of the
+  config class list each field and problem without the input values, and name the environment
+  variable to set for a missing field. Under `patera dev` the report says that the server waits
+  for a change, and the worker exits without a traceback; the reloader restarts on the next save.
+
+### Fixed
+
+- Log file retention keeps the newest rotated files on Linux. Loguru's count
+  retention broke modification-time ties by keeping the oldest name, so files
+  rotated within one clock tick could delete the newest rotation instead.
 
 ## patera 0.127.x and extensions 0.16.0 (2026-11-13)
 

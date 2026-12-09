@@ -46,6 +46,7 @@ def isolated_data(monkeypatch, tmp_path):
 
 
 def _desktop(make_app, **config: Any) -> Desktop:
+    config.setdefault("DESKTOP", DesktopConfig())
     app = make_app(extensions=[Desktop], cli_mode=True, **config)
     return app.get_extension(Desktop)
 
@@ -149,13 +150,14 @@ def test_an_unknown_mode_is_refused(make_app):
 SERVER_APP = {
     "server.py": """
 from patera import BaseConfig, Patera, app
-from patera.desktop import Desktop
+from patera.desktop import Desktop, DesktopConfig
 
 
 class Config(BaseConfig):
     BASE_PATH: str = __file__
     STARTUP_BANNER: bool = False
     OPEN_API: bool = False
+    DESKTOP: DesktopConfig = DesktopConfig()
 
 
 @app(__name__, configs=Config)

@@ -9,7 +9,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from patera import BaseConfig, BaseExtension, Service
-from patera.configuration_base import settings_from_environment
+from patera.exceptions import ComponentConfigurationError
 from patera.controller import Controller, get, path
 from patera.injectable import Inject
 
@@ -69,6 +69,7 @@ def test_extensions_from_the_setting_are_created_after_app_extensions(make_app):
     app = make_app(
         extensions=[Other],
         APP_EXTENSIONS=[f"{HERE}:Probe", f"{HERE}:Other"],
+        PROBE=ProbeConfig(),
     )
     assert isinstance(app.get_extension(Probe), Probe)
     sources = app._core_registrar.extension_sources
@@ -80,7 +81,7 @@ def test_extensions_from_the_setting_are_created_after_app_extensions(make_app):
 
 def test_extensions_from_the_environment(make_app, monkeypatch):
     monkeypatch.setenv("PATERA_APP_EXTENSIONS", f"{HERE}:Probe")
-    app = make_app()
+    app = make_app(PROBE=ProbeConfig())
     assert isinstance(app.get_extension(Probe), Probe)
 
 
@@ -103,38 +104,30 @@ def test_bad_entries_name_the_setting_and_the_entry(make_app, entry, error, mess
     assert message in str(excinfo.value)
 
 
-# ---- Settings of an extension the config class does not declare ------------
+# ---- Settings must be declared on the config class -------------------------
 
 
-def test_env_only_extension_reads_nested_variables(make_app, monkeypatch):
+def test_extension_without_declared_settings_stops_the_application(make_app):
+    with pytest.raises(ComponentConfigurationError, match="add 'PROBE: ProbeConfig'"):
+        make_app(APP_EXTENSIONS=[f"{HERE}:Probe"])
+
+
+def test_environment_variables_do_not_replace_the_declaration(make_app, monkeypatch):
     monkeypatch.setenv("PATERA_PROBE__LEVEL", "5")
-    monkeypatch.setenv("PATERA_PROBE__TAGS", '["a", "b"]')
-    app = make_app(APP_EXTENSIONS=[f"{HERE}:Probe"])
-    configs = app.get_extension(Probe).configs
-    assert configs.LEVEL == 5
-    assert configs.NAME == "probe"
-    assert configs.TAGS == ["a", "b"]
+    with pytest.raises(ComponentConfigurationError, match="PROBE"):
+        make_app(APP_EXTENSIONS=[f"{HERE}:Probe"])
 
 
-def test_env_only_extension_reads_a_json_object(make_app, monkeypatch):
-    monkeypatch.setenv("PATERA_PROBE", '{"LEVEL": 3, "NAME": "json"}')
-    monkeypatch.setenv("PATERA_PROBE__NAME", "nested wins")
-    app = make_app(APP_EXTENSIONS=[f"{HERE}:Probe"])
-    configs = app.get_extension(Probe).configs
-    assert (configs.LEVEL, configs.NAME) == (3, "nested wins")
+def test_declared_settings_are_validated_at_startup(make_app):
+    with pytest.raises(ComponentConfigurationError, match="Invalid TestConfig.PROBE"):
+        make_app(APP_EXTENSIONS=[f"{HERE}:Probe"], PROBE={"LEVEL": "not a number"})
+    app = make_app(APP_EXTENSIONS=[f"{HERE}:Probe"], PROBE={"LEVEL": "4"})
+    assert app.get_extension(Probe).configs.LEVEL == 4
 
 
-def test_declared_settings_take_precedence_over_the_environment_fallback(
-    make_app, monkeypatch
-):
-    monkeypatch.setenv("PATERA_PROBE__LEVEL", "9")
-    app = make_app(APP_EXTENSIONS=[f"{HERE}:Probe"], PROBE=ProbeConfig(LEVEL=2))
-    assert app.get_extension(Probe).configs.LEVEL == 2
-
-
-def test_settings_from_environment_without_variables(monkeypatch):
-    monkeypatch.delenv("PATERA_NOTHING_HERE", raising=False)
-    assert settings_from_environment(_Config(), "NOTHING_HERE") is None
+def test_settings_may_exist_without_their_extension(make_app):
+    app = make_app(PROBE=ProbeConfig(LEVEL=2))
+    assert "PROBE" not in app.extensions
 
 
 # ---- Reports ---------------------------------------------------------------
@@ -165,7 +158,11 @@ def test_injected_setting_extension_is_reported(make_app):
     # Discovered, as in an application: registered during construction.
     files = {"api/probe_api.py": f"from {HERE} import ProbeUser  # noqa: F401\n"}
     _, logged = _logged(
-        make_app, files=files, APP_EXTENSIONS=[f"{HERE}:Probe"], DEBUG=False
+        make_app,
+        files=files,
+        APP_EXTENSIONS=[f"{HERE}:Probe"],
+        PROBE=ProbeConfig(),
+        DEBUG=False,
     )
     warnings = [line for line in logged if "comes from APP_EXTENSIONS" in line]
     assert len(warnings) == 1
@@ -174,7 +171,11 @@ def test_injected_setting_extension_is_reported(make_app):
 
 def test_extension_list_is_logged_in_debug(make_app):
     app, logged = _logged(
-        make_app, extensions=[Other], APP_EXTENSIONS=[f"{HERE}:Probe"], DEBUG=True
+        make_app,
+        extensions=[Other],
+        APP_EXTENSIONS=[f"{HERE}:Probe"],
+        PROBE=ProbeConfig(),
+        DEBUG=True,
     )
     report = app._core_registrar.format_extensions()
     assert "  Other  extension  app_extensions" in report

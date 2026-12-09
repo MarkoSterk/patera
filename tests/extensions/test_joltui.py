@@ -263,7 +263,7 @@ async def test_controller_and_endpoint_decorators(make_app, client_for):
         no_cors,
         post,
     )
-    from patera.auth import login_required, role_required
+    from patera.auth import AuthConfig, login_required, role_required
     from tests.extensions.test_auth import TokenAuth, token
 
     events = []
@@ -333,6 +333,7 @@ async def test_controller_and_endpoint_decorators(make_app, client_for):
         make_app,
         cls,
         middleware=[TokenAuth],
+        TOKEN_AUTH=AuthConfig(),
         DEBUG=False,
         CORS_ENABLED=True,
         CORS_ALLOW_ORIGINS=["https://global.test"],
@@ -682,7 +683,7 @@ async def test_ordinary_endpoints_keep_their_decorators(make_app, client_for):
     from patera.controller import get
     from tests.extensions.test_auth import TokenAuth, token
 
-    from patera.auth import login_required
+    from patera.auth import AuthConfig, login_required
 
     @path("/joltui")
     class Pages(JoltuiController):
@@ -697,7 +698,7 @@ async def test_ordinary_endpoints_keep_their_decorators(make_app, client_for):
         async def private(self, req: Request) -> Response:
             return req.res.html_body("<p>private</p>")
 
-    app = make_app(controllers=[Pages], middleware=[TokenAuth])
+    app = make_app(controllers=[Pages], middleware=[TokenAuth], TOKEN_AUTH=AuthConfig())
     async with client_for(app) as client:
         assert (await client.get("/joltui/private")).status_code == 401
         res = await client.get("/joltui/private", headers=token("cy"))
@@ -941,8 +942,10 @@ async def test_dispatch_requires_dispatcher_endpoint(make_app, client_for):
 
 
 def test_components_path_configuration_was_removed(make_app):
+    # The settings of every component are checked when the app is built.
+    app = joltui_app(make_app, Interface, INTERFACE={"COMPONENTS_PATH": "/c"})
     with pytest.raises(Exception, match="COMPONENTS_PATH was removed"):
-        joltui_app(make_app, Interface, INTERFACE={"COMPONENTS_PATH": "/c"})
+        app.build()
 
 
 async def test_interface_without_endpoint_serves_nothing(make_app, client_for):

@@ -16,8 +16,13 @@ from typing import (
 
 from pydantic import BaseModel, ValidationError
 
+from .ctx import RequestScopedStore, _current_context
 from .utilities import pascal_to_upper_snake
-from .exceptions.runtime_exceptions import CircularDependencyError
+from .exceptions.runtime_exceptions import (
+    CircularDependencyError,
+    ComponentConfigurationError,
+    RequestScopeError,
+)
 
 
 T = TypeVar("T")
@@ -125,6 +130,86 @@ def _resolve_annotation(cls: type, name: str, annotation: Any) -> Any:
         ) from exc
 
 
+#: Class attribute holding a service's scope: ``"app"`` (the default) or
+#: ``"request"``. Set by ``@app_scoped`` / ``@request_scoped``.
+SCOPE_ATTRIBUTE = "__patera_scope__"
+APP_SCOPE = "app"
+REQUEST_SCOPE = "request"
+
+
+def is_request_scoped(cls: type) -> bool:
+    """Whether ``cls`` is a request-scoped service."""
+    return getattr(cls, SCOPE_ATTRIBUTE, APP_SCOPE) == REQUEST_SCOPE
+
+
+def resolve_request_scoped(app: Any, target: type[Any], used_by: str) -> Any:
+    """
+    Returns the current request's instance of the request-scoped ``target``,
+    creating it on first use. ``used_by`` names the attribute for errors.
+    """
+    ctx = _current_context.get()
+    if ctx is None:
+        raise RequestScopeError(
+            f"{used_by} is request-scoped ({target.__name__}) and was used "
+            "outside a request. Use it while handling a request, or open a "
+            "scope with 'async with request_scope(app):'."
+        )
+    store = ctx.scoped
+    if store is None:
+        store = ctx.scoped = RequestScopedStore()
+    if store.closed:
+        raise RequestScopeError(
+            f"{used_by} is request-scoped ({target.__name__}) and its request "
+            "has ended. Pass data to background work, not request-scoped "
+            "services, or open a scope of its own with request_scope(app)."
+        )
+    instance = store.instances.get(target)
+    if instance is not None:
+        return instance
+    with store.lock:
+        instance = store.instances.get(target)
+        if instance is None:
+            if target in store.resolving:
+                cycle = [*store.resolving[store.resolving.index(target) :], target]
+                raise CircularDependencyError(
+                    "Circular dependency: "
+                    + " -> ".join(t.__name__ for t in cycle)
+                    + ". Split one of the classes or inject lazily."
+                )
+            store.resolving.append(target)
+            try:
+                instance = target(app)
+            finally:
+                store.resolving.pop()
+            store.instances[target] = instance
+            store.order.append(instance)
+    return instance
+
+
+class RequestScopedDependency(property):
+    """
+    Class attribute standing in for an injected request-scoped service: each
+    access returns the current request's instance. It is a property, so
+    attribute scans that skip properties never trigger it.
+    """
+
+    def __init__(self, owner: type, name: str, target: type[Any]) -> None:
+        used_by = f"{owner.__name__}.{name}"
+
+        def fget(instance: Any) -> Any:
+            return resolve_request_scoped(instance.app, target, used_by)
+
+        def fset(instance: Any, value: Any) -> None:
+            raise AttributeError(
+                f"{used_by} is an injected request-scoped service and cannot "
+                "be assigned."
+            )
+
+        super().__init__(fget, fset, doc=f"Request-scoped {target.__name__}.")
+        self.dependency_name = name
+        self.target = target
+
+
 class Injectable:
     """
     Base class for objects that support automatic dependency injection with
@@ -200,8 +285,20 @@ class Injectable:
         cls.__local_autowires__ = local_autowires
         cls.__autowires__ = {**inherited_autowires, **local_autowires}
 
+        # Request-scoped services are looked up on every access. Inherited
+        # injections already have their descriptor on the declaring base.
+        for name, definition in local_autowires.items():
+            if is_request_scoped(definition.target_type):
+                setattr(
+                    cls,
+                    name,
+                    RequestScopedDependency(cls, name, definition.target_type),
+                )
+
     def _resolve_autowires(self) -> None:
         for name, definition in self.__class__.__autowires__.items():
+            if is_request_scoped(definition.target_type):
+                continue
             value = self._resolve_dependency(definition.target_type)
             setattr(self, name, value)
 
@@ -216,6 +313,13 @@ class Injectable:
         Returns the app-wide singleton of ``target_type``, creating (and
         registering) it on first use.
         """
+        if is_request_scoped(target_type):
+            raise RequestScopeError(
+                f"{target_type.__name__} is request-scoped: inject it with "
+                "Inject[...] and use it during a request. It cannot be created "
+                "as an application-wide instance (app_extensions, "
+                "APP_EXTENSIONS, get_extension)."
+            )
         app = self.app  # type: ignore[attr-defined]
         name: str = pascal_to_upper_snake(target_type.__name__)
         value = app._extensions.get(name, None)
@@ -288,45 +392,63 @@ def declared_config_model(cls: type, generic_base: type) -> type[BaseModel] | No
     return None
 
 
+def component_settings(
+    configs: BaseModel, owner: type, model: type[BaseModel] | None, name: str
+) -> BaseModel:
+    """
+    Returns the settings of the component class ``owner``: the field ``name``
+    on the application's config object, validated with ``model``.
+
+    Settings are declared only on the application's config class (a model
+    without any fields needs no declaration). A field that is missing, None,
+    or invalid for the model raises
+    ComponentConfigurationError; the application checks every component at
+    startup (``check_component_settings``), so these errors stop it before
+    the first request.
+    """
+    config_cls = type(configs)
+    if model is None:
+        raise ComponentConfigurationError(
+            f"{owner.__name__} declares no settings model, so it has no "
+            "settings. Pass the model as its second type argument, for "
+            f"example {owner.__name__}[App, MySettings]."
+        )
+    declaration = f"{name}: {model.__name__}"
+    if name not in config_cls.model_fields and not model.model_fields:
+        # A model without fields has nothing to configure.
+        return model.model_validate({})
+    if name not in config_cls.model_fields:
+        raise ComponentConfigurationError(
+            f"{owner.__name__} needs its settings declared on "
+            f"{config_cls.__name__}: add '{declaration}'."
+        )
+    value = getattr(configs, name)
+    if value is None:
+        raise ComponentConfigurationError(
+            f"{config_cls.__name__}.{name} is not set; {owner.__name__} needs "
+            f"a {model.__name__}."
+        )
+    if isinstance(value, model):
+        return value
+    if isinstance(value, BaseModel):
+        value = value.model_dump()
+    try:
+        return model.model_validate(value)
+    except ValidationError as exc:
+        raise ComponentConfigurationError(
+            f"Invalid {config_cls.__name__}.{name} for {owner.__name__}: {exc}"
+        ) from exc
+
+
 def resolve_component_configs(component: Any, generic_base: type) -> BaseModel:
     """
-    Resolves the configuration object of an extension or middleware.
-
-    Looks up the app configuration by the component's UPPER_SNAKE_CASE name
-    (falling back to its class name). Plain dictionaries (e.g. from nested
-    environment variables) are validated with the declared configuration
-    model. When the config class has no field for the component, its
-    settings are read from the environment (PATERA_<NAME>__<FIELD> or a JSON
-    object in PATERA_<NAME>); with nothing there either, the model's
-    defaults apply.
+    Returns the settings of a service, extension or middleware instance: the
+    field named after its class in UPPER_SNAKE_CASE on the application's
+    config class, validated with the component's declared settings model.
     """
-    app = component.app
-    configs = app.get_conf(
-        component.configs_name, app.get_conf(component.__class__.__name__, None)
-    )
-    if isinstance(configs, BaseModel):
-        return configs
-    if configs is None:
-        # The config class declares no field for this component (an
-        # extension listed only in APP_EXTENSIONS, for example), so
-        # pydantic-settings did not read its variables.
-        # pylint: disable-next=C0415
-        from .configuration_base import settings_from_environment
-
-        configs = settings_from_environment(app.configs, component.configs_name)
-
-    model = declared_config_model(component.__class__, generic_base)
-
-    if model is not None:
-        try:
-            return model.model_validate(configs if configs is not None else {})
-        except ValidationError as exc:
-            raise TypeError(
-                f"Invalid configuration {component.configs_name!r} for "
-                f"{component.__class__.__name__}: {exc}"
-            ) from exc
-
-    raise TypeError(
-        f"Invalid configuration for {component.__class__.__name__}. "
-        f"Add a {component.configs_name} configuration object to the app configs."
+    return component_settings(
+        component.app.configs,
+        type(component),
+        declared_config_model(type(component), generic_base),
+        component.configs_name,
     )

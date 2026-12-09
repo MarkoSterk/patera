@@ -26,7 +26,7 @@ from typing import (
 )
 from loguru import logger
 from loguru._logger import Logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import NotFound, MethodNotAllowed
 
 from jinja2 import (
@@ -69,7 +69,11 @@ from .logging.log_files import JsonLogFiles, LogFilesConfig
 from .injectable import Injectable
 from .serializers import SerializerRegistry
 from .response_renderer import ResponseRenderer
-from .component import Component, ensure_registration_allowed
+from .component import (
+    Component,
+    ensure_lifecycle_registration_allowed,
+    ensure_registration_allowed,
+)
 from .request_record import RequestObserver, RequestRecord
 from ._app.cli_commands import CliCommands
 from ._app.discovery import ModuleLoader
@@ -78,6 +82,8 @@ from ._app.http import HttpDispatcher
 from ._app.lifespan import Lifespan
 from ._app.middleware_stack import MiddlewarePlacement, MiddlewareStack
 from ._app.registration import Registrar
+from ._app.startup_errors import DEV_SERVER_ENV, report_startup_error
+from .exceptions.runtime_exceptions import ComponentConfigurationError
 from ._app.sending import ResponseSender
 from ._app.websocket import WebSocketDispatcher
 
@@ -223,6 +229,23 @@ def validate_config(config_type: type[ConfT]) -> ConfT:
     try:
         config_factory = cast(Callable[[], ConfT], config_type)
         return config_factory()
+    except ValidationError as e:
+        # One line per problem, without the input values (they may hold
+        # secrets read from the environment).
+        # The original error stays attached as the cause.
+        prefix = str(config_type.model_config.get("env_prefix") or "")
+        problems = []
+        for error in e.errors(include_input=False, include_url=False):
+            field = ".".join(str(part) for part in error["loc"])
+            line = f"- {field}: {error['msg']}"
+            if error["type"] == "missing":
+                variable = prefix + "__".join(str(p) for p in error["loc"]).upper()
+                line += f" (give it a value in the class or set {variable})"
+            problems.append(line)
+        raise MissingAppConfigurations(
+            f"Invalid configuration class {config_type.__name__}:\n"
+            + "\n".join(problems)
+        ) from e
     except Exception as e:
         raise MissingAppConfigurations(
             f"Could not instantiate config class {config_type.__name__}: {e}"
@@ -236,6 +259,19 @@ class Patera(Injectable, Generic[ConfT]):
 
     def __init__(self, cli_mode: bool = False):
         """Init function"""
+        try:
+            self._construct_application(cli_mode)
+        except (ComponentConfigurationError, MissingAppConfigurations) as exc:
+            # Configuration errors otherwise get lost in the log output.
+            report_startup_error(exc)
+            if os.environ.get(DEV_SERVER_ENV) == "1":
+                # The report says it all; a traceback would only bury it. The
+                # development server's reloader restarts on the next change.
+                raise SystemExit(1) from None
+            raise
+
+    def _construct_application(self, cli_mode: bool) -> None:
+        """Builds the application; see ``__init__``."""
         # Core application components for Patera
         self._core_registrar = Registrar(self)
         self._core_loader = ModuleLoader(self)
@@ -360,6 +396,7 @@ class Patera(Injectable, Generic[ConfT]):
         self._register_app_extensions()
         self._resolve_injections()
         self._core_registrar.report_extensions(cli_mode)
+        self._core_registrar.check_component_settings()
 
         self.register_openapi_controller()
         if not cli_mode:
@@ -661,6 +698,9 @@ class Patera(Injectable, Generic[ConfT]):
         middleware; ``before=`` / ``after=`` placements sit next to their
         class. With DEBUG on, the resolved chain is logged.
         """
+        # Again here: middleware and controllers may be registered after
+        # construction (tests, extensions created later).
+        self._core_registrar.check_component_settings()
         self._core_middleware.build_chain()
         self._is_built = True
 
@@ -805,12 +845,14 @@ class Patera(Injectable, Generic[ConfT]):
         """
         Adds method to on_startup collection.
         """
+        ensure_lifecycle_registration_allowed(self, "startup methods")
         return self._core_registrar.add_on_startup_method(func)
 
     def add_on_shutdown_method(self, func: Callable):
         """
         Adds method to on_shutdown collection.
         """
+        ensure_lifecycle_registration_allowed(self, "shutdown methods")
         return self._core_registrar.add_on_shutdown_method(func)
 
     def register_alias(self, alias: str, endpoint: str):

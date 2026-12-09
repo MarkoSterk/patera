@@ -3,7 +3,7 @@
 The application owns the HTTP endpoint: the ``@dispatcher`` POST route of a
 ``JoltuiController`` calls ``self.<interface>.dispatch(req)`` on the
 controller's single injected ``PateraJoltui``; the controller's other endpoints
-are ordinary. The interface is an injectable service that receives its
+are ordinary. The interface is an injectable extension that receives its
 component groups through ``ComponentGroup[...]`` annotations. A small dispatch
 middleware (order -102) selects the component before CORS, database sessions,
 and authentication run, so decorators on component methods and group handlers
@@ -355,7 +355,7 @@ def joltui_request(req: Request) -> JoltuiRequest:
 
 class PateraJoltui(BaseExtension[Any, JoltuiConfig]):
     """
-    Injectable service that renders declaratively registered component groups.
+    Injectable extension that renders declaratively registered component groups.
 
     Subclass it, declare groups with ``ComponentGroup[Handler]`` annotations,
     inject the subclass into a :class:`JoltuiController` and call
@@ -363,7 +363,6 @@ class PateraJoltui(BaseExtension[Any, JoltuiConfig]):
     """
 
     def init(self) -> None:
-        self.configs  # validate configuration early (COMPONENTS_PATH removed)
         declarations: dict[str, type[JoltuiGroupHandler]] = {}
         for cls in reversed(type(self).__mro__):
             for name, raw in _own_annotations(cls).items():

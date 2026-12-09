@@ -1,7 +1,8 @@
 # Services and dependency injection
 
-Application services are subclasses of `Service`. Each service is a **singleton per
-application**. Declare dependencies with `Inject[...]` on the application class, controllers,
+Application services are subclasses of `Service`. By default each service is a **singleton
+per application**; a [request-scoped](#request-scoped-services) service has one instance per
+request instead. Declare dependencies with `Inject[...]` on the application class, controllers,
 services, middleware, exception handlers or CLI controllers: they are created on first use and
 shared.
 
@@ -58,8 +59,9 @@ class GreetingApi(Controller["App"]):
 
 - Dependencies are class annotations, resolved before `init()` on services and before
   `@after_init` hooks on controllers.
-- There is one instance per application, with **no request or transient scope**. Do not store
-  the current user, request or database session on a service.
+- An application-scoped service has one instance per application. Do not store the current
+  user, request or database session on it; use a [request-scoped](#request-scoped-services)
+  service or the request context for per-request state.
 - Registry keys derive from class names; distinct classes with the same name collide.
 - Injectable classes must accept the application as their only constructor argument. Wrap
   libraries that need other constructor arguments in a service.
@@ -86,16 +88,81 @@ class NotesApi(Controller["App"]):
     storage: Annotated[Storage, Autowire(FileStorage)]
 ```
 
+## Request-scoped services
+
+By default a service is application-scoped: one instance, shared by every request. Mark a
+service with `@request_scoped` to get one instance per request instead:
+
+```python
+from patera import Service, request_scoped
+from patera.injectable import Inject
+
+
+@request_scoped
+class RequestAudit(Service["App"]):
+    log: Inject[AuditLog]  # an application-scoped service
+
+    def init(self) -> None:
+        self.notes: list[str] = []
+
+    def note(self, message: str) -> None:
+        self.notes.append(message)
+
+    async def dispose(self) -> None:
+        self.log.write(self.notes)
+```
+
+Inject it like any other service (`audit: Inject[RequestAudit]`), in controllers, middleware,
+application-scoped services or other request-scoped services:
+
+- It is created the first time a request uses it. Every component that injects it gets that
+  same instance for the rest of the request; the next request gets a new one.
+- When the request ends, after the response has been sent, Patera calls each instance's
+  `dispose()` in reverse creation order, then closes the scope. Override `dispose()` (sync or
+  async) to release what the instance holds; the default does nothing. A WebSocket connection
+  is one scope, from accept to close.
+- An application-scoped service can inject a request-scoped one: the attribute returns the
+  current request's instance on every access. Do not keep that instance in another attribute,
+  or it outlives its request.
+- Using a request-scoped service where no request is active raises `RequestScopeError`: in
+  `init()` of an application-scoped component, at startup, in a CLI command, or in a background
+  task that runs after its request has ended. Pass data to background work, not request-scoped
+  services.
+- Work outside a request opens a scope of its own:
+
+  ```python
+  from patera import request_scope
+
+  async with request_scope(app):
+      await reports.build()   # request-scoped services live until the block ends
+  ```
+
+- Only services can be request-scoped; `@request_scoped` on an extension raises `TypeError`.
+  A request-scoped service is never in the application's registry, so it cannot be listed in
+  `app_extensions` or fetched with `get_extension`, and its `init()` cannot add startup or
+  shutdown methods. `@app_scoped`, also for services only, marks the default explicitly or
+  resets a subclass of a request-scoped service.
+- With `DEBUG` on, the startup log lists the request-scoped services and the components that
+  inject them.
+
+The [service scopes example](https://github.com/MarkoSterk/patera/tree/main/examples/service_scopes)
+shows both scopes in one application.
+
 ## Service configuration
 
 `self.configs` of a service returns the configuration field named after the class in
 UPPER_SNAKE_CASE (`GreetingService` → `GREETING_SERVICE`). The second type argument of
 `Service[...]` / `BaseExtension[...]` declares the configuration model, which means:
 
+- the field must be declared on the config class, even when every setting has a default. The
+  application checks every service, extension and middleware with a settings model at startup,
+  including request-scoped services, and refuses to start when a field is missing, `None`, or
+  invalid for the model (`ComponentConfigurationError`, naming the field to add),
 - a configuration model instance in the config class is used as is,
-- a plain dict (for example from `PATERA_GREETING_SERVICE__PREFIX=Hi`) is validated with the model,
-- a missing configuration falls back to the model's defaults, or raises a clear error if the
-  model has required fields.
+- a plain dict is validated with the model,
+- environment variables (for example `PATERA_GREETING_SERVICE__PREFIX=Hi`) fill the declared
+  field; they cannot stand in for a missing declaration,
+- a settings model without any fields needs no declaration.
 
 ```python
 class Config(BaseConfig):
@@ -139,9 +206,10 @@ config class can set the field like any other.
   `extension` for a plain `BaseExtension`, and so on) and where it came from: `app_extensions`, `APP_EXTENSIONS`, or `created on demand`,
   by injection or by another extension (a database manager creates its databases).
 
-The settings of such an extension usually come from the same environment, and the config class
-does not need a field for it. When it has none, the extension's settings are read from
-`PATERA_<NAME>__<FIELD>` variables or from a JSON object in `PATERA_<NAME>`:
+Its settings are declared on the config class like any other component's, so the settings model
+must be importable wherever the config class is. Settings may exist for an extension that a given
+environment does not list; an extension can never exist without its settings. The values can
+then come from that environment:
 
 ```text
 PATERA_TELEMETRY__SETUP_SDK=true

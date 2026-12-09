@@ -49,8 +49,9 @@ class Config(BaseConfig):
     PUBLIC_CACHE: CachingConfig = CachingConfig(DURATION=30, MAX_SIZE=500)
 ```
 
-A nested dictionary is validated against the component's configuration model; an absent
-configuration uses the model's defaults if it has no required fields. See
+A nested dictionary is validated against the component's configuration model. every service, extension or middleware that declares a settings model must have its field on the
+config class; a missing field, `None`, or an invalid value stops the application at startup
+with an error naming the field to add. A model without any fields needs no declaration. See
 [Services and dependency injection](dependency-injection.md#service-configuration).
 
 ### Settings from the environment only
