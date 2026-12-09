@@ -73,20 +73,47 @@ class GreetingApi(Controller["App"]):
 ### Interfaces and implementations
 
 There is no automatic resolution by superclass. For an interface with a concrete
-implementation, use `Autowire`:
+implementation, write the long form of `Inject` and name the implementation with `Autowire`:
 
 ```python
+from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
-from patera.injectable import Autowire, Inject
+from patera import Request, Response, Service
+from patera.controller import Controller, get, path
+from patera.injectable import Autowire
 
 if TYPE_CHECKING:
     from app import App
 
 
+class NoteStorage(Service["App"]):
+    async def read(self, name: str) -> str:
+        raise NotImplementedError
+
+
+class FileNoteStorage(NoteStorage):
+    async def read(self, name: str) -> str:
+        return Path("notes", f"{name}.txt").read_text(encoding="utf-8")
+
+
+@path("/api/notes")
 class NotesApi(Controller["App"]):
-    storage: Annotated[Storage, Autowire(FileStorage)]
+    storage: Annotated[NoteStorage, Autowire(FileNoteStorage)]
+
+    @get("/<name>")
+    async def note(self, req: Request, name: str) -> Response:
+        return req.res.text(await self.storage.read(name))
 ```
+
+- `Inject[X]` is shorthand for `Annotated[X, Autowire()]`; `Autowire(target)` picks the class to
+  create instead of `X`.
+- The attribute is typed as the interface, so type checkers and editors only offer
+  `NoteStorage` methods.
+- The implementation is registered under its own name (`FILE_NOTE_STORAGE`): injecting
+  `FileNoteStorage` directly elsewhere returns the same instance.
+- `Inject[NoteStorage]` without a target creates a plain `NoteStorage`; it never finds a
+  registered subclass.
 
 ## Request-scoped services
 
