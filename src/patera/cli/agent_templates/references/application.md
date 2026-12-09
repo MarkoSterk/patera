@@ -49,7 +49,7 @@ app/
   cli/
     notes_cli.py                    # NotesCLI
   extensions/
-    audit_service.py                # AuditService
+    audit.py                        # Audit
     audit_config.py                 # AuditConfig
   templates/
   static/
@@ -110,5 +110,11 @@ Application hooks run alphabetically; extension callbacks registered with
 `add_on_startup_method` are appended after application startup hooks. Do not assume
 a database is connected in an application startup hook. Construction is distinct
 from ASGI lifespan; simply calling `App()` does not start resource hooks.
+
+Construction validates `Config`, discovers components, creates `app_extensions`,
+resolves injections and checks that every component with a settings model has
+its field on `Config`. A configuration error stops it with a framed report on
+standard error (see [configuration](configuration.md)). The middleware chain is
+built later, on the first ASGI call (the lifespan startup event).
 
 Sources: tutorial chapters 1–2; architecture chapters 3–4 and 9.

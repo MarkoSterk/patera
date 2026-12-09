@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 class AuditConfig(BaseModel):
     ENABLED: bool = True
 
-class AuditService(BaseExtension["App", AuditConfig]):
+class Audit(BaseExtension["App", AuditConfig]):
     def init(self) -> None:
         if self.configs.ENABLED:
             self.app.add_on_startup_method(self.start)
@@ -26,13 +26,16 @@ class AuditService(BaseExtension["App", AuditConfig]):
         self.app.logger.info("Audit stopped")
 ```
 
-Declare `AUDIT_SERVICE: AuditConfig` on app Config and set
-`PATERA_AUDIT_SERVICE__ENABLED=true` in `.env`. Register the class in
-`app_extensions` or inject it.
+Declare `AUDIT: AuditConfig` on app Config and set `PATERA_AUDIT__ENABLED=true`
+in `.env`. Register the class in `app_extensions` or inject it. Without the
+`AUDIT` field the application does not start (`ComponentConfigurationError`).
 The two generic parameters are application type then configuration type.
 Subclass `BaseExtension` when `init` registers controllers, routes, middleware
 and the like; a class that only holds application logic is a `Service`, which
 has the same generics and configuration lookup but cannot register them.
+Extensions are always application-scoped: `@request_scoped`/`@app_scoped` apply
+only to services. Name an extension for what it adds, not with a `Service`
+suffix, since its class name is also its settings key.
 
 Construction resolves injections, registers the instance, then calls synchronous
 `init`. Prefer that hook over overriding `__init__`. In `init`, register controller

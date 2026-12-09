@@ -35,7 +35,9 @@ Validate credentials and allowed origin explicitly before accepting a private
 socket. Use short-lived sessions for database operations, never a transaction for
 the entire connection. Context-opened sessions close when the handler returns and
 uncommitted work rolls back. Release resources in `finally`; handle disconnects
-and bound queues. Unexpected exceptions close with 1011. Test through an ASGI
+and bound queues. Unexpected exceptions close with 1011. One connection is one
+request scope: a `@request_scoped` service lives for the whole connection and is
+disposed when the handler returns. Test through an ASGI
 WebSocket harness or real socket client, not the HTTP-only test client's requests.
 
 Sources: tutorial chapter 6; architecture chapter 9.

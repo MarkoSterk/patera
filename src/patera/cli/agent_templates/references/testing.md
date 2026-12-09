@@ -22,6 +22,12 @@ and shutdown. Bare HTTPX ASGI transport does not provide lifespan automatically.
 Set test configuration/environment **before** constructing the app. Use a fresh
 app and isolated database/files/cache for independent tests. Explicitly test
 production error behavior with DEBUG disabled when asserting generic 500 bodies.
+A test application's `Config` must declare every component's settings field;
+otherwise `App()` raises `ComponentConfigurationError`.
+
+Request-scoped services exist only inside a request. To call one directly in a
+test, open a scope: `async with request_scope(app):` (from `patera`); services
+created inside it are disposed when the block ends.
 
 `patera test` runs pytest and loads `.env.test` if present. An explicit
 `--env-file` must exist. It forwards pytest options, e.g.

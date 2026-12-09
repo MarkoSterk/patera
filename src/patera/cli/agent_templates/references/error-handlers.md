@@ -26,8 +26,12 @@ Use `req.validate` for user input instead of catching all validation errors.
 
 `HtmlAborterException` and `StaticPageNotFound` have special dispatch: register
 their exact classes to replace their handling. A generic `BaseHttpException`
-handler does not capture those cases. Routing failures occur outside ordinary
-controller/middleware handling.
+handler does not capture those cases. Routing failures (unknown path 404,
+wrong method 405 with `Allow`, strict-slash redirects) are not exceptions, so
+exception handlers never see them. They pass through the middleware chain, where
+only middleware with `run_on_unmatched = True` runs, and the innermost step sends
+the framework's JSON error; override `abort_route_not_found` or
+`abort_method_not_allowed` on the application to change that body.
 
 The framework resets unfinished responses before replacement errors. Once sending
 has started, failures propagate without sending a second response; disconnects

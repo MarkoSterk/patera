@@ -45,11 +45,48 @@ it; the attribute resolves per request. Use outside a request raises
 `RequestScopeError`; CLI commands, jobs and tests open a scope with
 `async with request_scope(app):`. Only `Service` subclasses can be request-scoped,
 they never enter the registry (`app_extensions`, `get_extension`), and their
-`init()` cannot add startup/shutdown methods. Example: `examples/service_scopes`. Registry
-keys derive from class names; distinct classes with the same name collide.
-There is no automatic resolution by superclass. For an interface with a concrete
-implementation use `Annotated[Interface, Autowire(Implementation)]`, importing
-`Annotated` from `typing` and `Autowire` from `patera.injectable`.
+`init()` cannot add startup/shutdown methods. `@app_scoped` marks the default
+explicitly, e.g. on a subclass of a request-scoped service; both decorators raise
+`TypeError` on anything but a `Service` (extensions are always app-wide). Example:
+`examples/service_scopes`. Registry keys derive from class names; distinct
+classes with the same name collide.
+
+There is no automatic resolution by superclass: `Inject[Interface]` creates the
+interface class itself and never finds a registered subclass. To depend on an
+interface and choose its implementation, write the long form of `Inject`
+(`Inject[X]` is `Annotated[X, Autowire()]`) and name the target:
+
+```python
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated
+
+from patera import Service
+from patera.injectable import Autowire
+
+if TYPE_CHECKING:
+    from app import App
+
+
+class NoteStorage(Service["App"]):
+    async def read(self, name: str) -> str:
+        raise NotImplementedError
+
+
+class FileNoteStorage(NoteStorage):
+    async def read(self, name: str) -> str:
+        return Path("notes", f"{name}.txt").read_text(encoding="utf-8")
+
+
+class NotesService(Service["App"]):
+    storage: Annotated[NoteStorage, Autowire(FileNoteStorage)]
+
+    async def note(self, name: str) -> str:
+        return await self.storage.read(name)
+```
+
+Type checkers see `NoteStorage`; Patera creates `FileNoteStorage`, registered
+under `FILE_NOTE_STORAGE`, so injecting `FileNoteStorage` directly elsewhere
+returns the same instance. Put each class in its own file in an application.
 
 Injectable classes must accept the application as their constructor argument.
 Wrap libraries requiring additional constructor arguments in a service. Break

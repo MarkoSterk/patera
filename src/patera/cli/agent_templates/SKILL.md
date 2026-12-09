@@ -87,7 +87,12 @@ Read only the references relevant to the task:
   relationship. Split those classes into the appropriate files when creating
   application code; do not copy the combined snippet as the application layout.
 - Keep request-specific data out of shared controller, middleware, and service
-  attributes. Use locals, explicit arguments, or `patera.ctx.current_request`.
+  attributes. Use locals, explicit arguments, `patera.ctx.current_request`, or a
+  `@request_scoped` service.
+- Use `Service` for application logic and `BaseExtension` only for classes that
+  register controllers, middleware, templates and the like. Every component with a
+  settings model needs its field declared on `Config`; a missing field stops the
+  application at construction.
 - Match discovery folders **and filenames**; a class in an arbitrary module is
   not automatically registered. Extensions can register components explicitly.
 - Keep extension `init()` synchronous and cheap. Register resources there and

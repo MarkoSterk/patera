@@ -1,7 +1,9 @@
 # Email
 
 Install `patera-email`. Subclass `EmailClient` from `patera.email`, e.g. `Mail`,
-register or inject it, and declare `MAIL: EmailConfig` with SMTP settings.
+inject it where mail is sent, and declare `MAIL: EmailConfig` (the subclass name
+in upper snake case) with SMTP settings; without that field the application does
+not start. `EmailClient` is a `Service`, application-scoped by default.
 
 ```python
 from typing import TYPE_CHECKING

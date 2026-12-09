@@ -31,7 +31,9 @@ Application commands construct the app in CLI mode and do not run normal ASGI
 lifespan automatically. Explicitly acquire and close resources. Database commands
 can use `cli_session` from `patera.database.sql`; HTTP clients need `aclose()` in
 `finally`. HTTP request middleware and HTTP transaction decorators do not provide
-a CLI session.
+a CLI session. A command is not a request: before using `@request_scoped`
+services, open a scope with `async with request_scope(self.app):` (from
+`patera`); they are disposed when the block ends.
 
 Use `patera cli --app app:App --env-file .env.tools greetings:repeat Ada` to
 select an app or environment. The built-in `patera agents [codex|claude|all]`

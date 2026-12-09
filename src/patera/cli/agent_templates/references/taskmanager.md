@@ -26,7 +26,9 @@ duplicate registration in a scheduler, not execution across worker processes.
 Jobs have no HTTP request session. Use explicit database sessions or
 `@background_session("database_name")` from `patera.database.sql`, placed below
 `@schedule_job`, to give repositories a managed session scope. Keep operations
-idempotent and add claims/locking when multiple workers can run them.
+idempotent and add claims/locking when multiple workers can run them. A job is
+not a request either: open `async with request_scope(self.app):` (from `patera`)
+before using `@request_scoped` services.
 
 Default in-memory stores/executors are per instance. If supplying your own mutable
 stores/executors, construct them per instance when applications must be isolated.

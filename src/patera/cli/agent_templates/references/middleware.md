@@ -14,11 +14,16 @@ class TraceMiddleware(MiddlewareBase):
         return res
 ```
 
-Use a matching path such as `middleware/trace_middleware.py`. Supply a distinct
-positive order for application middleware. Lower values enter first and exit
-last. Built-in CORS/database/auth middleware use -101/-100/-99 respectively.
-Register before the middleware chain is built, normally at first ASGI lifespan.
-An extension registers middleware classes in `init()`.
+Use a matching path such as `middleware/trace_middleware.py`. Give every
+middleware exactly one position: `order=` (greater than 0 for application
+middleware; lower values enter first and exit last; equal orders keep
+registration order), or `before=`/`after=` another middleware class to sit
+directly next to it, e.g. `@middleware(before=Authentication)`. Discovery skips
+undecorated classes; registering one without a position raises `ValueError`. Framework tiers: `<= -200`
+observability (sees every request), -110 desktop UI guard, -102 JoltUI dispatch,
+-101 CORS, -100 database sessions, -99 authentication. The chain is built on the
+first ASGI call; with `DEBUG` on, the resolved chain is logged. An extension
+registers middleware classes in `init()`.
 
 After `req`, `middleware()` and controller `@before_request` hooks may declare
 `Headers[Model]`, `Cookies[Model]` and `QueryParams[Model]` parameters (import
