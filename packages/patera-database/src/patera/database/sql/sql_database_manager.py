@@ -128,7 +128,7 @@ class SqlDatabaseManager(BaseExtension[AppT, BaseModel]):
             return self.get_database("default")
 
         if len(self._db_instances) == 1:
-            return cast("SqlDatabase[AppT]", next(iter(self._db_instances.values())))
+            return next(iter(self._db_instances.values()))
 
         raise RuntimeError(
             "Cannot determine default database. "
@@ -235,7 +235,7 @@ class SqlDatabaseManagerMiddleware(MiddlewareBase[AppT, BaseModel]):
         as transactional.
         """
         handler_method: Callable[..., Any] = req.route_handler
-        handler: Controller = handler_method.__self__  # type: ignore[attr-defined]
+        handler: Controller = handler_method.__self__  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         return bool(
             getattr(handler, "_transactional", False)
