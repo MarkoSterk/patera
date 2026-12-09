@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -16,6 +18,7 @@
       
       
       
+      
         <link rel="prev" href="../../public-api/">
       
       
@@ -26,7 +29,7 @@
       
       
       <link rel="icon" href="../../../assets/patera_logo.png">
-      <meta name="generator" content="zensical-0.0.74">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -37,12 +40,13 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1896,6 +1900,8 @@
       
         
       
+        
+      
     
     
     
@@ -2036,6 +2042,33 @@
     
   
   JoltUI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../extensions/telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
 
     
   </span>
@@ -2774,6 +2807,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#patera.Patera.register_static_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_static_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_static_pages_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_static_pages_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_openapi_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_openapi_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#patera.Patera.register_middleware" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2833,6 +2899,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_cli_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_cli_controller
       </span>
     </span>
   </a>
@@ -3046,34 +3123,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="BaseExtension">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#patera.BaseExtension.configs" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;configs
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#patera.BaseExtension.nice_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;nice_name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -3093,6 +3142,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;response_started
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.route_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;route_handler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;endpoint
       </span>
     </span>
   </a>
@@ -3203,6 +3274,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;form_list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.on_finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;on_finish
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.wrap_send" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;wrap_send
       </span>
     </span>
   </a>
@@ -4432,6 +4525,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#patera.Patera.register_static_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_static_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_static_pages_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_static_pages_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_openapi_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_openapi_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#patera.Patera.register_middleware" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4491,6 +4617,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_controller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Patera.register_cli_controller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;register_cli_controller
       </span>
     </span>
   </a>
@@ -4704,34 +4841,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="BaseExtension">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#patera.BaseExtension.configs" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;configs
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#patera.BaseExtension.nice_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;nice_name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -4751,6 +4860,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;response_started
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.route_handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;route_handler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;endpoint
       </span>
     </span>
   </a>
@@ -4861,6 +4992,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;form_list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.on_finish" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;on_finish
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patera.Request.wrap_send" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;wrap_send
       </span>
     </span>
   </a>
@@ -5533,7 +5686,10 @@
   
     <a href="https://github.com/MarkoSterk/Patera/edit/main/docs/reference/api/patera.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -5542,7 +5698,10 @@
     
     <a href="https://github.com/MarkoSterk/Patera/raw/main/docs/reference/api/patera.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -6063,12 +6222,72 @@ failed. Override in the app class to customize.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="patera.Patera.register_static_controller" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">register_static_controller</span>
+
+
+<a href="#patera.Patera.register_static_controller" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_static_controller</span><span class="p">(</span><span class="n">base_path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>See Registrar.register_static_controller.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="patera.Patera.register_static_pages_controller" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">register_static_pages_controller</span>
+
+
+<a href="#patera.Patera.register_static_pages_controller" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_static_pages_controller</span><span class="p">(</span><span class="n">base_path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>See Registrar.register_static_pages_controller.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="patera.Patera.register_openapi_controller" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">register_openapi_controller</span>
+
+
+<a href="#patera.Patera.register_openapi_controller" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_openapi_controller</span><span class="p">()</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>See Registrar.register_openapi_controller.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="patera.Patera.register_middleware" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">register_middleware</span>
 
 
 <a href="#patera.Patera.register_middleware" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_middleware</span><span class="p">(</span><span class="n">middleware_class</span><span class="p">:</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MiddlewareBase&lt;/span&gt; (&lt;code&gt;patera.middleware.MiddlewareBase&lt;/code&gt;)" href="../middleware/#patera.middleware.MiddlewareBase">MiddlewareBase</a></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_middleware</span><span class="p">(</span><span class="n">middleware_class</span><span class="p">:</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MiddlewareBase&lt;/span&gt; (&lt;code&gt;patera.middleware.MiddlewareBase&lt;/code&gt;)" href="../middleware/#patera.middleware.MiddlewareBase">MiddlewareBase</a></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">before</span><span class="p">:</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MiddlewareBase&lt;/span&gt; (&lt;code&gt;patera.middleware.MiddlewareBase&lt;/code&gt;)" href="../middleware/#patera.middleware.MiddlewareBase">MiddlewareBase</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">after</span><span class="p">:</span> <span class="n"><span title="typing.Type">Type</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MiddlewareBase&lt;/span&gt; (&lt;code&gt;patera.middleware.MiddlewareBase&lt;/code&gt;)" href="../middleware/#patera.middleware.MiddlewareBase">MiddlewareBase</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6078,6 +6297,8 @@ failed. Override in the app class to customize.</p>
 only when the HTTP application is built.</p>
 <p>This allows extensions to register middleware during app initialization
 without forcing the HTTP app to build in CLI mode.</p>
+<p>Give at most one of <code>order</code>, <code>before</code> and <code>after</code>; see
+<code>MiddlewareStack.register_middleware</code>.</p>
 
 
     </div>
@@ -6099,7 +6320,8 @@ without forcing the HTTP app to build in CLI mode.</p>
 
         <p>Build the final app by wrapping self._app in all middleware.</p>
 <p>Lower middleware order values are processed first and become outer
-middleware.</p>
+middleware; <code>before=</code> / <code>after=</code> placements sit next to their
+class. With DEBUG on, the resolved chain is logged.</p>
 
 
     </div>
@@ -6184,6 +6406,26 @@ the URL_PREFIX setting in front unless with_url_prefix is False.</p>
 
         <p>Returns the registered controller instance for a controller class
 (or class name), or None if it is not registered.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="patera.Patera.register_cli_controller" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">register_cli_controller</span>
+
+
+<a href="#patera.Patera.register_cli_controller" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">register_cli_controller</span><span class="p">(</span><span class="n">ctrl</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;CLIController&lt;/span&gt; (&lt;code&gt;patera.cli.CLIController&lt;/code&gt;)" href="../cli/#patera.cli.CLIController">CLIController</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>See Registrar.register_cli_controller.</p>
 
 
     </div>
@@ -6615,14 +6857,22 @@ Prefixed templates never collide with the regular template paths.</p>
 
 
 <a href="#patera.BaseExtension" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BaseExtension</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n"><span title="patera.base_extension.AppT">AppT</span></span><span class="p">)</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BaseExtension</span><span class="p">(</span><span class="n">app</span><span class="p">:</span> <span class="n"><span title="patera.component.AppT">AppT</span></span><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><span title="patera.injectable.Injectable">Injectable</span></code>, <code><span title="typing.Generic">Generic</span>[<span title="patera.base_extension.AppT">AppT</span>, <span title="patera.base_extension.ConfT">ConfT</span>]</code></p>
+              Bases: <code><span title="patera.component.Component">Component</span>[<span title="patera.component.AppT">AppT</span>, <span title="patera.component.ConfT">ConfT</span>]</code></p>
 
 
+
+        <p>Base class for extensions: injectable classes that extend the
+application itself.</p>
+<p>Unlike a <code>Service</code>, an extension's <code>init()</code> may register
+controllers, middleware, routes, CLI controllers, exception handlers,
+templates, URL aliases, observers and startup/shutdown methods. If any
+part of construction fails, every registration made since it started,
+including those of nested dependencies, is rolled back.</p>
 
 
 
@@ -6641,57 +6891,6 @@ Prefixed templates never collide with the regular template paths.</p>
 
 
 
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h3 id="patera.BaseExtension.configs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">configs</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-property"><code>property</code></small>
-  </span>
-
-<a href="#patera.BaseExtension.configs" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">configs</span><span class="p">:</span> <span class="n"><span title="patera.base_extension.ConfT">ConfT</span></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Returns the extension's configuration instance.</p>
-<p>The configuration is looked up by the extension's UPPER_SNAKE_CASE
-class name. Dictionaries are validated with the declared config model
-and a missing configuration falls back to the model's defaults.</p>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h3 id="patera.BaseExtension.nice_name" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">nice_name</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-property"><code>property</code></small>
-  </span>
-
-<a href="#patera.BaseExtension.nice_name" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">nice_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Returns nice name of the extension or None</p>
-
-    </div>
-
-</div>
 
 
 
@@ -6760,6 +6959,61 @@ and a missing configuration falls back to the model's defaults.</p>
 
         <p>True once the response's status and headers have been sent. After
 that, an error can no longer be answered with an error response.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="patera.Request.route_handler" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">route_handler</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#patera.Request.route_handler" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">route_handler</span><span class="p">:</span> <span class="n"><span title="typing.Callable">Callable</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The handler middleware inspects for its decorators (authentication,
+transactions, CORS): the matched endpoint, unless a dispatch
+middleware selected another handler for the request, as patera-joltui
+does for a component. Raises RuntimeError when no route matched
+(check <code>route_matched</code> first in middleware that sets
+<code>run_on_unmatched</code>).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="patera.Request.endpoint" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">endpoint</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#patera.Request.endpoint" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">endpoint</span><span class="p">:</span> <span class="n"><span title="typing.Callable">Callable</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The endpoint method of the matched route: the method the application
+calls. A dispatch middleware may change <code>route_handler</code>, never this.
+Raises RuntimeError when no route matched.</p>
 
     </div>
 
@@ -6927,12 +7181,13 @@ example on an upload endpoint, before the body is read.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Validates data the client sent, which the handler reads itself
-(route values, a header), with a Pydantic model:</p>
-<div class="language-text highlight"><pre><span></span><code>info = req.validate(ClientInfo, {"agent": req.headers.get("user-agent")})
+        <p>Validates data the client sent, which the handler assembles itself
+(route values combined into one model, say), with a Pydantic model:</p>
+<div class="language-text highlight"><pre><span></span><code>span = req.validate(Range, {"start": start, "end": end})
 </code></pre></div>
-<p>Query strings and bodies are better declared as QueryParams[Model]
-and RequestBody[Model] handler parameters. Invalid data raises
+<p>Bodies, query strings, files, headers and cookies are better declared
+as RequestBody, QueryParams, Files, Headers and Cookies handler
+parameters. Invalid data raises
 RequestValidationError, answered with 422 like an invalid body. A ValidationError raised any other way is the
 server's own data failing and is answered with 500.</p>
 
@@ -7014,6 +7269,57 @@ RequestBodyTooLarge (413).</p>
     <div class="doc doc-contents ">
 
         <p>Every value of a form field (an empty list if absent).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="patera.Request.on_finish" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">on_finish</span>
+
+
+<a href="#patera.Request.on_finish" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">on_finish</span><span class="p">(</span><span class="n">callback</span><span class="p">:</span> <span class="n"><span title="typing.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="BaseException">BaseException</span></span><span class="p">]],</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Registers <code>callback(exc)</code> to run once the request is finished: its
+response has been sent completely, it failed, or the client left.</p>
+<p><code>exc</code> is the exception that ended the request without a complete
+answer (raised to the server, or a client disconnect), and None
+otherwise. Callbacks run in the request's task, in registration
+order, after the middleware chain has returned, so work done while a
+response is streamed happens before them. They must be synchronous
+and quick; one that raises is logged and skipped.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="patera.Request.wrap_send" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">wrap_send</span>
+
+
+<a href="#patera.Request.wrap_send" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">wrap_send</span><span class="p">(</span><span class="n">wrapper</span><span class="p">:</span> <span class="n"><span title="typing.Callable">Callable</span></span><span class="p">[[</span><span class="n"><span title="typing.Callable">Callable</span></span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span> <span class="n"><span title="typing.Callable">Callable</span></span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Wraps the request's ASGI send channel: <code>wrapper(send)</code> returns the
+new channel, which receives every message the response sends.</p>
+<p>Middleware uses this to change response messages (CORS adds its
+headers to the start message) or to observe them (the status code,
+the end of the body). Wrappers installed later see each message first.</p>
 
 
     </div>
@@ -8402,7 +8708,8 @@ The decorated class will be ignored during startup and runtime.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
       
     
   </body>

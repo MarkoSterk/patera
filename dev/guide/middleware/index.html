@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -16,6 +18,7 @@
       
       
       
+      
         <link rel="prev" href="../exception-handling/">
       
       
@@ -26,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/patera_logo.png">
-      <meta name="generator" content="zensical-0.0.74">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -37,12 +40,13 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1163,6 +1167,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#headers-cookies-and-query-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Headers, cookies and query parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#registration" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1182,6 +1197,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#placing-middleware-among-the-frameworks-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Placing middleware among the framework's layers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seeing-the-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seeing the chain
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1189,6 +1232,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-requests-middleware-sees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which requests middleware sees
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrapping-the-send-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrapping the send channel
       </span>
     </span>
   </a>
@@ -2006,6 +2071,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,6 +2213,33 @@
     
   
   JoltUI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extensions/telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
 
     
   </span>
@@ -3067,6 +3161,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#headers-cookies-and-query-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Headers, cookies and query parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#registration" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3086,6 +3191,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#placing-middleware-among-the-frameworks-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Placing middleware among the framework's layers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seeing-the-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seeing the chain
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3093,6 +3226,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-requests-middleware-sees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which requests middleware sees
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrapping-the-send-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrapping the send channel
       </span>
     </span>
   </a>
@@ -3236,7 +3391,10 @@
   
     <a href="https://github.com/MarkoSterk/Patera/edit/main/docs/guide/middleware.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -3245,7 +3403,10 @@
     
     <a href="https://github.com/MarkoSterk/Patera/raw/main/docs/guide/middleware.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -3267,15 +3428,41 @@
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">res</span><span class="o">.</span><span class="n">set_header</span><span class="p">(</span><span class="s2">"x-process-time-ms"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">((</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)))</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="k">return</span> <span class="n">res</span>
 </span></code></pre></div>
+<h2 id="headers-cookies-and-query-parameters">Headers, cookies and query parameters<a class="headerlink" href="#headers-cookies-and-query-parameters" title="Permanent link">&para;</a></h2>
+<p>After <code>req</code>, a middleware method may declare <code>Headers[Model]</code>, <code>Cookies[Model]</code> and
+<code>QueryParams[Model]</code> parameters, as <a href="../controllers/#headers-and-cookies">endpoints</a> do. They are
+validated on every request (<code>422</code> when invalid) and passed in:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">TenantHeaders</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">x_tenant</span><span class="p">:</span> <span class="nb">str</span>                       <span class="c1"># X-Tenant</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">x_request_id</span><span class="p">:</span> <span class="n">UUID</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nd">@middleware</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">TenantMiddleware</span><span class="p">(</span><span class="n">MiddlewareBase</span><span class="p">):</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">middleware</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">tenant</span><span class="p">:</span> <span class="n">Headers</span><span class="p">[</span><span class="n">TenantHeaders</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">req</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"tenant"</span><span class="p">,</span> <span class="n">tenant</span><span class="o">.</span><span class="n">x_tenant</span><span class="p">)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+</span></code></pre></div>
+<ul>
+<li>A required field applies to <strong>every</strong> request that passes through the middleware, including
+  the Swagger page. Use defaults for values that are optional anywhere.</li>
+<li>Nothing else is injected: any other parameter after <code>req</code>, including a bare model, fails at
+  startup. <code>RequestBody</code> and <code>Files</code> are endpoint-only, because the body's media type belongs
+  to the endpoint's <code>@consumes</code>.</li>
+<li>The fields are documented on every <a href="../openapi/">OpenAPI</a> operation. Set the class attribute
+  <code>open_api_spec = False</code> for middleware that acts only on some paths.</li>
+<li><code>middleware(self, req)</code> keeps working unchanged.</li>
+</ul>
 <h2 id="registration">Registration<a class="headerlink" href="#registration" title="Permanent link">&para;</a></h2>
-<p>Middleware is discovered in <code>middleware</code> folders (file names containing <code>middleware</code> or <code>mw</code>) or
-registered explicitly before the first request:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">app</span><span class="o">.</span><span class="n">register_middleware</span><span class="p">(</span><span class="n">TimingMiddleware</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<p>Middleware is discovered in <code>middleware</code> and <code>middlewares</code> folders or registered explicitly
+before the first request:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">app</span><span class="o">.</span><span class="n">register_middleware</span><span class="p">(</span><span class="n">TimingMiddleware</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">app</span><span class="o">.</span><span class="n">register_middleware</span><span class="p">(</span><span class="n">RequestIdMiddleware</span><span class="p">,</span> <span class="n">before</span><span class="o">=</span><span class="n">Authentication</span><span class="p">)</span>
 </span></code></pre></div>
 <p>An <a href="../custom-extensions/">extension</a> registers its middleware classes in <code>init()</code>.</p>
 <h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
-<p>Lower order numbers run first (outermost): they enter first and exit last. Built-in middleware
-uses negative orders:</p>
+<p>Lower order numbers run first (outermost): they enter first and exit last. The framework and its
+extensions use orders up to <code>0</code>, so their middleware always sits outside yours:</p>
 <table>
 <thead>
 <tr>
@@ -3284,6 +3471,18 @@ uses negative orders:</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Observability (<a href="../../extensions/telemetry/">telemetry</a>, request records)</td>
+<td><code>-200</code> and below</td>
+</tr>
+<tr>
+<td>Desktop UI API guard (<a href="../../extensions/desktop-ui/">desktop UI</a>)</td>
+<td><code>-110</code></td>
+</tr>
+<tr>
+<td><a href="../../extensions/joltui/">JoltUI</a> component dispatch</td>
+<td><code>-102</code></td>
+</tr>
 <tr>
 <td>CORS</td>
 <td><code>-101</code></td>
@@ -3298,23 +3497,127 @@ uses negative orders:</p>
 </tr>
 </tbody>
 </table>
-<p>Give application middleware distinct positive orders. If an order is taken, the next free number
-is used and a warning is logged.</p>
+<p>These positions depend on each other: CORS answers preflight requests before authentication asks
+for credentials, and authentication runs inside the database session because it loads the user.
+<code>patera.middleware.ORDER_TIERS</code> lists them.</p>
+<ul>
+<li><strong>Application middleware</strong> uses positive orders (<code>@middleware(order=...)</code> rejects <code>0</code> and
+  below). Middleware with the same order run in the order they were registered; nothing is
+  renumbered.</li>
+<li><strong>Framework orders are unique.</strong> Two middleware that claim the same order up to <code>0</code> stop the
+  application when the second one registers, so no extension can silently push another one out of
+  place. An extension that adds middleware claims its own order.</li>
+</ul>
+<h3 id="placing-middleware-among-the-frameworks-layers">Placing middleware among the framework's layers<a class="headerlink" href="#placing-middleware-among-the-frameworks-layers" title="Permanent link">&para;</a></h3>
+<p>A numbered application middleware always runs inside the framework's middleware. To put one
+between framework layers, place it next to a middleware class instead of giving it a number:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">Authentication</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.database.sql.sql_database_manager</span><span class="w"> </span><span class="kn">import</span> <span class="n">SqlDatabaseManagerMiddleware</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nd">@middleware</span><span class="p">(</span><span class="n">before</span><span class="o">=</span><span class="n">Authentication</span><span class="p">)</span>   <span class="c1"># its request ID is set before authentication logs anything</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequestIdMiddleware</span><span class="p">(</span><span class="n">MiddlewareBase</span><span class="p">):</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="o">...</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nd">@middleware</span><span class="p">(</span><span class="n">before</span><span class="o">=</span><span class="n">SqlDatabaseManagerMiddleware</span><span class="p">)</span>   <span class="c1"># rejects before a session is opened</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">class</span><span class="w"> </span><span class="nc">RateLimitMiddleware</span><span class="p">(</span><span class="n">MiddlewareBase</span><span class="p">):</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="o">...</span>
+</span></code></pre></div>
+<ul>
+<li><code>before=X</code> runs the middleware directly before <code>X</code> (as the next outer layer); <code>after=X</code> runs it
+  directly after <code>X</code> (the next inner layer). Give one of <code>order</code>, <code>before</code> and <code>after</code>.</li>
+<li><code>X</code> may be a base class: <code>before=Authentication</code> finds the application's registered subclass of
+  <code>Authentication</code>. A base class with several registered subclasses is an error; name the
+  subclass.</li>
+<li>Several middleware placed next to the same class keep their registration order, and a
+  middleware can be placed next to another relatively placed one.</li>
+<li><code>register_middleware(cls, before=X)</code> and <code>after=X</code> work the same way.</li>
+<li>Placement is resolved when the chain is built, at startup. A class that is not registered by
+  then, or a cycle, raises <code>ValueError</code>.</li>
+</ul>
+<h3 id="seeing-the-chain">Seeing the chain<a class="headerlink" href="#seeing-the-chain" title="Permanent link">&para;</a></h3>
+<p>With <code>DEBUG</code> on (as with <code>patera dev</code>), the application logs the resolved chain at startup,
+outermost first, with each middleware's order and where its position comes from:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Middleware chain (outermost first, shown because DEBUG is on):
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    -200  TelemetryMiddleware           order -200, framework order
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    -101  CORSMiddleware                order -101, framework order
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    -100  SqlDatabaseManagerMiddleware  order -100, framework order
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>          RequestIdMiddleware           before Authentication, @middleware
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>     -99  Authentication                order -99, framework order
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>      10  TimingMiddleware              order 10, @middleware
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>          -&gt; endpoint
+</span></code></pre></div>
+<p>The source is <code>framework order</code> (the class's <code>_order_</code>), <code>@middleware</code> or <code>register_middleware</code>.
+Moving a framework middleware with an explicit order is allowed but logs a warning.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>Middleware can declare a configuration model just like <a href="../dependency-injection/#service-configuration">services</a>:
 <code>MiddlewareBase[App, MyConfig]</code>, available as <code>self.configs</code> and read from the config field named
 after the class (<code>TimingMiddleware</code> → <code>TIMING_MIDDLEWARE</code>). Middleware supports dependency
 injection with <code>Inject[...]</code>.</p>
+<h2 id="which-requests-middleware-sees">Which requests middleware sees<a class="headerlink" href="#which-requests-middleware-sees" title="Permanent link">&para;</a></h2>
+<p>Every HTTP request passes through the middleware chain, including requests no route matched and
+<a href="../static-files/">static files</a>. By default a middleware runs only for requests that matched a
+route and are not static files. Two class attributes opt in to the others:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nd">@middleware</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequestMetrics</span><span class="p">(</span><span class="n">MiddlewareBase</span><span class="p">):</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">run_on_unmatched</span> <span class="o">=</span> <span class="kc">True</span>   <span class="c1"># 404, 405 and trailing-slash redirects</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">run_on_static</span> <span class="o">=</span> <span class="kc">True</span>      <span class="c1"># the static files controller</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">middleware</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">res</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">req</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">req</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="k">return</span> <span class="n">res</span>
+</span></code></pre></div>
+<ul>
+<li><strong>Unmatched requests.</strong> <code>req.route_matched</code> is <code>False</code>, and <code>req.routing_outcome</code> says why:
+  its <code>kind</code> is <code>"not_found"</code>, <code>"method_not_allowed"</code>, <code>"protocol_mismatch"</code> or <code>"redirect"</code>,
+  with the <code>status</code> that is answered. Reading <code>req.route_handler</code> raises <code>RuntimeError</code>.</li>
+<li><strong>Their response is already sent</strong> when <code>await self.next(req)</code> returns: <code>req.response_started</code>
+  is <code>True</code>, and the returned response only carries the status code, so changing it has no
+  effect. To add headers, <a href="#wrapping-the-send-channel">wrap the send channel</a>. A middleware can
+  still answer an unmatched request itself by returning a response without calling <code>next</code>.</li>
+<li><strong>Static files.</strong> <code>req.static_resource</code> is <code>True</code>. Middleware that does not opt in, including
+  <a href="../../extensions/authentication/">authentication</a>, never runs for them: everything in the
+  static folder is public.</li>
+<li>A required <code>Headers[...]</code>, <code>Cookies[...]</code> or <code>QueryParams[...]</code> field applies to every request
+  the middleware runs for: with <code>run_on_unmatched</code>, an unknown path without the header is answered
+  with 422 instead of 404.</li>
+</ul>
+<p><code>req.route_handler</code> is the method a middleware inspects for decorators such as
+<code>@login_required()</code> or <code>@transactional</code>, and <code>req.endpoint</code> is the matched endpoint the
+application calls. They are the same method unless a dispatch middleware selected another handler
+for the request: <a href="../../extensions/joltui/">JoltUI</a> sets <code>req.route_handler</code> to the selected
+component while the <code>JoltuiController</code>'s <code>@dispatcher</code> endpoint still runs. Middleware that reads decorators should use
+<code>req.route_handler</code>; middleware that describes the route (logging, tracing) should use
+<code>req.endpoint</code>. Both raise <code>RuntimeError</code> for unmatched requests.</p>
+<h2 id="wrapping-the-send-channel">Wrapping the send channel<a class="headerlink" href="#wrapping-the-send-channel" title="Permanent link">&para;</a></h2>
+<p><code>req.wrap_send(wrapper)</code> installs <code>wrapper(send)</code> as the request's ASGI send channel. Every message
+of the response passes through it, including error responses and the responses to unmatched
+requests:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">middleware</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add_server_timing</span><span class="p">(</span><span class="n">send</span><span class="p">):</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">timed_send</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>            <span class="k">if</span> <span class="n">message</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"http.response.start"</span><span class="p">:</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>                <span class="n">headers</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">message</span><span class="p">[</span><span class="s2">"headers"</span><span class="p">],</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"server-timing"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"app"</span><span class="p">)]</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>                <span class="n">message</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">message</span><span class="p">,</span> <span class="s2">"headers"</span><span class="p">:</span> <span class="n">headers</span><span class="p">}</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>            <span class="k">await</span> <span class="n">send</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        <span class="k">return</span> <span class="n">timed_send</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">req</span><span class="o">.</span><span class="n">wrap_send</span><span class="p">(</span><span class="n">add_server_timing</span><span class="p">)</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+</span></code></pre></div>
+<p>CORS adds its headers this way. A wrapper also sees when the body ends (the last
+<code>http.response.body</code> message has no <code>more_body</code>), which is when a streamed response is complete.</p>
 <h2 id="what-middleware-does-not-see">What middleware does not see<a class="headerlink" href="#what-middleware-does-not-see" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Routing precedes the middleware chain.</li>
-<li><a href="../static-files/">Static files</a> bypass middleware, so middleware cannot protect static assets.</li>
 <li><a href="../websockets/">WebSockets</a> have a separate path; HTTP middleware is not applied to them.</li>
 <li>Middleware is a singleton: keep per-request values in locals or the
   <a href="../requests/#request-context">request context</a>.</li>
 </ul>
-<p>To observe every completed HTTP response, including static files and routing failures, use a
-<a href="../logging/#request-observers">request observer</a>.</p>
+<p>A <a href="../logging/#request-observers">request observer</a> is the simplest way to record every completed
+HTTP response: a plain callback, called after the response has been sent.</p>
 <p>Exceptions raised in middleware are handled by the <a href="../exception-handling/">exception handlers</a>.</p>
 
 
@@ -3453,7 +3756,8 @@ injection with <code>Inject[...]</code>.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
       
     
   </body>
