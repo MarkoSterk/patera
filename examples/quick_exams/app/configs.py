@@ -27,7 +27,7 @@ class Config(BaseConfig):
     AUTH_COOKIE_NAME: str = "quick_exams_token"
 
     PUBLIC_URL: str = "http://localhost:3000"
-    CLOUDFLARE_TUNNEL_URL: Optional[str] = None
+    CLOUDFLARE_TUNNEL_URL: str | None = None
 
     CORS_ENABLED: bool = False
 
