@@ -26,6 +26,8 @@ for the opening route (relative to `URL_PREFIX`), along with `WIDTH`, `HEIGHT`,
 `MIN_WIDTH`, `MIN_HEIGHT`, and `BACKGROUND_COLOR` for window presentation.
 `DEV_TOOLS=None` follows dev/debug mode. `REMEMBER_GEOMETRY` and `PERSIST_STORAGE`
 retain window geometry and browser storage in the app's user data directory.
+`ALLOW_DOWNLOADS=True` lets the page download files (the window asks where to
+save each one); it is off by default, so downloads are ignored.
 For a Python UI, `patera cli ui:run` also builds and watches frontend sources;
 `desktop:run` alone does not run the UI watcher.
 

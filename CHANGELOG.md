@@ -3,7 +3,19 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
-## Unreleased
+## patera 0.128.1 and extensions 0.18.1 (2026-12-17)
+
+Patch release of core and every extension package (patera-desktop-ui 0.8.1, patera-joltui 0.7.1,
+patera-telemetry 0.3.1).
+
+### Added
+
+- **patera-desktop:** `ALLOW_DOWNLOADS` setting (default `False`). On, the window lets the page
+  download files (links with a `download` attribute, responses sent as attachments) and asks the
+  user where to save each one; until now downloads were always ignored. Set it in code or with
+  `PATERA_DESKTOP__ALLOW_DOWNLOADS=true` in `desktop.env`.
+
+## patera 0.128.0 and extensions 0.18.0 (2026-12-09)
 
 ### Breaking changes
 

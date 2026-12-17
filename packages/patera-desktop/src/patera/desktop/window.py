@@ -258,6 +258,7 @@ def open_window(
     # The dev tools open from the page's context menu ("Inspect"), not by
     # themselves at every start.
     webview.settings["OPEN_DEVTOOLS_IN_DEBUG"] = False
+    webview.settings["ALLOW_DOWNLOADS"] = configs.ALLOW_DOWNLOADS
     webview.start(**start_options(configs, data_folder, dev_tools=dev_tools, icon=icon))
     if tracker is not None:
         save_geometry(geometry_file, tracker.geometry())

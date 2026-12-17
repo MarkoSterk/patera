@@ -58,7 +58,7 @@ class _FakeWebview(types.ModuleType):
         super().__init__("webview")
         self.screens = screens
         self.play = play
-        self.settings = {"OPEN_DEVTOOLS_IN_DEBUG": True}
+        self.settings = {"OPEN_DEVTOOLS_IN_DEBUG": True, "ALLOW_DOWNLOADS": False}
         self.created: dict[str, Any] = {}
         self.started: dict[str, Any] = {}
         self.window = types.SimpleNamespace(
@@ -114,6 +114,7 @@ def test_window_settings_have_sensible_defaults():
     assert (configs.MIN_WIDTH, configs.MIN_HEIGHT) == (480, 360)
     assert configs.REMEMBER_GEOMETRY and configs.PERSIST_STORAGE and configs.TEXT_SELECT
     assert configs.TITLE is None and configs.DEV_TOOLS is None
+    assert configs.ALLOW_DOWNLOADS is False
 
 
 @pytest.mark.parametrize(
@@ -284,6 +285,21 @@ def test_the_window_is_created_from_the_settings(webview, tmp_path):
     assert (tmp_path / "webview").is_dir()
     # The inspector is available, but does not open by itself.
     assert fake.settings["OPEN_DEVTOOLS_IN_DEBUG"] is False
+    assert fake.settings["ALLOW_DOWNLOADS"] is False
+
+
+@pytest.mark.parametrize("allowed", [True, False])
+def test_downloads_follow_the_setting(webview, tmp_path, allowed):
+    fake = webview()
+    fake.settings["ALLOW_DOWNLOADS"] = not allowed
+    window_module.open_window(
+        "Notes",
+        "http://x/",
+        _configs(ALLOW_DOWNLOADS=allowed),
+        tmp_path,
+        dev_tools=False,
+    )
+    assert fake.settings["ALLOW_DOWNLOADS"] is allowed
 
 
 def test_private_storage(webview, tmp_path):

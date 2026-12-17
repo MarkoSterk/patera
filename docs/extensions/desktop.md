@@ -68,6 +68,7 @@ class Config(BaseConfig):
 | `TEXT_SELECT` | `True` | The user can select and copy the page's text. |
 | `ZOOMABLE` | `False` | The user can zoom with Ctrl and +/-. |
 | `PERSIST_STORAGE` | `True` | Keep cookies and local storage between starts (so a signed-in user stays signed in). Off: they are forgotten when the window closes. |
+| `ALLOW_DOWNLOADS` | `False` | The page can download files (links with a `download` attribute, responses sent as attachments); the window asks the user where to save each one. Off: downloads are ignored. |
 | `ICON` | `None` | Icon file relative to the application's folder (`.ico` on Windows, `.icns` on macOS, `.png` on Linux). Linux shows it on the window; Windows and macOS show the executable's icon, which `desktop:spec` takes from this setting. |
 | `DEV_TOOLS` | `None` | The web inspector, from the page's context menu ("Inspect"). Not set: on for `desktop:run` in dev mode and when `DEBUG` is on. |
 | `GUI` | `None` | pywebview's toolkit, for example `"qt"` or `"gtk"` on Linux. |

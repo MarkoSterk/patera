@@ -126,6 +126,14 @@ class DesktopConfig(BaseModel):
             "example every start signs the user out."
         ),
     )
+    ALLOW_DOWNLOADS: bool = Field(
+        False,
+        description=(
+            "The page can download files (links with a download attribute, "
+            "responses sent as attachments): the window asks the user where "
+            "to save each one. Off: downloads are ignored."
+        ),
+    )
     ICON: Optional[str] = Field(
         None,
         description=(
