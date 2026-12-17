@@ -3450,6 +3450,11 @@ would, on <code>127.0.0.1</code> and the application's <code>PORT</code> setting
 <td>Keep cookies and local storage between starts (so a signed-in user stays signed in). Off: they are forgotten when the window closes.</td>
 </tr>
 <tr>
+<td><code>ALLOW_DOWNLOADS</code></td>
+<td><code>False</code></td>
+<td>The page can download files (links with a <code>download</code> attribute, responses sent as attachments); the window asks the user where to save each one. Off: downloads are ignored.</td>
+</tr>
+<tr>
 <td><code>ICON</code></td>
 <td><code>None</code></td>
 <td>Icon file relative to the application's folder (<code>.ico</code> on Windows, <code>.icns</code> on macOS, <code>.png</code> on Linux). Linux shows it on the window; Windows and macOS show the executable's icon, which <code>desktop:spec</code> takes from this setting.</td>
