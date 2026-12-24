@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/patera_logo.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
@@ -697,6 +697,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#packaged-applications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Packaged applications
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#controlling-discovery" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -715,6 +726,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Seeing what was discovered">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-no-controllers-are-registered-warning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The "No controllers are registered" warning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2194,6 +2222,8 @@
       
         
       
+        
+      
     
     
     
@@ -2316,6 +2346,33 @@
     
   
   Desktop UI runtime
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extensions/mobile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mobile applications
 
     
   </span>
@@ -3075,6 +3132,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#packaged-applications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Packaged applications
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#controlling-discovery" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3093,6 +3161,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Seeing what was discovered">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-no-controllers-are-registered-warning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The "No controllers are registered" warning
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3283,6 +3368,13 @@ the discovery folders.</p>
 <p>Only the component kinds above are discovered. Services, database models and other modules
 are used through imports and <a href="../../guide/dependency-injection/">dependency injection</a>.</p>
 </div>
+<h2 id="packaged-applications">Packaged applications<a class="headerlink" href="#packaged-applications" title="Permanent link">&para;</a></h2>
+<p>Patera looks for <code>.py</code> files. For a discovery folder without any, it asks Python's import system for
+the modules instead, so discovery also works in an Android app, whose modules stay inside the APK,
+and in a package that contains only compiled <code>.pyc</code> files.</p>
+<p>There, a folder <em>inside</em> a discovery folder (<code>api/v1/</code>) is found only when it has an <code>__init__.py</code>;
+without one its modules are silently left out. The discovery folder itself (<code>api/</code>) does not need
+one.</p>
 <h2 id="controlling-discovery">Controlling discovery<a class="headerlink" href="#controlling-discovery" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Add folders with the <code>CONTROLLER_FOLDERS</code>, <code>CLI_CONTROLLER_FOLDERS</code>,
@@ -3334,6 +3426,11 @@ skipped. A configured folder that does not exist is reported too, so a typo in
 </span></code></pre></div>
 <p>A "no <code>@path</code>" entry is expected for a base class that other controllers extend; for any other
 class it usually means a missing decorator.</p>
+<h3 id="the-no-controllers-are-registered-warning">The "No controllers are registered" warning<a class="headerlink" href="#the-no-controllers-are-registered-warning" title="Permanent link">&para;</a></h3>
+<p>An application that has no controllers when startup ends logs one warning, with or without
+<code>DEBUG</code>. It names the folders searched and the classes skipped. Controllers found by discovery,
+registered with <code>register_controller(...)</code> or registered by an extension all count, and so do static
+pages (<code>USE_STATIC_PAGES</code>). CLI commands do not log it.</p>
 <h2 id="application-package-name">Application package name<a class="headerlink" href="#application-package-name" title="Permanent link">&para;</a></h2>
 <p>The application package is called <code>app</code> by default. If yours has another name, set the
 <code>APP_PACKAGE</code> option and the <code>PATERA_APP_PACKAGE</code> environment variable for the <code>patera</code>
@@ -3475,7 +3572,7 @@ command (see <a href="../running/">Running the application</a>).</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
       
       
     
