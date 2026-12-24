@@ -219,6 +219,7 @@ min_os_version = "26"
 build_gradle_extra_content = "// mine"
 [briefcase.iOS]
 info.UIRequiresFullScreen = true
+info.NSMicrophoneUsageDescription = "To record a note."
 """
     )
     read = {}
@@ -243,7 +244,11 @@ info.UIRequiresFullScreen = true
     assert "microphone" not in android["permission"]
     # Without a reason, iOS ends an app that takes a video for a file input.
     assert ios["permission"]["microphone"]
-    assert ios["info"] == {"UIRequiresFullScreen": True}
+    # Briefcase prefers a text given for iOS alone.
+    assert ios["info"] == {
+        "UIRequiresFullScreen": True,
+        "NSMicrophoneUsageDescription": "To record a note.",
+    }
 
 
 @pytest.mark.parametrize("version", ["1.2.0rc1", "2026.12.24.1"])

@@ -13,7 +13,8 @@ contain breaking changes; they are listed first in each release.
   `Mobile` extension adds the CLI commands `mobile:config`, `mobile:env`, `mobile:check`,
   `mobile:run` and `mobile:package`. Only the app's own web view can reach the application, and
   settings come from `mobile.env` instead of `.env`. The packaged files are not signed. Tested on
-  Android 15 and 17 emulators and an iOS 27.3 simulator so far, not on real phones. See the
+  Android 15 and 17 emulators, an iOS 27.3 simulator and an iPhone 12 with iOS 27.2.1 so far, not on
+  real Android phones or through the stores. See the
   [Mobile applications](docs/extensions/mobile.md) page.
 - **Core:** an application that has no controllers when startup ends logs a warning with the folders
   searched and the classes skipped, instead of silently answering 404. Controllers registered by

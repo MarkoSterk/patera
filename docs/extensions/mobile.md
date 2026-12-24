@@ -144,7 +144,18 @@ says so.
   pages open in the same view.
 - **Back** on Android goes to the previous page, and leaves the app on the first one. iOS has the
   swipe from the left edge.
-- `alert`, `confirm`, `prompt` and `<input type="file">` work.
+- `alert`, `confirm`, `prompt` and `<input type="file">` work. On iOS a file input also offers to
+  take a photo or video. The phone then asks once for the camera, and for the microphone with a
+  video, and shows a reason in English: "To take a photo or video when you choose a file." and "To
+  record sound with a video when you choose a file." Write your own in `mobile.toml`, in your users'
+  language. Under `[permissions]` they would add the permissions to the Android app too, which does
+  not need them for this. Choosing an existing photo needs no permission.
+
+    ```toml
+    [briefcase.iOS]
+    info.NSCameraUsageDescription = "To add a photo to your note."
+    info.NSMicrophoneUsageDescription = "To record sound with a video for your note."
+    ```
 
 Make the pages for a small screen: a `<meta name="viewport" content="width=device-width">`,
 `100dvh` rather than `100vh`, and targets large enough for a finger.
@@ -168,13 +179,14 @@ Everything under `build/mobile/` is made again from your files: change `mobile.t
 ## Limits
 
 - Python 3.13 only, Android 7 (API 24) and iOS 17 or newer.
-- Tested on Android 15 and 17 emulators (17 with 16 KB memory pages) and an iOS 27.3 simulator so
-  far, not on real phones or other versions.
+- Tested on Android 15 and 17 emulators (17 with 16 KB memory pages), an iOS 27.3 simulator and one
+  real phone, an iPhone 12 with iOS 27.2.1 (an app signed for development). Not tested on real
+  Android phones, on other versions, or with an upload to a store.
 - [Desktop UI](desktop-ui/index.md) pages are not supported.
 - Tasks of the [task manager](taskmanager.md) run only while the app does; phones have no service
   for them.
 - Android ignores downloads. Pages that use the camera, microphone or location themselves
   (`getUserMedia`, `geolocation`) are not supported. On Android a file input opens the file picker, not
-  the camera; on iOS it offers the camera too, with a reason that `[permissions]` can change.
+  the camera.
 - PostgreSQL and MySQL drivers and `cryptography` have no phone builds that patera-mobile is tested
   with; use SQLite in the app, and an HTTP API for shared data.
