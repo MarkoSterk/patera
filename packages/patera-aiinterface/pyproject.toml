@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.28.1",
-    "patera>=0.121",
+    "patera>=0.128",
     "patera-database>=0.13.6",
 ]
 

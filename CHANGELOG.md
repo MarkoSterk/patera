@@ -3,6 +3,16 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Fixed
+
+- **All extensions:** every extension package now requires the same core, `patera>=0.128`. Since
+  0.18.0, patera-database, patera-email, patera-migrate and patera-aiinterface need
+  `patera.service`, which older cores do not have, but still declared `patera>=0.121`: upgrading
+  only the extensions could install a combination that failed on import with
+  `ModuleNotFoundError: No module named 'patera.service'`.
+
 ## patera 0.128.1 and extensions 0.18.1 (2026-12-17)
 
 Patch release of core and every extension package (patera-desktop-ui 0.8.1, patera-joltui 0.7.1,

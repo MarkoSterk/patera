@@ -1,6 +1,7 @@
 # patera-joltui
 
 Install `patera-joltui` (or `patera[joltui]`) and import from `patera.joltui`.
+Requires Python 3.13 or newer and `patera>=0.128`.
 
 ```python
 from html import escape

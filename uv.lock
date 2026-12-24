@@ -2309,6 +2309,7 @@ source = { editable = "packages/patera-desktop-ui" }
 dependencies = [
     { name = "jinja2" },
     { name = "markupsafe" },
+    { name = "patera" },
     { name = "patera-desktop" },
 ]
 
@@ -2316,6 +2317,7 @@ dependencies = [
 requires-dist = [
     { name = "jinja2", specifier = ">=3.1.6,<4" },
     { name = "markupsafe", specifier = ">=3.0,<4" },
+    { name = "patera", editable = "." },
     { name = "patera-desktop", editable = "packages/patera-desktop" },
 ]
 

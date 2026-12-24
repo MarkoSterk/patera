@@ -25,7 +25,7 @@ classifiers = [
     "Topic :: Database",
 ]
 dependencies = [
-    "patera>=0.121",
+    "patera>=0.128",
     "patera-database>=0.11",
     # Migration file naming adapts pyway internals (see MigrationNaming).
     "pyway>=0.3.32,<0.4",

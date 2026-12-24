@@ -29,7 +29,7 @@ classifiers = [
 dependencies = [
     "bcrypt>=5.0.0",
     "cryptography>=46.0.5",
-    "patera>=0.121",
+    "patera>=0.128",
     "pyjwt>=2.12.1",
 ]
 

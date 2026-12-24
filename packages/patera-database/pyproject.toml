@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Database",
 ]
 dependencies = [
-    "patera>=0.121",
+    "patera>=0.128",
     "sqlalchemy[asyncio]>=2.0",
     "aiosqlite>=0.20",
 ]

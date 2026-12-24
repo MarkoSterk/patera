@@ -30,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
     "opentelemetry-api>=1.39",
-    "patera>=0.126.0",
+    "patera>=0.128",
 ]
 
 [project.optional-dependencies]

@@ -10,7 +10,7 @@ pip install patera-auth
 uv add "patera[auth]"
 ```
 
-Requires Python 3.13 or newer and `patera>=0.121`.
+Requires Python 3.13 or newer and `patera>=0.128`.
 
 ## Usage
 

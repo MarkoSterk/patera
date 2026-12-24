@@ -26,7 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "cachetools>=7.0.5",
-    "patera>=0.121",
+    "patera>=0.128",
 ]
 
 [project.optional-dependencies]

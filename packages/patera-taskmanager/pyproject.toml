@@ -28,7 +28,7 @@ classifiers = [
 dependencies = [
     # APScheduler 4 is a rewrite with a different API.
     "apscheduler>=3.11.2,<4",
-    "patera>=0.121",
+    "patera>=0.128",
 ]
 
 [project.urls]
