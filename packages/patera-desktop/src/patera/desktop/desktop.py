@@ -20,13 +20,12 @@ with, for editing.
 
 from __future__ import annotations
 
+import multiprocessing
 import os
-import re
 import signal
 import socket
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, Optional, Self, TypeVar
@@ -37,12 +36,21 @@ import psutil
 
 from patera.base_extension import BaseExtension
 from patera.cli import CLIController, cli_controller, command
-from patera.utilities import uvicorn_ws_protocol
+from patera.embedded import BackgroundServer, prepare_program
+from patera.embedded.folders import (
+    HOST,
+    PORT_FILE_NAME,
+    SETTINGS_FILE_NAME,
+    free_port,
+    installation_port,
+    port_is_free,
+    settings_file,
+    user_data_dir,
+)
 
 from .envfile import (
     DEFAULT_ENV_FILE,
     bundled_env_file,
-    ensure_secret_key,
     load_program_env,
     program_app_name,
 )
@@ -52,20 +60,32 @@ from .window import open_window
 if TYPE_CHECKING:
     from patera import Patera
 
+__all__ = [
+    "HOST",
+    "PORT_FILE_NAME",
+    "SETTINGS_FILE_NAME",
+    "Desktop",
+    "DesktopCLIController",
+    "DesktopConfig",
+    "free_port",
+    "icon_path",
+    "index_url",
+    "installation_port",
+    "port_is_free",
+    "run_in_window",
+    "settings_file",
+    "show_window",
+    "user_data_dir",
+]
+
 AppT = TypeVar("AppT", bound="Patera[Any]", default="Patera[Any]")
 
-#: The application only listens on this computer.
-HOST = "127.0.0.1"
 #: Seconds to wait for the application to answer.
 STARTUP_TIMEOUT = 60.0
 #: Seconds the application gets to shut down before it is killed.
 SHUTDOWN_TIMEOUT = 10.0
 #: Output folder of ``desktop:package``, relative to the project folder.
 DEFAULT_PACKAGE_FOLDER = "dist/desktop"
-#: File in the user's data folder with the settings of one installation.
-SETTINGS_FILE_NAME = "settings.env"
-#: File in the user's data folder with the port the program listened on.
-PORT_FILE_NAME = "port"
 
 
 class DesktopConfig(BaseModel):
@@ -434,98 +454,6 @@ def icon_path(app: Any, configs: Optional[DesktopConfig] = None) -> Optional[Pat
     return path if path.is_absolute() else Path(app.root_path) / path
 
 
-def free_port() -> int:
-    """A port on HOST that nothing listens on right now."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind((HOST, 0))
-        return int(sock.getsockname()[1])
-
-
-def port_is_free(port: int) -> bool:
-    """Whether the server can listen on ``port`` now."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        if sys.platform != "win32":
-            # As uvicorn does: a port whose last connections are still in
-            # TIME_WAIT, as after the previous start, can be used again. (On
-            # Windows the option would allow taking a port in use.)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            sock.bind((HOST, port))
-        except OSError:
-            return False
-        return True
-
-
-def installation_port(app_name: str) -> int:
-    """
-    The port a packaged application listens on: the one it used last time,
-    when it is still free, otherwise a free one, kept for the next start.
-
-    The page's origin, http://127.0.0.1:<port>, then stays the same, and with
-    it the page's local storage, which browsers keep per origin (port
-    included). Cookies do not depend on the port.
-    """
-    path = user_data_dir(app_name) / PORT_FILE_NAME
-    try:
-        port = int(path.read_text(encoding="utf-8").strip())
-    except (OSError, ValueError):
-        port = 0
-    if 1024 <= port <= 65535 and port_is_free(port):
-        return port
-    port = free_port()
-    try:
-        path.write_text(str(port), encoding="utf-8")
-    except OSError:
-        pass
-    return port
-
-
-_UNSAFE_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
-
-
-def user_data_dir(app_name: str) -> Path:
-    """
-    The folder where an installed application keeps its data (logs, a
-    SQLite database, ...), created if needed:
-
-    - Windows: %APPDATA%\\<app name>
-    - macOS and iOS: ~/Library/Application Support/<app name> (on iOS, in the
-      app's sandbox)
-    - Android: $HOME/<app name>, the app's internal storage
-    - Linux: $XDG_DATA_HOME/<app name>, by default ~/.local/share/<app name>
-
-    A packaged application's own folder may not be writable (Program Files)
-    and is replaced by every update, so data belongs here.
-    """
-    if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
-    elif sys.platform in ("darwin", "ios"):
-        base = Path.home() / "Library" / "Application Support"
-    elif sys.platform == "android":
-        # Embedded Python (Chaquopy, which Briefcase uses) sets HOME to the
-        # app's private internal storage; files there stay until uninstall.
-        base = Path.home()
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    name = _UNSAFE_NAME.sub("_", app_name).strip(" .") or "Patera app"
-    folder = base / name
-    folder.mkdir(parents=True, exist_ok=True)
-    return folder
-
-
-def settings_file(app_name: str) -> Path:
-    """
-    The settings file of an installed application:
-    ``user_data_dir(app_name) / "settings.env"``. ``run_in_window`` loads it
-    before the application starts, like ``.env`` during development, so it
-    holds what differs per user or installation. The file uses the same
-    names as environment variables (``PATERA_...``); real environment
-    variables win over it. The application may create or edit it, for
-    example from a settings page; changes apply at the next start.
-    """
-    return user_data_dir(app_name) / SETTINGS_FILE_NAME
-
-
 def _ensure_streams() -> None:
     """
     A windowed (console-less) executable has no standard output or error;
@@ -555,57 +483,26 @@ def run_in_window(app_class: "type[Patera[Any]]") -> None:
     (frozen) application, the log files go to user_data_dir() unless
     PATERA_LOG_FILES__PATH names another file.
     """
-    import uvicorn
-
+    # A frozen program is its own Python: multiprocessing (used by the log
+    # queue) starts its helper processes by running the program again. This
+    # call runs the helper and exits there, instead of opening another window.
+    multiprocessing.freeze_support()
     _ensure_streams()
-    config_class = app_class._app_configs["configs"]  # type: ignore[attr-defined]
-    env_file = bundled_env_file()
-    app_name = program_app_name(config_class, env_file)
-    installation_settings = settings_file(app_name)
-    load_program_env(
-        config_class, env_file, user_data_dir(app_name), installation_settings
+    program = prepare_program(
+        app_class,
+        bundled_env_file(),
+        log_to_data_folder=bool(getattr(sys, "frozen", False)),
     )
-    ensure_secret_key(config_class, installation_settings)
-    os.environ.setdefault("PATERA_DEBUG", "0")
-    if getattr(sys, "frozen", False):
-        os.environ.setdefault(
-            "PATERA_LOG_FILES__PATH",
-            str(user_data_dir(app_name) / "logs" / "patera.jsonl"),
-        )
-
-    port = installation_port(app_name)
-    # The settings then report the address the application really uses.
-    os.environ["PATERA_HOST"] = HOST
-    os.environ["PATERA_PORT"] = str(port)
     application = app_class()
-    server = uvicorn.Server(
-        uvicorn.Config(
-            application,
-            host=HOST,
-            port=port,
-            lifespan="on",
-            ws=uvicorn_ws_protocol(),
-            log_config=None,
-            access_log=False,
-        )
+    server = BackgroundServer(
+        application, program.port, thread_name="patera-desktop-server"
     )
-    thread = threading.Thread(
-        target=server.run, name="patera-desktop-server", daemon=True
-    )
-    thread.start()
     try:
-        deadline = time.monotonic() + STARTUP_TIMEOUT
-        while not server.started:
-            if not thread.is_alive():
-                raise RuntimeError("The application stopped while starting.")
-            if time.monotonic() > deadline:
-                raise RuntimeError(
-                    f"The application did not start within {STARTUP_TIMEOUT:g} seconds."
-                )
-            time.sleep(0.05)
+        server.start(STARTUP_TIMEOUT)
         setting = _desktop_configs(application).DEV_TOOLS
         dev_tools = bool(application.configs.DEBUG) if setting is None else setting
-        show_window(application, index_url(application, port), dev_tools=dev_tools)
+        show_window(
+            application, index_url(application, program.port), dev_tools=dev_tools
+        )
     finally:
-        server.should_exit = True
-        thread.join(timeout=SHUTDOWN_TIMEOUT)
+        server.stop(SHUTDOWN_TIMEOUT)

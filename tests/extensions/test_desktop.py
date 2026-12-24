@@ -278,6 +278,24 @@ class FailingApp(App):
         desktop_module.run_in_window(app_class)
 
 
+def test_run_in_window_first_handles_multiprocessing_helpers(
+    make_app, window_env, tmp_path
+):
+    # In a frozen program, multiprocessing runs the program again for its
+    # helpers; PyInstaller's freeze_support() runs the helper and exits.
+    app_class = _app_class(make_app, window_env, tmp_path)
+
+    def helper() -> None:
+        raise SystemExit(0)
+
+    window_env.setattr("multiprocessing.freeze_support", helper)
+    window_env.setattr(
+        desktop_module, "prepare_program", lambda *a, **k: pytest.fail("started")
+    )
+    with pytest.raises(SystemExit):
+        desktop_module.run_in_window(app_class)
+
+
 def test_user_data_dir_per_platform(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
@@ -553,17 +571,13 @@ def test_the_pyinstaller_hook_names_every_patera_folder():
 
 def test_run_in_window_loads_the_installation_settings(make_app, window_env, tmp_path):
     app_class = _app_class(make_app, window_env, tmp_path)
-    window_env.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    data_folder = tmp_path / "share" / "Patera app"
-    data_folder.mkdir(parents=True)
-    window_env.setattr(desktop_module, "user_data_dir", lambda name: data_folder)
     for name in ("PATERA_GREETING", "PATERA_THEME"):
         window_env.setenv(name, "")
         window_env.delenv(name)
     window_env.setenv("PATERA_THEME", "from the environment")
 
     settings = desktop_module.settings_file("Patera app")
-    assert settings == tmp_path / "share" / "Patera app" / "settings.env"
+    assert settings == desktop_module.user_data_dir("Patera app") / "settings.env"
     settings.write_text(
         "PATERA_DEBUG=1\nPATERA_GREETING=from the file\nPATERA_THEME=from the file\n"
     )
@@ -589,10 +603,6 @@ def test_run_in_window_loads_the_installation_settings(make_app, window_env, tmp
 
 def test_run_in_window_works_without_a_settings_file(make_app, window_env, tmp_path):
     app_class = _app_class(make_app, window_env, tmp_path)
-    window_env.setenv("XDG_DATA_HOME", str(tmp_path / "empty"))
-    data_folder = tmp_path / "empty" / "Patera app"
-    data_folder.mkdir(parents=True)
-    window_env.setattr(desktop_module, "user_data_dir", lambda name: data_folder)
     window_env.setattr(desktop_module, "show_window", lambda app, url, dev_tools: None)
     desktop_module.run_in_window(app_class)
     assert os.environ["PATERA_DEBUG"] == "0"

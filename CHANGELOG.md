@@ -13,14 +13,25 @@ contain breaking changes; they are listed first in each release.
 
 ### Changed
 
+- **Core and patera-desktop:** the code that a mobile extension needs as well moved from
+  patera-desktop to a new core module, `patera.embedded`: the user's data folder, the installation's
+  port, the program's settings file, running uvicorn on a background thread, and choosing which files
+  go into a program. Everything can still be imported from `patera.desktop`, and existing spec files
+  keep working. Uvicorn stays a dependency of the extensions, not of the core.
 - **patera-auth:** no longer depends on `cryptography`, which has no builds for Android and iOS with
   Python 3.13. Signed cookie values are now signed with Python's own `hmac` module; the format and
   the signatures are identical, so cookies signed by earlier versions stay valid, and the other way
-  round. Upgrade: an application that uses `cryptography` itself, for example for RS256 or ES256
+  round. A signature is only accepted exactly as it was written: other base64 spellings of the same
+  bytes (missing or added padding, characters that decoders ignore) are rejected on every Python
+  version. Upgrade: an application that uses `cryptography` itself, for example for RS256 or ES256
   tokens through PyJWT, must now list it as its own dependency (`cryptography` or `pyjwt[crypto]`).
 
 ### Fixed
 
+- **patera-desktop:** a packaged program on macOS, and on Linux with Python 3.14, started copies of
+  itself without end while the log queue was on (`ENQUEUE`, the default). `run_in_window` now calls
+  `multiprocessing.freeze_support()` first. Build the program again to get the fix; the spec file does
+  not change.
 - **All extensions:** every extension package now requires the same core, `patera>=0.128`. Since
   0.18.0, patera-database, patera-email, patera-migrate and patera-aiinterface need
   `patera.service`, which older cores do not have, but still declared `patera>=0.121`: upgrading
