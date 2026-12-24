@@ -1,6 +1,6 @@
 [project]
 name = "patera-telemetry"
-version = "0.3.3"
+version = "0.19.0"
 description = "OpenTelemetry tracing, metrics and log correlation for Patera"
 readme = "README.md"
 license = "MIT"
@@ -30,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
     "opentelemetry-api>=1.39",
-    "patera>=0.128",
+    "patera>=0.129",
 ]
 
 [project.optional-dependencies]

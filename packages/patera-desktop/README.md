@@ -13,7 +13,7 @@ pip install "patera-desktop[pyinstaller]"   # to package the application
 uv add "patera-desktop[pyinstaller]"
 ```
 
-Requires Python 3.13 or newer and `patera>=0.128`.
+Requires Python 3.13 or newer and `patera>=0.129`.
 
 For Python-authored browser pages and components, install the optional
 `patera-desktop-ui` package and register `DesktopUI` alongside `Desktop`.

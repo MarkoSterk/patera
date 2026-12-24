@@ -12,7 +12,7 @@ pip install patera-aiinterface
 pip install "patera-aiinterface[augmentation]"
 ```
 
-Requires Python 3.13 or newer and `patera>=0.128`.
+Requires Python 3.13 or newer and `patera>=0.129`.
 
 ## Usage
 

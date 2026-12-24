@@ -1,6 +1,6 @@
 [project]
 name = "patera-apiinterface"
-version = "0.18.3"
+version = "0.19.0"
 description = "Declarative async HTTP clients for external APIs in Patera applications"
 readme = "README.md"
 license = "MIT"
@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.28.1",
-    "patera>=0.128",
+    "patera>=0.129",
 ]
 
 [project.urls]

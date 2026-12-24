@@ -14,7 +14,7 @@ uv add "patera[telemetry]"
 Extras: `sdk` (SDK and OTLP/HTTP exporter), `grpc` (OTLP/gRPC exporter), `sqlalchemy`,
 `httpx`, `redis` (instrumentations), and `all` (everything except `grpc`).
 
-Requires Python 3.13 or newer and `patera>=0.128`.
+Requires Python 3.13 or newer and `patera>=0.129`.
 
 ## Usage
 

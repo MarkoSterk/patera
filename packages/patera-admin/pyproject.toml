@@ -1,6 +1,6 @@
 [project]
 name = "patera-admin"
-version = "0.18.3"
+version = "0.19.0"
 description = "Admin dashboard for Patera applications: logs, databases, files, e-mail and task managers"
 readme = "README.md"
 license = "MIT"
@@ -25,7 +25,7 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
-    "patera>=0.128",
+    "patera>=0.129",
     "patera-auth>=0.11",
     "markupsafe>=3.0",
 ]

@@ -3,11 +3,14 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
-## Unreleased
+## patera 0.129.0 and extensions 0.19.0 (2026-12-24)
+
+Every extension package now has the same version, 0.19.0, including patera-desktop-ui (0.8.3 before),
+patera-joltui (0.7.3), patera-telemetry (0.3.3) and the new patera-mobile.
 
 ### Added
 
-- **patera-mobile 0.1.0 (new package, experimental):** Android and iOS apps from a Patera
+- **patera-mobile (new package, experimental):** Android and iOS apps from a Patera
   application (`patera[mobile]`). The application runs on the phone itself and a web view shows its
   pages, so the app needs no server and works offline; Briefcase builds it, with Python 3.13. The
   `Mobile` extension adds the CLI commands `mobile:config`, `mobile:env`, `mobile:check`,
@@ -41,11 +44,12 @@ contain breaking changes; they are listed first in each release.
   itself without end while the log queue was on (`ENQUEUE`, the default). `run_in_window` now calls
   `multiprocessing.freeze_support()` first. Build the program again to get the fix; the spec file does
   not change.
-- **All extensions:** every extension package now requires the same core, `patera>=0.128`. Since
-  0.18.0, patera-database, patera-email, patera-migrate and patera-aiinterface need
-  `patera.service`, which older cores do not have, but still declared `patera>=0.121`: upgrading
-  only the extensions could install a combination that failed on import with
-  `ModuleNotFoundError: No module named 'patera.service'`.
+- **All extensions:** every extension package now requires the same core, `patera>=0.129`, so the
+  core and the extensions are upgraded together. patera-desktop and patera-mobile need the new
+  `patera.embedded`. Since 0.18.0, patera-database, patera-email, patera-migrate and
+  patera-aiinterface also need `patera.service`, which cores before 0.128 do not have, but still
+  declared `patera>=0.121`: upgrading only the extensions could install a combination that failed on
+  import with `ModuleNotFoundError: No module named 'patera.service'`.
 - **Core:** an application with the default logging settings starts on Android and iOS.
   `DEFAULT_LOGGER.ENQUEUE` and `LOG_FILES.ENQUEUE` now default to `False` there, since the queue
   needs `multiprocessing` locks, which phones lack; the default stays `True` everywhere else. When

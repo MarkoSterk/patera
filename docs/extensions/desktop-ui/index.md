@@ -11,7 +11,7 @@ in Python, using a locally bundled [PyScript](https://pyscript.net) / Pyodide in
 uv add "patera[desktop-ui]"
 ```
 
-It requires `patera>=0.128`, and `patera-desktop>=0.11.2` for namespace and packaging
+It requires `patera>=0.129`, and `patera-desktop>=0.11.2` for namespace and packaging
 integration.
 
 The backend stays native Python. Browser controllers, components and models run in a separate

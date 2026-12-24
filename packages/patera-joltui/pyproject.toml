@@ -1,6 +1,6 @@
 [project]
 name = "patera-joltui"
-version = "0.7.3"
+version = "0.19.0"
 description = "JoltUI server component integration for Patera"
 readme = "README.md"
 license = "MIT"
@@ -17,7 +17,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
-dependencies = ["patera>=0.128"]
+dependencies = ["patera>=0.129"]
 
 [project.urls]
 Homepage = "https://github.com/MarkoSterk/Patera"

@@ -10,7 +10,7 @@ pip install patera-database
 uv add "patera[database]"
 ```
 
-Requires Python 3.13 or newer and `patera>=0.128`.
+Requires Python 3.13 or newer and `patera>=0.129`.
 
 ## Usage
 

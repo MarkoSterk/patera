@@ -42,7 +42,7 @@ SQL, migrations, e-mail, task manager, JoltUI and telemetry (instrumentation onl
 OpenTelemetry SDK is `patera-telemetry[sdk]`). It does not install the experimental packages
 or optional backends such as `caching-redis` and `caching-sqlite`.
 
-Each extension package requires Python 3.13 or newer and a compatible `patera` core (`>=0.128`).
+Each extension package requires Python 3.13 or newer and a compatible `patera` core (`>=0.129`).
 
 ## Writing your own
 

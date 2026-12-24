@@ -1,6 +1,6 @@
 [project]
 name = "patera-migrate"
-version = "0.18.3"
+version = "0.19.0"
 description = "SQL migrations for Patera databases, based on pyway"
 readme = "README.md"
 license = "MIT"
@@ -25,7 +25,7 @@ classifiers = [
     "Topic :: Database",
 ]
 dependencies = [
-    "patera>=0.128",
+    "patera>=0.129",
     "patera-database>=0.11",
     # Migration file naming adapts pyway internals (see MigrationNaming).
     "pyway>=0.3.32,<0.4",

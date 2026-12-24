@@ -2,7 +2,7 @@
 
 Experimental Python UI for `patera-desktop`, using a locally bundled PyScript /
 Pyodide interpreter. Install with `pip install patera-desktop-ui`.
-Requires Python 3.13 or newer, `patera>=0.128`, and `patera-desktop>=0.11.2` for
+Requires Python 3.13 or newer, `patera>=0.129`, and `patera-desktop>=0.11.2` for
 namespace and packaging integration.
 
 The backend stays native Python. Browser controllers, components and models run
