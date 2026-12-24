@@ -311,6 +311,13 @@ def test_signed_cookies_match_those_of_earlier_versions(
         "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEecA",  # one byte too long
         "h1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec=",  # first byte changed
         "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEeg=",  # last byte changed
+        # Other spellings of the right bytes, which decoders accept or not
+        # depending on the Python version (as the missing padding above):
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec==",  # padding added
+        "g1UC9!7rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec=",  # ignored character
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec=\n",  # ignored line break
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEed=",  # unused bits changed
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec\ud800",  # not encodable
     ],
 )
 def test_invalid_cookie_signatures_are_rejected(signature):

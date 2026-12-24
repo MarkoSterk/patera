@@ -73,13 +73,20 @@ class AuthUtils:
         ).digest()
 
     @staticmethod
+    def _encoded_signature(message: str, secret_key: str) -> bytes:
+        return base64.urlsafe_b64encode(AuthUtils._sign(message, secret_key))
+
+    @staticmethod
     def _verify(message: str, signature: str, secret_key: str) -> bool:
+        # The encoded texts are compared: decoding the given one would accept
+        # other spellings of the same bytes, and which ones depends on the
+        # Python version (3.15 no longer requires the padding).
         try:
-            signature_bytes = base64.urlsafe_b64decode(signature)
-            expected = AuthUtils._sign(message, secret_key)
-        except ValueError:  # not base64 (binascii.Error), or not encodable
+            given = signature.encode("utf-8")
+            expected = AuthUtils._encoded_signature(message, secret_key)
+        except UnicodeEncodeError:
             return False
-        return hmac.compare_digest(expected, signature_bytes)
+        return hmac.compare_digest(expected, given)
 
     @staticmethod
     def create_signed_cookie_value(value: str | int, secret_key: str) -> str:
@@ -95,9 +102,8 @@ class AuthUtils:
         """
         value = f"{value}"
         timestamp = str(int(time.time()))
-        signature = AuthUtils._sign(f"{value}|{timestamp}", secret_key)
-        encoded = base64.urlsafe_b64encode(signature).decode("utf-8")
-        return f"{value}|{timestamp}|{encoded}"
+        signature = AuthUtils._encoded_signature(f"{value}|{timestamp}", secret_key)
+        return f"{value}|{timestamp}|{signature.decode('ascii')}"
 
     @staticmethod
     def decode_signed_cookie(
