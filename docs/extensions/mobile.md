@@ -168,8 +168,8 @@ Everything under `build/mobile/` is made again from your files: change `mobile.t
 ## Limits
 
 - Python 3.13 only, Android 7 (API 24) and iOS 17 or newer.
-- Tested on an Android 15 emulator and an iOS 27.3 simulator so far, not on real phones or other
-  versions.
+- Tested on Android 15 and 17 emulators (17 with 16 KB memory pages) and an iOS 27.3 simulator so
+  far, not on real phones or other versions.
 - [Desktop UI](desktop-ui/index.md) pages are not supported.
 - Tasks of the [task manager](taskmanager.md) run only while the app does; phones have no service
   for them.

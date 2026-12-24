@@ -8,6 +8,7 @@ from android.content import Intent
 from android.graphics import Color
 from android.net import Uri
 from android.webkit import CookieManager, WebView
+from androidx.core.graphics import Insets
 from androidx.core.view import (
     OnApplyWindowInsetsListener,
     ViewCompat,
@@ -48,7 +49,12 @@ class _Insets(dynamic_proxy(OnApplyWindowInsetsListener)):  # type: ignore[misc]
 
     def onApplyWindowInsets(self, view: Any, insets: Any) -> Any:
         self.changed()
-        return insets
+        # Newer web views make room for the keyboard themselves, on top of the
+        # room made here: they must not hear of it.
+        keyboard = WindowInsetsCompat.Type.ime()
+        return (
+            WindowInsetsCompat.Builder(insets).setInsets(keyboard, Insets.NONE).build()
+        )
 
 
 def _keep_above_keyboard(decor: Any, container: Any) -> None:
