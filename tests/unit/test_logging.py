@@ -5,6 +5,7 @@ Default logger configuration model and the JSON Lines log files.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from pydantic import ValidationError
 from patera import BaseConfig
 from patera.logger import DefaultLogger
 from patera.logging import DefaultLoggerConfig, JsonLogFiles, LogFilesConfig
+from patera.logging.logger_config_base import add_sink
 
 
 def _lines(path: Path) -> list[dict]:
@@ -53,6 +55,71 @@ def test_dictionary_override_uses_default_logger_defaults(make_app):
     assert conf["LEVEL"] == "ERROR"
     assert conf["ROTATION"] is None  # DefaultLoggerConfig default, not LoggerConfigBase
     assert conf["COLORIZE"] is True
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected"),
+    [("android", False), ("ios", False), ("linux", True), ("win32", True)],
+)
+def test_enqueue_is_off_by_default_only_on_phones(monkeypatch, platform, expected):
+    class Config(BaseConfig):
+        BASE_PATH: str = "."
+
+    monkeypatch.setattr(sys, "platform", platform)
+    configs = Config()
+    assert configs.DEFAULT_LOGGER.ENQUEUE is expected
+    assert configs.LOG_FILES.ENQUEUE is expected
+
+
+@pytest.mark.parametrize(
+    ("platform", "value"), [("android", True), ("ios", True), ("linux", False)]
+)
+def test_explicit_enqueue_wins_over_the_platform_default(monkeypatch, platform, value):
+    class Config(BaseConfig):
+        BASE_PATH: str = "."
+
+    monkeypatch.setattr(sys, "platform", platform)
+    assert DefaultLoggerConfig(ENQUEUE=value).ENQUEUE is value
+    assert LogFilesConfig(ENQUEUE=value).ENQUEUE is value
+
+    monkeypatch.setenv("PATERA_DEFAULT_LOGGER__ENQUEUE", str(value).lower())
+    monkeypatch.setenv("PATERA_LOG_FILES__ENQUEUE", str(value).lower())
+    configs = Config()
+    assert configs.DEFAULT_LOGGER.ENQUEUE is value
+    assert configs.LOG_FILES.ENQUEUE is value
+
+
+@pytest.fixture
+def no_multiprocessing_locks(monkeypatch):
+    """Python without _multiprocessing, as on Android and iOS."""
+    monkeypatch.setitem(sys.modules, "_multiprocessing", None)
+    monkeypatch.delitem(sys.modules, "multiprocessing.synchronize", raising=False)
+
+
+def test_default_logging_starts_on_a_phone(
+    make_app, monkeypatch, no_multiprocessing_locks
+):
+    monkeypatch.setattr(sys, "platform", "ios")
+    app = make_app(DEFAULT_LOGGER={"LEVEL": "ERROR"}, LOG_FILES={})
+    app.logger.info("on a phone")
+    assert "on a phone" in [r["message"] for r in app.log_files.read()]
+
+
+@pytest.mark.parametrize("setting", ["DEFAULT_LOGGER", "LOG_FILES"])
+def test_enqueue_without_locks_fails_with_the_settings_name(
+    make_app, no_multiprocessing_locks, setting
+):
+    with pytest.raises(RuntimeError, match=rf"{setting}\.ENQUEUE is on") as error:
+        make_app(**{setting: {"ENQUEUE": True}})
+    assert f"PATERA_{setting}__ENQUEUE=false" in str(error.value)
+    assert isinstance(error.value.__cause__, ImportError)
+
+
+def test_other_sink_errors_are_not_blamed_on_enqueue(tmp_path):
+    folder = tmp_path / "app.jsonl"
+    folder.mkdir()
+    with pytest.raises(OSError):
+        add_sink(folder.as_posix(), "LOG_FILES", enqueue=True)
 
 
 def test_unknown_default_logger_key_fails_at_startup(make_app):

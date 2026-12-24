@@ -2,6 +2,7 @@
 Base logger configuration class
 """
 
+import multiprocessing
 import sys
 from abc import ABC
 from datetime import timedelta
@@ -59,6 +60,42 @@ class LogLevel(StrEnum):
     WARNING = "WARNING"
     ERROR = "ERROR"
     CRITICAL = "CRITICAL"
+
+
+def default_enqueue() -> bool:
+    """
+    Default of the ``ENQUEUE`` settings: on, except on phones. Loguru's queue
+    needs multiprocessing locks, which Python lacks on Android and iOS, where
+    an application is a single process anyway.
+    """
+    return sys.platform not in ("android", "ios")
+
+
+def add_sink(sink: Any, setting: str, **options: Any) -> int:
+    """
+    Adds ``sink`` to Loguru and returns its handler id. ``setting`` names the
+    settings of the sink, for the error raised when they ask for a queue
+    (``ENQUEUE``) on a system without multiprocessing locks.
+    """
+    try:
+        return logoru_logger.add(sink, **options)
+    except (ImportError, OSError) as exc:
+        if not options.get("enqueue") or _has_multiprocessing_locks():
+            raise
+        raise RuntimeError(
+            f"{setting}.ENQUEUE is on, but its queue needs multiprocessing locks, "
+            f"which are not available on this system ({sys.platform}). Set "
+            f"{setting}.ENQUEUE to False in the configuration, or "
+            f"PATERA_{setting}__ENQUEUE=false in the environment."
+        ) from exc
+
+
+def _has_multiprocessing_locks() -> bool:
+    try:
+        multiprocessing.Lock()
+    except (ImportError, OSError):
+        return False
+    return True
 
 
 class LoggerConfigBase(BaseModel):
@@ -177,7 +214,8 @@ class DefaultLoggerConfig(LoggerConfigBase):
         None, description="Compression of rotated files of a file sink."
     )
     ENQUEUE: Optional[bool] = Field(
-        True, description="Write records from a background queue."
+        default_factory=default_enqueue,
+        description="Write records from a background queue.",
     )
     BACKTRACE: Optional[bool] = Field(True, description="Extend exception tracebacks")
     DIAGNOSE: Optional[bool] = Field(
@@ -311,7 +349,7 @@ class LoggerBase(ABC, Generic[AppT]):
         return _wrapped
 
     def get_enqueue(self) -> bool:
-        return self.get_conf_value("ENQUEUE", True)
+        return self.get_conf_value("ENQUEUE", default_enqueue())
 
     def get_backtrace(self) -> bool:
         return self.get_conf_value("BACKTRACE", False)
@@ -414,7 +452,7 @@ class LoggerBase(ABC, Generic[AppT]):
         )
 
         kwargs = self._filter_kwargs_for_sink(sink, base_kwargs)
-        logger_sink_id: int = logoru_logger.add(sink, **kwargs)
+        logger_sink_id: int = add_sink(sink, self.configs_name, **kwargs)
 
         return logger_sink_id
 

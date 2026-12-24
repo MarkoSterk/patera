@@ -789,12 +789,13 @@ class Config(BaseConfig):
     DEFAULT_LOGGER: DefaultLoggerConfig = DefaultLoggerConfig(
         SINK="STDERR",             # STDERR, STDOUT, NULL or a file path
         LEVEL="INFO",
-        ENQUEUE=True,
         COLORIZE=True,
     )
 ```
 
 Fields can also be set from the environment, for example `PATERA_DEFAULT_LOGGER__LEVEL=INFO`.
+`ENQUEUE`, which writes records from a background queue, is on by default, except on Android and
+iOS.
 
 ### Log files
 
@@ -824,7 +825,7 @@ class Config(BaseConfig):
 | `LEVEL` | `DEBUG` | Minimum level written. |
 | `ROTATION` | `10 MB` | When the active file is rotated. |
 | `FILE_COUNT` | `5` | Number of files kept; older rotated files are deleted. |
-| `ENQUEUE` | `True` | Write from a background queue. |
+| `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background queue. It needs `multiprocessing` locks, which phones lack: turning it on there stops the application at startup with an error. |
 | `READ_LIMIT` | `10000` | Maximum number of newest records returned by `app.log_files.read()`. |
 
 `app.log_files.read(limit)` (or `await app.log_files.read_async(limit)`) returns the newest

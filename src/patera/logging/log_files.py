@@ -20,7 +20,7 @@ from typing import Any, Optional, Union
 from loguru import logger as loguru_logger
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .logger_config_base import LogLevel
+from .logger_config_base import LogLevel, add_sink, default_enqueue
 
 #: Key of the record's "extra" dictionary that carries the serialized line.
 _SERIALIZED_KEY = "_patera_jsonl"
@@ -63,7 +63,7 @@ class LogFilesConfig(BaseModel):
         ),
     )
     ENQUEUE: bool = Field(
-        True,
+        default_factory=default_enqueue,
         description="Write records from a background queue instead of the caller.",
     )
     READ_LIMIT: int = Field(
@@ -206,7 +206,7 @@ class JsonLogFiles:
             options["rotation"] = self.config.ROTATION
             # Keep that many rotated files next to the active one.
             options["retention"] = _keep_newest(self.config.FILE_COUNT - 1)
-        self._sink_id = loguru_logger.add(self.path.as_posix(), **options)
+        self._sink_id = add_sink(self.path.as_posix(), "LOG_FILES", **options)
         return self._sink_id
 
     def detach(self) -> None:

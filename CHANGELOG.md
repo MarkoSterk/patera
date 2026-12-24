@@ -12,6 +12,11 @@ contain breaking changes; they are listed first in each release.
   `patera.service`, which older cores do not have, but still declared `patera>=0.121`: upgrading
   only the extensions could install a combination that failed on import with
   `ModuleNotFoundError: No module named 'patera.service'`.
+- **Core:** an application with the default logging settings starts on Android and iOS.
+  `DEFAULT_LOGGER.ENQUEUE` and `LOG_FILES.ENQUEUE` now default to `False` there, since the queue
+  needs `multiprocessing` locks, which phones lack; the default stays `True` everywhere else. When
+  `ENQUEUE` is turned on for a sink on a system without these locks, startup fails with an error
+  that names the setting instead of `No module named '_multiprocessing'`.
 
 ## patera 0.128.1 and extensions 0.18.1 (2026-12-17)
 
