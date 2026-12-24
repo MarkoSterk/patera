@@ -1000,6 +1000,10 @@ class Patera(Injectable, Generic[ConfT]):
         """
         if not self._is_built:
             self.build()
+            if scope["type"] != ScopeType.LIFESPAN.value:
+                # The server runs without lifespan events, which check this
+                # after the startup methods.
+                self._core_loader.warn_without_controllers()
 
         if scope["type"] == ScopeType.LIFESPAN.value:
             return await self._lifespan_app(scope, receive, send)

@@ -5,6 +5,12 @@ contain breaking changes; they are listed first in each release.
 
 ## Unreleased
 
+### Added
+
+- **Core:** an application that has no controllers when startup ends logs a warning with the folders
+  searched and the classes skipped, instead of silently answering 404. Controllers registered by
+  hand or by an extension and static pages count; CLI commands do not log it.
+
 ### Fixed
 
 - **All extensions:** every extension package now requires the same core, `patera>=0.128`. Since
@@ -17,6 +23,12 @@ contain breaking changes; they are listed first in each release.
   needs `multiprocessing` locks, which phones lack; the default stays `True` everywhere else. When
   `ENQUEUE` is turned on for a sink on a system without these locks, startup fails with an error
   that names the setting instead of `No module named '_multiprocessing'`.
+- **Core:** auto-discovery finds modules that have no `.py` file on disk. In an Android app, whose
+  modules stay inside the APK, controllers, middleware, exception handlers, CLI controllers and
+  loggers were silently skipped and every route answered 404. A discovery folder without `.py` files
+  is now searched through Python's import system; one with `.py` files is searched as before. This
+  also loads discovery folders that contain only compiled files, which were ignored. Folders inside a
+  discovery folder need an `__init__.py` to be found this way.
 
 ## patera 0.128.1 and extensions 0.18.1 (2026-12-17)
 

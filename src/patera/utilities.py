@@ -24,6 +24,7 @@ import importlib.util
 import inspect
 import mimetypes
 import os
+import pkgutil
 import re
 import sys
 from pathlib import Path
@@ -436,6 +437,47 @@ def find_discoverable_modules(root_path: Path) -> List[Path]:
             part.startswith(("_", ".")) for part in path.relative_to(root_path).parts
         )
     )
+
+
+def find_package_path(name: str, parent_path: Iterable[str]) -> List[str]:
+    """
+    Where the import system finds the modules of the folder ``name`` below the
+    package locations ``parent_path``: a package, or a folder without
+    ``__init__.py``. Empty when there is no such folder. Nothing is imported.
+
+    Unlike a look at the file system, this also works for a package inside an
+    archive, as in an Android app.
+    """
+    for location in parent_path:
+        finder = pkgutil.get_importer(location)
+        spec = finder.find_spec(name) if finder is not None else None
+        if spec is not None and spec.submodule_search_locations:
+            return list(spec.submodule_search_locations)
+    return []
+
+
+def find_packaged_modules(root_path: Path, package_path: Iterable[str]) -> List[Path]:
+    """
+    What find_discoverable_modules() returns, for modules that have no ``.py``
+    file on disk: compiled ones and those inside an archive. The modules come
+    from the import system, which searches ``package_path``, the locations of
+    the package at root_path. Each is returned as the path its source would
+    have. Nothing is imported.
+
+    Folders below root_path need an ``__init__.py`` to be found here.
+    """
+    package_path = list(package_path)
+    found: List[Path] = []
+    for module in pkgutil.iter_modules(package_path):
+        if module.name.startswith("_"):
+            continue
+        if module.ispkg:
+            found += find_packaged_modules(
+                root_path / module.name, find_package_path(module.name, package_path)
+            )
+        else:
+            found.append(root_path / f"{module.name}.py")
+    return sorted(found)
 
 
 def development(func_or_cls: Callable | Type[Any]) -> Callable | Type[Any]:

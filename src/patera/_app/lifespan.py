@@ -82,6 +82,7 @@ class Lifespan(AppPart):
                     )
                     return
 
+                app._core_loader.warn_without_controllers()
                 await send({"type": "lifespan.startup.complete"})
 
             elif message["type"] == "lifespan.shutdown":

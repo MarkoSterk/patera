@@ -46,6 +46,16 @@ app/
     Only the component kinds above are discovered. Services, database models and other modules
     are used through imports and [dependency injection](../guide/dependency-injection.md).
 
+## Packaged applications
+
+Patera looks for `.py` files. For a discovery folder without any, it asks Python's import system for
+the modules instead, so discovery also works in an Android app, whose modules stay inside the APK,
+and in a package that contains only compiled `.pyc` files.
+
+There, a folder *inside* a discovery folder (`api/v1/`) is found only when it has an `__init__.py`;
+without one its modules are silently left out. The discovery folder itself (`api/`) does not need
+one.
+
 ## Controlling discovery
 
 - Add folders with the `CONTROLLER_FOLDERS`, `CLI_CONTROLLER_FOLDERS`,
@@ -103,6 +113,13 @@ Auto-discovery (shown because DEBUG is on):
 
 A "no `@path`" entry is expected for a base class that other controllers extend; for any other
 class it usually means a missing decorator.
+
+### The "No controllers are registered" warning
+
+An application that has no controllers when startup ends logs one warning, with or without
+`DEBUG`. It names the folders searched and the classes skipped. Controllers found by discovery,
+registered with `register_controller(...)` or registered by an extension all count, and so do static
+pages (`USE_STATIC_PAGES`). CLI commands do not log it.
 
 ## Application package name
 

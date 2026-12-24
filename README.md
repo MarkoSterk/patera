@@ -339,6 +339,11 @@ registered is logged at startup. Add folders with the `*_FOLDERS` options. Class
 `@ignore` are skipped; classes (and endpoint methods) marked with `@development` are only registered
 when `DEBUG` is on. Anything can also be registered explicitly with the `register_*` methods.
 
+Modules are also found when their `.py` files are not on disk, as in an Android app or a package with
+only compiled files. Folders inside a discovery folder, such as `api/v1`, then need an
+`__init__.py`. An application that has no controllers when startup ends logs a warning with the
+folders searched.
+
 ## Controllers
 
 A controller is a class that groups endpoints under a base path:

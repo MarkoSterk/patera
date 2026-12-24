@@ -12,6 +12,8 @@ from __future__ import annotations
 import importlib
 import importlib.metadata
 import inspect
+import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -25,12 +27,16 @@ from typing import (
 
 from ..utilities import (
     find_discoverable_modules,
+    find_package_path,
+    find_packaged_modules,
 )
 from ..controller import Controller
 from ..exceptions import ExceptionHandler
 from ..middleware import MiddlewareBase
 from ..cli import CLIController
 from ..logging.logger_config_base import LoggerBase
+from ..open_api import OpenAPIController
+from ..static import Static
 
 from ._base import AppPart
 
@@ -49,6 +55,7 @@ class _KindReport:
     """What discovery found for one component kind."""
 
     label: str
+    searched: list[str]
     folders: list[str]
     missing_configured: list[str]
     config_option: str
@@ -65,6 +72,8 @@ _KINDS: dict[type, tuple[str, str, str]] = {
     LoggerBase: ("Loggers", "_logger", "@logger"),
 }
 
+_CONTROLLERS = "CONTROLLER_FOLDERS"
+
 
 class ModuleLoader(AppPart):
     """
@@ -74,7 +83,9 @@ class ModuleLoader(AppPart):
 
     Every public module (one whose file and folder names do not start with
     ``_``) below a discovery folder is imported; the decorator on a class
-    decides whether it is registered.
+    decides whether it is registered. Modules are found by their ``.py``
+    files. Only for a folder without any, the import system is asked, which
+    also knows compiled modules and those inside an archive (Android apps).
 
     Method bodies work on the application (``app``) and call its methods,
     so a Patera subclass that overrides one of them is still honoured.
@@ -110,7 +121,7 @@ class ModuleLoader(AppPart):
         self._load_kind(
             ["api", "public", "controllers", "routers", "routes"],
             app._configs.CONTROLLER_FOLDERS,
-            "CONTROLLER_FOLDERS",
+            _CONTROLLERS,
             Controller,
         )
         self._load_kind(
@@ -144,10 +155,14 @@ class ModuleLoader(AppPart):
         label = _KINDS.get(load_class, (load_class.__name__, "", ""))[0]
         if load_class is CLIController and not app._cli_mode:
             label += " (registered only by CLI commands)"
+        existing = [
+            f for f in folders if (app_root / f).is_dir() or self._package_path(f)
+        ]
         self._current_report = _KindReport(
             label=label,
-            folders=[f for f in folders if (app_root / f).is_dir()],
-            missing_configured=[f for f in configured if not (app_root / f).is_dir()],
+            searched=folders,
+            folders=existing,
+            missing_configured=[f for f in configured if f not in existing],
             config_option=config_option,
         )
         self.report.append(self._current_report)
@@ -155,6 +170,25 @@ class ModuleLoader(AppPart):
             app._load_detected_modules_once(folders, load_class)
         finally:
             self._current_report = None
+
+    def _package_path(self, folder: str) -> list[str]:
+        """
+        Where the import system finds the modules of ``folder``, relative to
+        the application package; empty when it does not know the folder.
+        """
+        app_root = Path(self._app._root_path)
+        package = sys.modules.get(app_root.name)
+        package_file = getattr(package, "__file__", None)
+        if not package_file or Path(os.path.abspath(package_file)).parent != app_root:
+            return []  # a module of that name from elsewhere, or none
+        if Path(folder).is_absolute():
+            return []
+        locations = list(getattr(package, "__path__", []))
+        for part in Path(folder).parts:
+            if "." in part:
+                return []
+            locations = find_package_path(part, locations)
+        return locations
 
     def unique_list(self, values: list[str]) -> list[str]:
         """
@@ -178,7 +212,11 @@ class ModuleLoader(AppPart):
         unique_files: list[Path] = []
 
         for folder in app._unique_list(folders):
-            for file in find_discoverable_modules(app_root / folder):
+            root = app_root / folder
+            files = find_discoverable_modules(root) or find_packaged_modules(
+                root, self._package_path(folder)
+            )
+            for file in files:
                 resolved_file = file.resolve()
                 if resolved_file in loaded_files:
                     continue
@@ -291,6 +329,34 @@ class ModuleLoader(AppPart):
             return True
 
         return False
+
+    def warn_without_controllers(self) -> None:
+        """
+        Logs a warning when the application serves nothing of its own: no
+        controller was discovered, registered by hand or by an extension, and
+        no static pages are served. Called once startup has finished, since
+        startup methods may still register controllers.
+        """
+        app = self._app
+        # Static files and the OpenAPI page are registered by default.
+        default = (Static, OpenAPIController)
+        if app._cli_mode or any(
+            type(c) not in default for c in app._controllers.values()
+        ):
+            return
+
+        kind = next((k for k in self.report if k.config_option == _CONTROLLERS), None)
+        searched = ", ".join(kind.searched) if kind else "none"
+        skipped = [s for m in kind.modules for s in m.skipped] if kind else []
+        app.logger.warning(
+            "No controllers are registered, so the application has no routes of its "
+            f"own. Folders searched in {app._root_path}: {searched}"
+            f"{' (skipped: ' + ', '.join(skipped) + ')' if skipped else ''}. "
+            "Check that the controllers are in one of them or in a folder listed in "
+            f"{_CONTROLLERS}, that their classes are decorated with @path, and, in a "
+            "packaged application, that nested folders have an __init__.py. "
+            "Controllers can also be registered with register_controller()."
+        )
 
     def format_report(self) -> str:
         """
