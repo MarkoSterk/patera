@@ -110,6 +110,9 @@ Override `refresh_credentials(res)` to renew cookies or tokens on responses.
 | `create_signed_cookie_value` / `decode_signed_cookie(value, key, max_age=None)` | HMAC with a signing timestamp; `max_age` rejects older values |
 | `create_jwt_token` / `validate_jwt_token` | HS256; validation raises `jwt.InvalidTokenError` |
 
+The JWT helpers only use HS256. To create or validate RS256 or ES256 tokens with PyJWT yourself, add
+`pyjwt[crypto]` to your application's dependencies; `patera-auth` does not install `cryptography`.
+
 The password helpers are synchronous and deliberately slow; offload them with
 `asyncio.to_thread` in async handlers.
 

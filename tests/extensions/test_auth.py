@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import subprocess
+import sys
 import time
 
 import jwt
@@ -246,6 +248,103 @@ def test_signed_cookies_without_a_timestamp_are_rejected():
     signature = base64.urlsafe_b64encode(AuthUtils._sign("42", SECRET)).decode()
     with pytest.raises(ValueError):
         AuthUtils.decode_signed_cookie(f"42|{signature}", SECRET)
+
+
+# Made with patera-auth 0.18.3, which signed with the cryptography package:
+# (secret key, value, cookie value signed at SIGNED_AT)
+SIGNED_AT = 1750000000
+COOKIES_FROM_0_18_3 = [
+    (
+        "plain-secret-for-test-vectors",
+        "42",
+        "42|1750000000|g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec=",
+    ),
+    (
+        "plain-secret-for-test-vectors",
+        "user|7",
+        "user|7|1750000000|yORViqwBX5x6sRdATfgi9Uvw3bMYnrisDvMbbzScONo=",
+    ),
+    (
+        "skrivnost-čšž-ключ-🔑",
+        "Žiga|Šterk-東京-🍪",
+        "Žiga|Šterk-東京-🍪|1750000000|IL7_YhW0vHHJ4o3VcGnkEo9RlZUOg_OgxUtB1WkE3s0=",
+    ),
+    (
+        "k" * 64,
+        "exactly one SHA-256 block",
+        "exactly one SHA-256 block|1750000000"
+        "|lhLhGbMPJI60oR_lo_daDOLIwggw1EowCyL1owPRk5A=",
+    ),
+    (
+        "long-key-" * 12,
+        "key longer than one block",
+        "key longer than one block|1750000000"
+        "|DGL48LQDq36N4COCbnh3hul51a_r-WA9D0uPnTjeGXg=",
+    ),
+    (
+        "šč" * 20,
+        "",
+        "|1750000000|vZENO6youRqSIxqvTCJcZ70LUjiy_YYIQULxur03Ih0=",
+    ),
+]
+
+
+@pytest.mark.parametrize(("secret", "value", "signed"), COOKIES_FROM_0_18_3)
+def test_signed_cookies_match_those_of_earlier_versions(
+    monkeypatch, secret, value, signed
+):
+    # Cookies signed before the upgrade are accepted...
+    assert AuthUtils.decode_signed_cookie(signed, secret) == value
+    # ...and new ones are identical, so earlier versions accept them as well.
+    monkeypatch.setattr(time, "time", lambda: SIGNED_AT + 0.9)
+    assert AuthUtils.create_signed_cookie_value(value, secret) == signed
+
+
+@pytest.mark.parametrize(
+    "signature",
+    [
+        "",
+        "A",  # not valid base64
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec",  # padding missing
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEeč=",  # not ASCII
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fP",  # truncated, valid base64
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEecA",  # one byte too long
+        "h1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEec=",  # first byte changed
+        "g1UC97rXjOsW5APkyWuRWroaaxDEMfSwmyeQm0fPEeg=",  # last byte changed
+    ],
+)
+def test_invalid_cookie_signatures_are_rejected(signature):
+    secret = COOKIES_FROM_0_18_3[0][0]
+    with pytest.raises(ValueError, match="Invalid signed cookie format or signature"):
+        AuthUtils.decode_signed_cookie(f"42|{SIGNED_AT}|{signature}", secret)
+
+
+def test_auth_works_without_the_cryptography_package():
+    # A new interpreter, since this one may have imported the package already.
+    code = """
+import sys
+
+class Blocked:
+    def find_spec(self, name, path=None, target=None):
+        if name.partition(".")[0] == "cryptography":
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+
+sys.meta_path.insert(0, Blocked())
+
+from patera.auth import AuthUtils
+
+secret = "test-secret-that-is-long-enough-for-hs256-signatures"
+signed = AuthUtils.create_signed_cookie_value("42", secret)
+assert AuthUtils.decode_signed_cookie(signed, secret) == "42"
+token = AuthUtils.create_jwt_token({"sub": "ana"}, secret)
+assert AuthUtils.validate_jwt_token(token, secret)["sub"] == "ana"
+assert AuthUtils.check_password_hash("pw", AuthUtils.create_password_hash("pw"))
+assert "cryptography" not in sys.modules
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_stacked_decorators_keep_a_custom_exception_in_either_order():

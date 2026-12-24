@@ -17,15 +17,12 @@ from typing import (
 )
 import base64
 import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-import binascii
 import time
-from cryptography.hazmat.primitives.hmac import HMAC
-from cryptography.hazmat.primitives import hashes
-from cryptography.exceptions import InvalidSignature
 from pydantic import BaseModel, Field
 
 if TYPE_CHECKING:
@@ -71,20 +68,18 @@ class AuthUtils:
 
     @staticmethod
     def _sign(message: str, secret_key: str) -> bytes:
-        hmac_instance = HMAC(secret_key.encode("utf-8"), hashes.SHA256())
-        hmac_instance.update(message.encode("utf-8"))
-        return hmac_instance.finalize()
+        return hmac.new(
+            secret_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        ).digest()
 
     @staticmethod
     def _verify(message: str, signature: str, secret_key: str) -> bool:
         try:
             signature_bytes = base64.urlsafe_b64decode(signature)
-            hmac_instance = HMAC(secret_key.encode("utf-8"), hashes.SHA256())
-            hmac_instance.update(message.encode("utf-8"))
-            hmac_instance.verify(signature_bytes)
-            return True
-        except (ValueError, binascii.Error, InvalidSignature):
+            expected = AuthUtils._sign(message, secret_key)
+        except ValueError:  # not base64 (binascii.Error), or not encodable
             return False
+        return hmac.compare_digest(expected, signature_bytes)
 
     @staticmethod
     def create_signed_cookie_value(value: str | int, secret_key: str) -> str:

@@ -11,6 +11,14 @@ contain breaking changes; they are listed first in each release.
   searched and the classes skipped, instead of silently answering 404. Controllers registered by
   hand or by an extension and static pages count; CLI commands do not log it.
 
+### Changed
+
+- **patera-auth:** no longer depends on `cryptography`, which has no builds for Android and iOS with
+  Python 3.13. Signed cookie values are now signed with Python's own `hmac` module; the format and
+  the signatures are identical, so cookies signed by earlier versions stay valid, and the other way
+  round. Upgrade: an application that uses `cryptography` itself, for example for RS256 or ES256
+  tokens through PyJWT, must now list it as its own dependency (`cryptography` or `pyjwt[crypto]`).
+
 ### Fixed
 
 - **All extensions:** every extension package now requires the same core, `patera>=0.128`. Since
