@@ -6,11 +6,12 @@ contain breaking changes; they are listed first in each release.
 ## patera 0.129.0 and extensions 0.19.0 (2026-12-24)
 
 Every extension package now has the same version, 0.19.0, including patera-desktop-ui (0.8.3 before),
-patera-joltui (0.7.3), patera-telemetry (0.3.3) and the new patera-mobile.
+patera-joltui (0.7.3), patera-telemetry (0.3.3) and the new patera-mobile. They stay in step from now
+on.
 
 ### Added
 
-- **patera-mobile (new package, experimental):** Android and iOS apps from a Patera
+- **patera-mobile 0.19.0 (new package, experimental):** Android and iOS apps from a Patera
   application (`patera[mobile]`). The application runs on the phone itself and a web view shows its
   pages, so the app needs no server and works offline; Briefcase builds it, with Python 3.13. The
   `Mobile` extension adds the CLI commands `mobile:config`, `mobile:env`, `mobile:check`,

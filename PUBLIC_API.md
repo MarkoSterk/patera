@@ -47,6 +47,6 @@ provider extras.
 Keeping this bundle's scope avoids surprising existing server installations
 with desktop or machine-learning dependencies.
 
-A core 1.0 release does not automatically change every extension's maturity.
-AI, desktop, desktop-ui and mobile remain experimental until their own stability
-requirements are met. No maturity or version bump is implied by these fixes.
+Until 1.0, all extension packages share one version, separate from the core's.
+The core and every extension become 1.0 together, with the stable release. AI,
+desktop, desktop-ui and mobile are experimental until then.

@@ -47,6 +47,6 @@ desktop packages, optional cache backends, or every optional provider.
 
 ## Maturity
 
-A core 1.0 release does not automatically change every extension's maturity. The AI interface,
-desktop and desktop UI packages remain experimental until their own stability requirements are
-met.
+Until 1.0, all extension packages share one version, separate from the core's. The core and every
+extension become 1.0 together, with the stable release. The AI interface, desktop, desktop UI and
+mobile packages are experimental until then.
