@@ -67,5 +67,6 @@ self.app.register_cli_controller(GreetingCLI(self.app))
 ```
 
 This is how [migrations](../extensions/migrations.md) (`migrate:*`), the
-[desktop](../extensions/desktop.md) extension (`desktop:*`) and
-[desktop UI](../extensions/desktop-ui/index.md) (`ui:*`) add their commands.
+[desktop](../extensions/desktop.md) extension (`desktop:*`),
+[desktop UI](../extensions/desktop-ui/index.md) (`ui:*`) and
+[mobile](../extensions/mobile.md) (`mobile:*`) add their commands.

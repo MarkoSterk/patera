@@ -20,6 +20,7 @@ exports `AiService`. Existing public names remain supported.
 | patera-email | `patera.email` | `EmailClient` | `EmailConfig` |
 | patera-joltui | `patera.joltui` | `PateraJoltui` | `JoltuiConfig` |
 | patera-migrate | `patera.migrate` | `Migrate` | `MigrateConfig` |
+| patera-mobile | `patera.mobile` | `Mobile` | `MobileConfig` |
 | patera-taskmanager | `patera.taskmanager` | `TaskManager` | `TaskManagerConfig` |
 
 SQL classes intentionally live under `patera.database.sql`, leaving room for other database

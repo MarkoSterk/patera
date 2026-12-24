@@ -62,6 +62,7 @@ admin = ["patera-admin>=0.11"]
 aiinterface = ["patera-aiinterface>=0.11"]
 desktop = ["patera-desktop>=0.11"]
 desktop-ui = ["patera-desktop-ui>=0.3"]
+mobile = ["patera-mobile>=0.1"]
 all = [
     "patera-joltui>=0.5",
     "patera-telemetry>=0.1",
@@ -89,6 +90,7 @@ members = [
     "packages/patera-taskmanager",
     "packages/patera-desktop",
     "packages/patera-desktop-ui",
+    "packages/patera-mobile",
     "packages/patera-telemetry",
     "examples/quick_exams",
 ]
@@ -106,6 +108,7 @@ patera-caching = { workspace = true }
 patera-migrate = { workspace = true }
 patera-desktop = { workspace = true }
 patera-desktop-ui = { workspace = true }
+patera-mobile = { workspace = true }
 patera-telemetry = { workspace = true }
 
 [build-system]
@@ -157,6 +160,11 @@ exclude = ['packages/patera-desktop-ui/src/patera/desktop/ui/assets/bootstrap\.p
 module = ["numpy", "numpy.*", "pgvector.*", "sentence_transformers.*", "torch.*", "webview.*"]
 ignore_missing_imports = true
 
+# Installed only in the phone app that patera-mobile builds.
+[[tool.mypy.overrides]]
+module = ["toga", "toga.*", "toga_iOS.*", "android.*", "androidx.*", "java", "java.*", "rubicon.*"]
+ignore_missing_imports = true
+
 # The OTLP/gRPC exporter is an opt-in extra of patera-telemetry (grpcio).
 [[tool.mypy.overrides]]
 module = ["opentelemetry.exporter.otlp.proto.grpc.*"]
@@ -183,6 +191,7 @@ dev = [
     "asyncpg>=0.30",
     "patera-desktop[pyinstaller]",
     "patera-desktop-ui",
+    "patera-mobile",
     # Telemetry tests use the SDK's in-memory exporter and the instrumentations.
     "patera-telemetry[all]",
     # Extension test suites. Listed here so a plain `uv sync` / `uv run` keeps

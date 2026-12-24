@@ -78,6 +78,7 @@ nav = [
       "extensions/desktop.md",
       "extensions/desktop-ui/index.md",
       "extensions/desktop-ui/runtime.md",
+      "extensions/mobile.md",
     ] },
   ] },
   { "Deployment" = "deployment.md" },
@@ -181,6 +182,7 @@ paths = [
   "packages/patera-email/src",
   "packages/patera-joltui/src",
   "packages/patera-migrate/src",
+  "packages/patera-mobile/src",
   "packages/patera-taskmanager/src",
 ]
 

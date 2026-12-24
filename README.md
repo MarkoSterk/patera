@@ -80,7 +80,8 @@ Optional features are installed with extras:
 | `aiinterface` | `patera-aiinterface` | LLM chat interface (experimental; `patera-aiinterface[augmentation]` adds the embedding libraries) |
 | `admin` | `patera-admin` | admin dashboard |
 | `desktop` | `patera-desktop` | show the app in a desktop window (pywebview) and package it as a program |
-| `all` | the extension packages above except `aiinterface` and `desktop` | |
+| `mobile` | [`patera-mobile`](packages/patera-mobile/README.md) | make an Android and iOS app from the application (experimental) |
+| `all` | the extension packages above except `aiinterface`, `desktop` and `mobile` | |
 
 ```sh
 uv add "patera[database,auth,caching]"
@@ -1534,6 +1535,22 @@ in the data folder (`settings_file(APP_NAME)`). The application must live in a p
 For hidden imports, data files, an icon or a single-file program, `uv run patera cli desktop:spec`
 writes a PyInstaller spec file, `desktop.spec`, to edit; `desktop:package` builds with it. See the [patera-desktop README](packages/patera-desktop/README.md) for details, and
 [`examples/desktop_notes`](examples/desktop_notes) for a complete notes program.
+
+### Mobile applications
+
+`patera-mobile` (experimental) makes an Android and an iOS app from the application, which runs on
+the phone itself and is shown in a web view. Register `Mobile` in `app_extensions`, declare
+`MOBILE: MobileConfig = MobileConfig()`, then:
+
+```sh
+uv run patera cli mobile:config        # writes mobile.toml: set the app's identifier
+uv run patera cli mobile:check         # what is still missing
+uv run patera cli mobile:run android   # or ios
+```
+
+`mobile:package` builds the unsigned release. See the
+[patera-mobile README](packages/patera-mobile/README.md) and the
+[documentation](docs/extensions/mobile.md) for the settings and limits.
 
 ## Developing Patera
 

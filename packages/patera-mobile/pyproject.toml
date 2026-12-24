@@ -1,0 +1,53 @@
+[project]
+name = "patera-mobile"
+version = "0.1.0"
+description = "Experimental Android and iOS apps from Patera applications, with Briefcase and Toga"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Marko Šterk", email = "marko_sterk@hotmail.com" }]
+requires-python = ">=3.13"
+keywords = [
+    "patera",
+    "mobile",
+    "android",
+    "ios",
+    "briefcase",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+    "Operating System :: Android",
+    "Operating System :: iOS",
+]
+dependencies = [
+    "patera>=0.128",
+    "uvicorn>=0.42.0",
+    "websockets>=16.0",
+]
+
+[project.optional-dependencies]
+briefcase = ["briefcase==0.4.8"]
+
+[project.urls]
+Homepage = "https://github.com/MarkoSterk/Patera"
+Documentation = "https://github.com/MarkoSterk/Patera#readme"
+Repository = "https://github.com/MarkoSterk/Patera"
+Issues = "https://github.com/MarkoSterk/Patera/issues"
+Changelog = "https://github.com/MarkoSterk/Patera/blob/main/CHANGELOG.md"
+
+[tool.uv.sources]
+patera = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "patera.mobile"
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.13.0"]
+build-backend = "uv_build"

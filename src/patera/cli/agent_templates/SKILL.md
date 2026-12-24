@@ -71,6 +71,7 @@ Read only the references relevant to the task:
 | Experimental AI services | [AI interfaces](references/aiinterface.md) |
 | Experimental desktop applications | [desktop](references/desktop.md) |
 | Python/PyScript SPA pages, components, reactive lists, UI builds | [desktop UI](references/desktop-ui.md) |
+| Experimental Android and iOS apps | [mobile](references/mobile.md) |
 
 ## Working conventions
 

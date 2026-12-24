@@ -32,6 +32,7 @@ the `APP_EXTENSIONS` setting instead (`PATERA_APP_EXTENSIONS=patera.telemetry:Te
 | [AI interface](aiinterface.md) :material-flask-outline: | `patera.aiinterface` | `AiService` | `AiServiceConfig` | `patera[aiinterface]` |
 | [Desktop](desktop.md) :material-flask-outline: | `patera.desktop` | `Desktop` | `DesktopConfig` | `patera[desktop]` |
 | [Desktop UI](desktop-ui/index.md) :material-flask-outline: | `patera.desktop.ui` | `DesktopUI` | `DesktopUIConfig` | `patera[desktop-ui]` |
+| [Mobile](mobile.md) :material-flask-outline: | `patera.mobile` | `Mobile` | `MobileConfig` | `patera[mobile]` |
 
 :material-flask-outline: Experimental: not yet ready for production use; the API may change in
 any release.

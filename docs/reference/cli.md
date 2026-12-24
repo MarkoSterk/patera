@@ -30,5 +30,10 @@ resolution.
 | `ui:build` | Desktop UI | Build the browser bundle. |
 | `ui:watch` | Desktop UI | Rebuild on changes. |
 | `ui:run [prod]` | Desktop UI | Build, watch and run the desktop window. |
+| `mobile:check [system]` | [Mobile](../extensions/mobile.md) | List what building the `android` or `ios` app still needs. |
+| `mobile:config [file]` | Mobile | Write `mobile.toml`, which describes the app. |
+| `mobile:env [file]` | Mobile | Write `mobile.env` from the configuration class. |
+| `mobile:run <system> [device]` | Mobile | Build the app and run it on a phone, emulator or simulator. |
+| `mobile:package <system> [kind]` | Mobile | Build the app for release, unsigned. |
 
 The migration prefix is configurable per database with `MIGRATE_CLI_NAME`.

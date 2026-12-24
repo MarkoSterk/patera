@@ -77,3 +77,7 @@ persistent data.
 
 To ship the application as a desktop program instead of a server, see
 [Desktop applications](extensions/desktop.md#packaging-a-program).
+
+## Phone apps
+
+To ship it as an Android or iOS app, see [Mobile applications](extensions/mobile.md#releasing).

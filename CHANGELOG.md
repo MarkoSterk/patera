@@ -7,6 +7,14 @@ contain breaking changes; they are listed first in each release.
 
 ### Added
 
+- **patera-mobile 0.1.0 (new package, experimental):** Android and iOS apps from a Patera
+  application (`patera[mobile]`). The application runs on the phone itself and a web view shows its
+  pages, so the app needs no server and works offline; Briefcase builds it, with Python 3.13. The
+  `Mobile` extension adds the CLI commands `mobile:config`, `mobile:env`, `mobile:check`,
+  `mobile:run` and `mobile:package`. Only the app's own web view can reach the application, and
+  settings come from `mobile.env` instead of `.env`. The packaged files are not signed. Tested on an
+  Android 15 emulator and an iOS 27.3 simulator so far, not on real phones. See the
+  [Mobile applications](docs/extensions/mobile.md) page.
 - **Core:** an application that has no controllers when startup ends logs a warning with the folders
   searched and the classes skipped, instead of silently answering 404. Controllers registered by
   hand or by an extension and static pages count; CLI commands do not log it.

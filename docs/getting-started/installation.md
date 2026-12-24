@@ -38,6 +38,7 @@ Optional features are installed with extras:
 | `aiinterface` | `patera-aiinterface` | [LLM chat interface](../extensions/aiinterface.md) (experimental) |
 | `desktop` | `patera-desktop` | [desktop windows and packaging](../extensions/desktop.md) (experimental) |
 | `desktop-ui` | `patera-desktop-ui` | [Python browser UI for desktop apps](../extensions/desktop-ui/index.md) (experimental) |
+| `mobile` | `patera-mobile` | [Android and iOS apps](../extensions/mobile.md) (experimental) |
 | `all` | the server extensions | admin, API interface, authentication, caching, SQL, migrations, e-mail, task manager and JoltUI |
 
 ```sh
@@ -46,10 +47,10 @@ uv add "patera[database,auth,caching]"
 
 !!! note "What `patera[all]` contains"
 
-    `patera[all]` is the server-extension bundle. It does **not** install the experimental AI or
-    desktop packages, optional cache backends, or every optional provider. Install these
-    explicitly with `patera[aiinterface]`, `patera[desktop]` or `patera[desktop-ui]` and the
-    relevant provider extras. Keeping the bundle's scope avoids surprising existing server
+    `patera[all]` is the server-extension bundle. It does **not** install the experimental AI,
+    desktop or mobile packages, optional cache backends, or every optional provider. Install these
+    explicitly with `patera[aiinterface]`, `patera[desktop]`, `patera[desktop-ui]` or
+    `patera[mobile]` and the relevant provider extras. Keeping the bundle's scope avoids surprising existing server
     installations with desktop or machine-learning dependencies.
 
 The production server is an extra too, `prod`, because a deployment needs it but a desktop
