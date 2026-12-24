@@ -17,6 +17,7 @@ wheels/
 .mypy_cache/
 patera_book/
 patera_arch_book/
+mobile_hello/
 
 # Test artefacts
 .pytest_cache/
