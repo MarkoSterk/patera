@@ -37,7 +37,9 @@ explicitly. HTTP auth decorators do not protect sockets or static files.
 helpers; offload expensive work with `asyncio.to_thread` in async handlers.
 `password_hash_needs_update` supports migrating legacy hashes after successful
 login. Signed cookies detect tampering, not secrecy or revocation; use `max_age`
-when decoding. JWT validation raises on invalid/expired tokens. Catch expected
+when decoding. The JWT helpers use HS256 only; for RS256 or ES256 with PyJWT, add
+`pyjwt[crypto]` to the application, since `patera-auth` does not install
+`cryptography`. JWT validation raises on invalid/expired tokens. Catch expected
 credential failures, not every exception (a database outage is not bad credentials).
 
 For browser sessions choose cookie Secure/HttpOnly/SameSite deliberately, enforce

@@ -1,6 +1,6 @@
 ---
 name: patera
-description: Build, test, and maintain Python applications and extensions using the Patera framework. Use for Patera configuration, controllers, middleware, exception handlers, CLI commands, services, desktop windows, Python browser UIs, and integrations.
+description: Build, test, and maintain Python applications and extensions using the Patera framework. Use for Patera configuration, controllers, middleware, exception handlers, CLI commands, services, desktop windows, Android and iOS apps, Python browser UIs, and integrations.
 ---
 
 # Patera

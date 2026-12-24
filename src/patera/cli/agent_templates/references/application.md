@@ -100,6 +100,11 @@ Typical discoverable paths under `app/` are `api/greeting_api.py`,
 `exceptions/app_exception_handler.py`, `cli/tools_cli.py`, and
 `logging/audit_logger.py`. Include package `__init__.py` files. Configured discovery
 folder lists can extend these conventions. Models and services require imports.
+Give nested folders such as `api/v1/` an `__init__.py` too: where the `.py` files
+are not on disk (Android apps, compiled-only packages), discovery uses the import
+system and silently leaves out nested folders without one. An application without
+any controllers when startup ends logs a "No controllers are registered" warning
+with the folders searched and classes skipped; read it when every route is 404.
 
 List infrastructure classes in `app_extensions = [YourService]` so they are
 constructed even if nothing injects them. Injection can construct them earlier;

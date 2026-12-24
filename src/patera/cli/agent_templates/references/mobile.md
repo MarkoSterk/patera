@@ -48,4 +48,5 @@ for example for a SQLite database, and `user_data_dir(APP_NAME)` from
 `mobile:run ios` empties the app's data at each run. Verify on an emulator or
 simulator, including a restart: a successful build alone is insufficient.
 
-Sources: `packages/patera-mobile/README.md` and `docs/extensions/mobile.md`.
+Sources: `packages/patera-mobile/README.md` and `docs/extensions/mobile.md`;
+architecture chapter 19.

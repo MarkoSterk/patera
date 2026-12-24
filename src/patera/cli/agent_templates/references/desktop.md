@@ -32,7 +32,9 @@ For a Python UI, `patera cli ui:run` also builds and watches frontend sources;
 `desktop:run` alone does not run the UI watcher.
 
 For a custom executable entry script, put `run_in_window(App)` inside
-`if __name__ == "__main__":`. Packaged startup runs the backend in-process on
+`if __name__ == "__main__":` and start nothing before it: it first calls
+`multiprocessing.freeze_support()`, without which a packaged program can start
+copies of itself without end. Packaged startup runs the backend in-process on
 loopback, preferring the previous port and falling back to a free port. Stable
 ports preserve the browser storage origin.
 
@@ -52,7 +54,8 @@ defaults; it does not read development `.env`. Development `desktop:run` loads
 directory and cannot be changed by `settings.env`. A declared `SECRET_KEY` is
 generated per installation if no value was supplied; do not distribute one
 shared key. Use `user_data_dir(APP_NAME)` and `settings_file(APP_NAME)` from
-native Python when paths are needed programmatically.
+native Python when paths are needed programmatically; import them from
+`patera.embedded` in code that also runs in a [phone app](mobile.md).
 
 ## Packaging
 
@@ -81,4 +84,4 @@ on the target OS. For UI apps also check offline startup, deep links, API calls,
 and frozen resource lookup; a successful PyInstaller build alone is insufficient.
 
 Sources: `packages/patera-desktop/README.md` and `src/patera/desktop/` in that
-package; architecture chapter 19.
+package, `src/patera/embedded/` in the core; architecture chapter 19.

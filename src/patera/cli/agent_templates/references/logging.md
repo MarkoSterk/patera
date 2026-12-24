@@ -3,9 +3,11 @@
 Use `self.app.logger` in services/controllers. Configure `DEFAULT_LOGGER` and
 `LOG_FILES` through their typed configuration models; inspect installed fields
 for rotation, retention, paths and levels. Relative log paths are resolved from
-the application root. Custom discoverable loggers use `logging/*_logger.py`.
-Import `LoggerBase` and `logger` from `patera.logging`, subclass the base and
-mark it with `@logger("audit")`. Override sink getters as needed; `configs_model`
+the application root. `ENQUEUE` (a background queue) defaults to on, except on
+Android and iOS, which lack the `multiprocessing` locks it needs; do not turn it
+on there, since the application then fails at startup. Custom discoverable loggers
+use `logging/*_logger.py`. Import `LoggerBase` and `logger` from `patera.logging`,
+subclass the base and mark it with `@logger("audit")`. Override sink getters as needed; `configs_model`
 selects the settings model, read under the class's upper-snake configuration key.
 Loguru is process-global, so simultaneous applications share its sinks. Built-in
 request logging includes the query string before middleware; redact at the logging
