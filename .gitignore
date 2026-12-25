@@ -18,6 +18,7 @@ wheels/
 patera_book/
 patera_arch_book/
 mobile_hello/
+examples/
 
 # Test artefacts
 .pytest_cache/
