@@ -23,6 +23,7 @@ mobile_hello/
 .pytest_cache/
 .coverage
 .coverage.*
+.DS_store
 htmlcov/
 
 # Patera JSON Lines log files
