@@ -86,6 +86,7 @@ depend on `patera-migrate`; if the status cannot be read, the card shows the err
 | `SHOW_REMEMBER_ME` | `False` | Show a "remember me" option at login. |
 | `SHOW_FORGOT_PASSWORD` | `False` | Show a "forgot password" option at login. |
 | `REQUEST_STATISTICS` | `True` | Count requests in memory and show statistics. |
+| `TRUSTED_ORIGINS` | `[]` | Other origins whose pages may send changes to Admin (see [Requests from other sites](#requests-from-other-sites)). |
 
 Admin does not create accounts or provide an authentication policy: login and logout are routes
 your application implements.
@@ -106,6 +107,37 @@ Users need roles from `patera.admin.Permissions`, returned by your authenticatio
 Each action needs `ADMIN_CAN_ENTER` together with its own permission. A user with `ENTER` and
 `VIEW` can look around but not change anything. A role named `admin` does not automatically grant
 these permissions.
+
+## Requests from other sites
+
+A page on another site can make a signed-in administrator's browser send requests to your
+application (CSRF). Admin therefore rejects `POST`, `PUT`, `PATCH` and `DELETE` requests to its own
+routes with `403`, and logs a warning, unless they come from the application's own origin. It needs
+no token and no setup: browsers send the `Sec-Fetch-Site` and `Origin` headers themselves, and a
+page cannot change them.
+
+- `Sec-Fetch-Site` decides when it is present. Another subdomain or port is another origin.
+- Browsers leave it out on plain HTTP, except on localhost. Admin then compares `Origin` with the
+  `Host` header, so a reverse proxy must pass on the original `Host`, including a port that is not
+  the default (`$http_host` in Nginx).
+- A request with neither header does not come from a page in a current browser. Scripts and test
+  clients keep working; they still need a user with the right permissions.
+
+To send changes from pages of another origin, list it, exactly as browsers send it: scheme, host
+and a port that is not the default. Wildcards are not accepted.
+
+```python
+ADMIN: AdminConfig = AdminConfig(
+    ...,
+    TRUSTED_ORIGINS=["https://tools.example.com"],
+)
+```
+
+Every page of a listed origin can then act with the permissions of a signed-in administrator. A
+page that reads the responses also needs [CORS](../guide/cors.md).
+
+The check covers Admin's routes only. Protect your application's own changing endpoints yourself,
+including the login and logout routes that Admin uses.
 
 ## Request statistics
 

@@ -23,18 +23,17 @@ from sqlalchemy.inspection import inspect
 
 from patera import Patera, Request, Response, MediaType, HttpStatus
 from patera.controller import (
-    Controller,
     get,
     post,
     consumes,
     delete,
     put,
-    before_request,
 )
 from patera.database.sql import DeclarativeBaseModel, SqlDatabase
 from patera.auth import role_required
 
-from .admin_interface import AdminInterface, Permissions, exposed_models
+from .admin_base_controller import _AdminBaseController
+from .admin_interface import Permissions, exposed_models
 from .form_values import AdminFormError, form_values, primary_key_values
 from .pagination import page_items
 from .exceptions import (
@@ -44,7 +43,6 @@ from .exceptions import (
     AdminRecordNotFound,
     AdminLoginRequiredException,
     AdminAuthorizationRequiredException,
-    AdminUnsupportedLanguage,
 )
 
 
@@ -53,17 +51,7 @@ class RecordQuery(BaseModel):
     per_page: int = 20
 
 
-class _AdminDbController(Controller[Patera]):
-    def __init__(self, *args, **kwargs):
-        self._admin_interface: AdminInterface = cast(AdminInterface, None)
-        super().__init__(*args, **kwargs)
-
-    @before_request
-    async def check_language(self, req: Request):
-        lang = cast(str, req.route_parameters.get("lang"))
-        if lang not in self.admin_interface.supported_languages:
-            raise AdminUnsupportedLanguage(lang)
-
+class _AdminDbController(_AdminBaseController[Patera]):
     @get("/<string:db_name>")
     @role_required(
         Permissions.ADMIN_CAN_ENTER,
@@ -1182,11 +1170,3 @@ class _AdminDbController(Controller[Patera]):
         ]
 
         return "/".join(values)
-
-    @property
-    def admin_interface(self) -> AdminInterface:
-        return self._admin_interface
-
-    @admin_interface.setter
-    def admin_interface(self, interface: AdminInterface) -> None:
-        self._admin_interface = interface

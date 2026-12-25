@@ -3,6 +3,19 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Changed
+
+- **patera-admin:** Admin rejects changes that pages of other sites send through a signed-in
+  administrator's browser (CSRF). `POST`, `PUT`, `PATCH` and `DELETE` requests to Admin's own routes
+  answer `403` unless the `Sec-Fetch-Site` or `Origin` header shows the application's own origin.
+  Requests with neither header, such as those of scripts and test clients, work as before. Upgrade:
+  an application whose pages on another origin, including another subdomain, send changes to Admin
+  must list that origin in the new `TRUSTED_ORIGINS` setting of `AdminConfig`. Behind a reverse
+  proxy on plain HTTP, the proxy must pass on the original `Host` header. The Admin dashboard guide
+  explains both under "Requests from other sites".
+
 ## patera 0.129.0 and extensions 0.19.0 (2026-12-24)
 
 Every extension package now has the same version, 0.19.0, including patera-desktop-ui (0.8.3 before),

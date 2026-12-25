@@ -2,21 +2,21 @@
 Admin extension controller
 """
 
-from typing import Any, cast
+from typing import Any
 
 import os
 from werkzeug.security import safe_join
 
 from patera.exceptions import StaticAssetNotFound
 from patera.utilities import file_response
-from patera.controller import Controller, get, post, before_request
+from patera.controller import get, post
 from patera import HttpStatus, Patera, Request, Response
 from patera.auth import role_required, login_required
 from patera.static import static_resource
 
-from .admin_interface import AdminInterface, Permissions
+from .admin_base_controller import _AdminBaseController
+from .admin_interface import Permissions
 from .exceptions import (
-    AdminUnsupportedLanguage,
     AdminLoginRequiredException,
     AdminAuthorizationRequiredException,
 )
@@ -48,20 +48,10 @@ REQUEST_STATS_LABELS = (
 )
 
 
-class _AdminController(Controller[Patera]):
+class _AdminController(_AdminBaseController[Patera]):
     """
     Admin controller
     """
-
-    def __init__(self, *args, **kwargs):
-        self._admin_interface: AdminInterface = cast(AdminInterface, None)
-        super().__init__(*args, **kwargs)
-
-    @before_request
-    async def check_language(self, req: Request):
-        lang = cast(str, req.route_parameters.get("lang"))
-        if lang not in self.admin_interface.supported_languages:
-            raise AdminUnsupportedLanguage(lang)
 
     @get("/")
     async def login(self, req: Request) -> Response:
@@ -292,11 +282,3 @@ class _AdminController(Controller[Patera]):
         end = start + count
 
         return logs[start:end]
-
-    @property
-    def admin_interface(self) -> AdminInterface:
-        return self._admin_interface
-
-    @admin_interface.setter
-    def admin_interface(self, interface: AdminInterface) -> None:
-        self._admin_interface = interface

@@ -52,6 +52,10 @@ or 24 hours: uptime, requests per second by status class, 2xx/4xx/5xx counts, av
 counts requests in memory, so each worker process shows its own requests since it started. Set
 `REQUEST_STATISTICS=False` in `AdminConfig` to turn this off.
 
+Admin rejects changes that pages of other sites send through an administrator's browser (CSRF). List
+other origins that may send them in `TRUSTED_ORIGINS`; see
+[Requests from other sites](../../docs/extensions/admin.md#requests-from-other-sites).
+
 ## Custom form fields
 
 Use `Meta.custom_form_fields` to replace generated model inputs with fields from

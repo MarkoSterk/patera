@@ -4,6 +4,12 @@ class AdminUnsupportedLanguage(RuntimeError):
         super().__init__(f"Unsupported language: {lang}")
 
 
+class AdminCrossOriginRequest(RuntimeError):
+    def __init__(self, origin: str | None):
+        self.origin = origin
+        super().__init__(f"Cross-origin request denied: {origin}")
+
+
 class AdminMissingPermission(RuntimeError):
     def __init__(self, permission: str):
         self.permission = permission

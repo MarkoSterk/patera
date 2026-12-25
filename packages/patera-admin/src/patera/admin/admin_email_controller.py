@@ -1,17 +1,17 @@
-from typing import cast, Optional, TYPE_CHECKING, Any
-from patera.controller import Controller, get, post, before_request, produces, consumes
+from typing import Optional, TYPE_CHECKING, Any
+from patera.controller import get, post, produces, consumes
 from patera import Patera, Request, Response, HttpStatus, MediaType, UploadedFile
 from patera.utilities import run_in_background
 from patera.auth import role_required
 from pydantic import BaseModel, ValidationError, field_validator
 
 from .exceptions import (
-    AdminUnsupportedLanguage,
     AdminAuthorizationRequiredException,
     AdminLoginRequiredException,
     AdminUnknownEmailClientException,
 )
-from .admin_interface import AdminInterface, Permissions
+from .admin_base_controller import _AdminBaseController
+from .admin_interface import Permissions
 
 if TYPE_CHECKING:
     from patera.email import EmailClient
@@ -54,17 +54,7 @@ class SendEmailInput(BaseModel):
         return [value]
 
 
-class _AdminEmailClientController(Controller[Patera]):
-    def __init__(self, *args, **kwargs):
-        self._admin_interface: AdminInterface = cast(AdminInterface, None)
-        super().__init__(*args, **kwargs)
-
-    @before_request
-    async def check_language(self, req: Request):
-        lang = cast(str, req.route_parameters.get("lang"))
-        if lang not in self.admin_interface.supported_languages:
-            raise AdminUnsupportedLanguage(lang)
-
+class _AdminEmailClientController(_AdminBaseController[Patera]):
     @get("/")
     @produces(MediaType.TEXT_HTML)
     @role_required(
@@ -268,11 +258,3 @@ class _AdminEmailClientController(Controller[Patera]):
     @property
     def all_clients(self) -> list["EmailClient"]:
         return [client for client in self.admin_interface.email_services.values()]
-
-    @property
-    def admin_interface(self) -> AdminInterface:
-        return self._admin_interface
-
-    @admin_interface.setter
-    def admin_interface(self, interface: AdminInterface) -> None:
-        self._admin_interface = interface

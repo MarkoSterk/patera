@@ -21,6 +21,13 @@ Map roles returned by the auth loader to `Permissions` values from `patera.admin
 Each action needs entry permission and its own permission. Protect operational
 panels and changing requests, not merely the dashboard navigation.
 
+After version 0.19.0, Admin rejects POST, PUT, PATCH and DELETE requests to its own
+routes with 403 when a page of another origin sent them (CSRF), using the browser's
+`Sec-Fetch-Site` and `Origin` headers. Do not add a token or patch Admin's scripts.
+Allow another origin with `TRUSTED_ORIGINS` in `AdminConfig`. With 0.19.0 or older,
+add a middleware that makes the same check. The application's own endpoints,
+including login and logout, always need their own CSRF protection.
+
 Model form metadata derives from
 `patera.database.sql.declarative_base.ModelMeta`. Exclude sensitive/uneditable
 fields and provide create/update schemas. `admin_create`, `admin_update`, and

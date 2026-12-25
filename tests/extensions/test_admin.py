@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import re
 from typing import Optional
 
 import pytest
@@ -1428,3 +1429,163 @@ async def test_dashboard_log_pagination_stays_compact(app, client_for):
     assert nav.count("…") == 2 and 'aria-current="page"' in nav
     assert "page=1&" in nav and "page=60&" in nav and "page=30&" not in nav
     assert "flex-wrap" in nav
+
+
+# ---- Requests from other sites ----------------------------------------------------
+
+
+async def make_folder(client, name: str, **headers: str):
+    return await client.post(
+        "/admin/en/files/folder",
+        json={"path": "", "folder_name": name},
+        headers={**ADMIN, **headers},
+        follow_redirects=False,
+    )
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"sec-fetch-site": "same-origin", "origin": "http://testserver"},
+        # The browser's own verdict counts, also when a proxy changed the host.
+        {"sec-fetch-site": "same-origin", "origin": "https://public.example"},
+        {"sec-fetch-site": "none"},
+        # Plain HTTP: no Sec-Fetch-Site.
+        {"origin": "http://testserver"},
+        {"origin": "http://admin.local:8080", "host": "Admin.Local:8080"},
+        # Not a browser.
+        {},
+    ],
+)
+async def test_admin_accepts_changes_from_its_own_origin(
+    files_app, client_for, headers
+):
+    async with client_for(files_app) as client:
+        assert (await make_folder(client, "made", **headers)).status_code in (200, 201)
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"sec-fetch-site": "cross-site", "origin": "https://evil.example"},
+        {"sec-fetch-site": "same-site", "origin": "http://other.testserver"},
+        {"sec-fetch-site": "cross-site"},
+        # Sec-Fetch-Site wins over a matching Origin.
+        {"sec-fetch-site": "cross-site", "origin": "http://testserver"},
+        {"sec-fetch-site": "unexpected"},
+        {"origin": "https://evil.example"},
+        {"origin": "http://testserver:8080"},
+        {"origin": "http://testserver.evil.example"},
+        {"origin": "null"},
+        {"origin": ""},
+        {"origin": "http://["},
+    ],
+)
+async def test_admin_rejects_changes_from_other_origins(files_app, client_for, headers):
+    from pathlib import Path
+
+    async with client_for(files_app) as client:
+        res = await make_folder(client, "hacked", **headers)
+        assert res.status_code == 403
+        assert res.json() == {
+            "message": "Cross-origin request denied",
+            "status": "error",
+        }
+        # Reading stays possible: links from other sites open Admin.
+        res = await client.get("/admin/en/dashboard", headers={**ADMIN, **headers})
+        assert res.status_code == 200
+    assert not (Path(files_app.static_files_path) / "hacked").exists()
+
+
+async def test_every_changing_admin_route_checks_the_origin(app, client_for):
+    from patera.admin.admin_base_controller import _AdminBaseController
+
+    routes = [
+        (method, re.sub(r"<[^>]+>", "x", info["base_path"] + path))
+        for controller in app._controllers.values()
+        if isinstance(controller, _AdminBaseController)
+        for method, endpoints in controller.endpoints_map.items()
+        if method != "GET"
+        for path, info in endpoints.items()
+    ]
+    assert {method for method, _ in routes} >= {"POST", "PUT", "PATCH", "DELETE"}
+    for panel in ("files", "databases", "email-clients", "task-managers"):
+        assert any(f"/{panel}" in path for _, path in routes), panel
+    async with client_for(app) as client:
+        for method, path in routes:
+            res = await client.request(
+                method,
+                path.replace("/admin/x", "/admin/en", 1),
+                headers={**ADMIN, "sec-fetch-site": "cross-site"},
+            )
+            assert res.status_code == 403, (method, path)
+            assert res.json()["message"] == "Cross-origin request denied"
+
+
+async def test_trusted_origins_may_send_changes(make_app, client_for):
+    app = make_app(
+        extensions=[Admin],
+        middleware=[HeaderAuth],
+        ADMIN=ADMIN_CONFIG.model_copy(
+            update={"TRUSTED_ORIGINS": ["https://tools.example.com"]}
+        ),
+        files={"static/existing.txt": "hello"},
+        HEADER_AUTH=AuthConfig(),
+    )
+    trusted = {"origin": "https://tools.example.com"}
+    async with client_for(app) as client:
+        res = await make_folder(client, "one", **trusted)
+        assert res.status_code in (200, 201)
+        res = await make_folder(
+            client, "two", **trusted, **{"sec-fetch-site": "same-site"}
+        )
+        assert res.status_code in (200, 201)
+        for origin in ("http://tools.example.com", "https://evil.example.com"):
+            res = await make_folder(
+                client, "three", origin=origin, **{"sec-fetch-site": "cross-site"}
+            )
+            assert res.status_code == 403
+        # Trust does not replace permissions.
+        res = await make_folder(client, "four", **trusted, **{"x-user": "viewer"})
+        assert res.status_code == 403
+        assert res.json()["message"] == "Missing required role"
+
+
+def admin_config(*origins: str) -> AdminConfig:
+    return AdminConfig(
+        URL_FOR_FOR_LOGIN="a", URL_FOR_FOR_LOGOUT="b", TRUSTED_ORIGINS=list(origins)
+    )
+
+
+def test_trusted_origins_are_written_as_browsers_send_them():
+    config = admin_config(
+        " https://Tools.example.com/ ",
+        "https://a.example:443",
+        "http://b.example:80",
+        "http://b.example:8080",
+    )
+    assert config.TRUSTED_ORIGINS == [
+        "https://tools.example.com",
+        "https://a.example",
+        "http://b.example",
+        "http://b.example:8080",
+    ]
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "*",
+        "",
+        "null",
+        "tools.example.com",
+        "https://*.example.com",
+        "https://tools.example.com/path",
+        "https://user@tools.example.com",
+        "ftp://tools.example.com",
+        "https://",
+    ],
+)
+def test_invalid_trusted_origins_are_rejected(origin):
+    with pytest.raises(ValueError, match="is not an origin"):
+        admin_config(origin)

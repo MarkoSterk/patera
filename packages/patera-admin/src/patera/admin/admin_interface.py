@@ -7,6 +7,7 @@ from enum import StrEnum
 import importlib.metadata
 import importlib.util
 import os
+from urllib.parse import urlsplit
 from typing import (
     TYPE_CHECKING,
     ClassVar,
@@ -97,6 +98,28 @@ def exposed_models(database: Any) -> list[Type["DeclarativeBaseModel"]]:
     ]
 
 
+def _normalized_origin(value: str) -> str:
+    """
+    ``value`` as browsers write it in the Origin header: lower case, without
+    a trailing slash or the scheme's default port.
+    """
+    origin = value.strip().lower().removesuffix("/")
+    parts = urlsplit(origin)
+    default_port = {"http": ":80", "https": ":443"}.get(parts.scheme)
+    if (
+        default_port is None
+        or not parts.hostname
+        or "*" in origin
+        or "@" in origin
+        or origin != f"{parts.scheme}://{parts.netloc}"
+    ):
+        raise ValueError(
+            f"{value!r} is not an origin. Write the scheme, the host and, if "
+            "it is not the default, the port: https://tools.example.com"
+        )
+    return origin.removesuffix(default_port)
+
+
 class AdminConfig(BaseModel):
     """
     Admin configuration model
@@ -140,6 +163,18 @@ class AdminConfig(BaseModel):
             "statistics on the dashboard. Each worker counts its own requests."
         ),
     )
+    TRUSTED_ORIGINS: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Other origins whose pages may send changes to the admin "
+            "interface, for example https://tools.example.com"
+        ),
+    )
+
+    @field_validator("TRUSTED_ORIGINS", mode="after")
+    @classmethod
+    def _origins(cls, values: list[str]) -> list[str]:
+        return [_normalized_origin(value) for value in values]
 
 
 AppT = TypeVar("AppT", bound="Patera[Any]")

@@ -1,11 +1,10 @@
-from typing import Any, cast
+from typing import Any
 import inspect
 
 from apscheduler.job import Job
 from apscheduler.jobstores.base import JobLookupError
 
 from patera.controller import (
-    Controller,
     get,
     post,
     delete,
@@ -13,7 +12,6 @@ from patera.controller import (
     patch,
     consumes,
     produces,
-    before_request,
 )
 from patera import (
     Patera,
@@ -25,29 +23,18 @@ from patera import (
 )
 from patera.auth import role_required
 
-from .admin_interface import AdminInterface, Permissions
+from .admin_base_controller import _AdminBaseController
+from .admin_interface import Permissions
 from .exceptions import (
     AdminAuthorizationRequiredException,
     AdminLoginRequiredException,
-    AdminUnsupportedLanguage,
 )
 
 
-class _AdminTMController(Controller[Patera[BaseConfig]]):
+class _AdminTMController(_AdminBaseController[Patera[BaseConfig]]):
     """
     Admin controller for viewing and managing TaskManager jobs.
     """
-
-    def __init__(self, *args, **kwargs):
-        self._admin_interface: AdminInterface = cast(AdminInterface, None)
-        super().__init__(*args, **kwargs)
-
-    @before_request
-    async def check_language(self, req: Request):
-        lang = cast(str, req.route_parameters.get("lang"))
-
-        if lang not in self.admin_interface.supported_languages:
-            raise AdminUnsupportedLanguage(lang)
 
     @get("/")
     @produces(MediaType.TEXT_HTML)
@@ -333,11 +320,3 @@ class _AdminTMController(Controller[Patera[BaseConfig]]):
                 "status": "error",
             }
         ).status(status)
-
-    @property
-    def admin_interface(self) -> AdminInterface:
-        return self._admin_interface
-
-    @admin_interface.setter
-    def admin_interface(self, interface: AdminInterface) -> None:
-        self._admin_interface = interface

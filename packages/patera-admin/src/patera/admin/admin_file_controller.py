@@ -7,11 +7,12 @@ import time
 import uuid
 import zipfile
 from pathlib import Path
-from typing import Any, Optional, TypedDict, cast
+from typing import Any, Optional, TypedDict
 from urllib.parse import quote
 from pydantic import BaseModel, ValidationError, field_validator
 
-from .admin_interface import AdminInterface, Permissions
+from .admin_base_controller import _AdminBaseController
+from .admin_interface import Permissions
 
 from patera import (
     Patera,
@@ -23,21 +24,18 @@ from patera import (
     BaseConfig,
 )
 from patera.controller import (
-    Controller,
     get,
     post,
     delete,
     patch,
     consumes,
     produces,
-    before_request,
 )
 
 from patera.auth import role_required
 
 from .exceptions import (
     AdminAuthorizationRequiredException,
-    AdminUnsupportedLanguage,
     AdminLoginRequiredException,
 )
 
@@ -220,18 +218,7 @@ class FilesDownloadInput(FilePathInput):
         return [str(value).strip().replace("\\", "/").strip("/")]
 
 
-class _AdminFileController(Controller[Patera[BaseConfig]]):
-    def __init__(self, *args, **kwargs):
-        self._admin_interface: AdminInterface = cast(AdminInterface, None)
-        super().__init__(*args, **kwargs)
-
-    @before_request
-    async def check_language(self, req: Request):
-        lang = cast(str, req.route_parameters.get("lang"))
-
-        if lang not in self.admin_interface.supported_languages:
-            raise AdminUnsupportedLanguage(lang)
-
+class _AdminFileController(_AdminBaseController[Patera[BaseConfig]]):
     @get("/explorer")
     @role_required(
         Permissions.ADMIN_CAN_ENTER,
@@ -1309,11 +1296,3 @@ class _AdminFileController(Controller[Patera[BaseConfig]]):
     @property
     def app_static_path(self) -> Path:
         return Path(self.app.static_files_path)
-
-    @property
-    def admin_interface(self) -> AdminInterface:
-        return self._admin_interface
-
-    @admin_interface.setter
-    def admin_interface(self, interface: AdminInterface) -> None:
-        self._admin_interface = interface

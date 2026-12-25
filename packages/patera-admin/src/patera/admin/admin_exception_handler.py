@@ -6,6 +6,7 @@ from patera.exceptions import ExceptionHandler, handles, exception_handler
 from patera import Patera, Request, Response, HttpStatus
 
 from .exceptions import (
+    AdminCrossOriginRequest,
     AdminUnsupportedLanguage,
     AdminMissingPermission,
     AdminLoginRequiredException,
@@ -34,6 +35,14 @@ class _AdminExceptionHandler(ExceptionHandler[Patera]):
                 "status": "error",
             }
         ).status(HttpStatus.BAD_REQUEST)
+
+    @handles(AdminCrossOriginRequest)
+    async def cross_origin_exc(
+        self, req: Request, exc: AdminCrossOriginRequest
+    ) -> Response:
+        return req.res.json(
+            {"message": "Cross-origin request denied", "status": "error"}
+        ).status(HttpStatus.FORBIDDEN)
 
     @handles(AdminMissingPermission)
     async def missing_permission_exc(
