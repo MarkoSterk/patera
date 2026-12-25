@@ -31,13 +31,13 @@ dependencies = [
 
 [project.optional-dependencies]
 redis = [
-  "redis>=5.0",
+  "redis>=5.0.1",
 ]
 sqlite = [
   "aiosqlite>=0.20",
 ]
 all = [
-  "redis>=5.0",
+  "redis>=5.0.1",
   "aiosqlite>=0.20",
 ]
 

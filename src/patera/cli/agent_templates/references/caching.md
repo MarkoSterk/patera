@@ -3,7 +3,11 @@
 Install `patera-caching`. Subclass `Caching`, e.g. `PublicCache`, register it,
 and declare `PUBLIC_CACHE: CachingConfig`. The default backend is per-instance
 memory with bounded size and expiry; it is neither shared across workers nor
-persistent across restarts. Redis/SQLite backends need their corresponding extras.
+persistent across restarts. Redis/SQLite backends need their corresponding extras
+and are chosen with `backend_class` on the `Caching` subclass. Set `REDIS_URL`,
+`REDIS_PASSWORD`, `KEY_PREFIX` or `SQLITE_PATH` in the environment, e.g.
+`PATERA_PUBLIC_CACHE__REDIS_URL`. Declare a custom backend's own settings on a
+`CachingConfig` subclass; undeclared names arrive in lower case from the environment.
 
 ```python
 from patera.caching import cache
@@ -25,6 +29,11 @@ The decorator snapshots the serialized response before later hooks/middleware.
 It skips errors, streaming, file sends and responses setting cookies at that
 point; explicit `set` calls require their own sharing decision. Do not use it for
 account responses merely because a guard runs first.
+
+While Redis cannot be reached, `get` misses and `set` stores nothing, so cached
+routes keep working; `delete` and `clear` raise. Decide in the application whether
+a failed invalidation may fail the write. Tune the connection limit and timeouts
+in the URL (`?max_connections=50&socket_timeout=1`).
 
 Invalidate on writes through delete/clear or revisioned keys. `delete` supports
 keys/patterns; inspect matching behavior before removing broad sets. Test misses,

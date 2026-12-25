@@ -55,6 +55,39 @@ _PateraPywayConfigs = MigrateConfig
 
 AppT = TypeVar("AppT", bound="Patera[Any]", default="Patera[Any]")
 
+# Pyway's names for database types that SQLAlchemy URLs name differently.
+_PYWAY_DATABASE_TYPES = {"postgresql": "postgres", "mariadb": "mysql"}
+
+
+def _pyway_database_type(name: str) -> str:
+    return _PYWAY_DATABASE_TYPES.get(name, name)
+
+
+def _conninfo_value(value: str) -> str:
+    """
+    A value for a libpq connection string. Pyway joins the PostgreSQL
+    settings to one as they are, where a space ends a value and a backslash
+    escapes the next character, so values with such characters are quoted.
+    """
+    if not re.search(r"[\s'\\]", value):
+        return value
+    escaped = value.replace("\\", "\\\\").replace("'", "\\'")
+    return f"'{escaped}'"
+
+
+def _migrate_config_values(values: dict[str, Any]) -> dict[str, Any]:
+    """
+    The migration settings among a database's settings. The database's config
+    model does not declare them, so one set with its own environment variable
+    (PATERA_MAIN_DB__MIGRATE_TABLE) arrives in lower case. Python code uses
+    the declared names, so the lower-case value is the environment's and wins.
+    """
+    return {
+        name: values.get(name.lower(), values.get(name))
+        for name in MigrateConfig.model_fields
+        if name in values or name.lower() in values
+    }
+
 
 class MigrationNaming:
     """
@@ -100,7 +133,7 @@ class MigrationNaming:
         return rest.replace("_", " ").strip()
 
     def version(self, name: str) -> str:
-        """The version of a migration file name, as Pyway stores it (1.0)."""
+        """The version of a migration file name, with dots (1.0)."""
         match = self._pattern.match(name)
         if match is None:
             raise ValueError(
@@ -109,6 +142,10 @@ class MigrationNaming:
                 f"{self.prefix!r}, MIGRATE_SQL_MIGRATION_SEPARATOR={self.separator!r}."
             )
         return match.group("version").replace("_", ".")
+
+    def stored_version(self, name: str) -> str:
+        """The version of a migration file name as the history holds it (01.00)."""
+        return PywayUtils.format_version(self.version(name))
 
     @contextmanager
     def applied(self) -> Iterator[None]:
@@ -134,7 +171,7 @@ class MigrationNaming:
         pyway_settings.SQL_MIGRATION_SEPARATOR = self.separator
         pyway_settings.SQL_MIGRATION_SUFFIXES = self.suffixes[0]
         PywayUtils.get_local_files = staticmethod(get_local_files)  # type: ignore[method-assign]
-        PywayUtils.get_version_from_name = staticmethod(self.version)  # type: ignore[method-assign]
+        PywayUtils.get_version_from_name = staticmethod(self.stored_version)  # type: ignore[method-assign]
         try:
             yield
         finally:
@@ -235,6 +272,11 @@ class PywayCLIController(CLIController[AppT]):
         (which wins, so a value can be overridden there).
         """
         configs: dict[str, str] = self._ext.pyway_settings()
+        if configs.get("database_type") == "postgres":
+            for name in ("username", "password", "host", "name"):
+                key = f"database_{name}"
+                if key in configs:
+                    configs[key] = _conninfo_value(configs[key])
         os.environ["PYWAY_DATABASE_MIGRATION_DIR"] = str(self._ext._migrations_path)
         os.environ["PYWAY_CONFIG_FILE"] = str(self._ext._configs_path)
         if self._ext._configs_path.exists():
@@ -246,6 +288,8 @@ class PywayCLIController(CLIController[AppT]):
                 # Split on the first colon only: values may contain colons.
                 config, value = line.split(":", 1)
                 configs[config.strip()] = value.strip()
+        if "database_type" in configs:
+            configs["database_type"] = _pyway_database_type(configs["database_type"])
         return PywayConfigFile(**configs)
 
     def _clear_env_vars(self) -> None:
@@ -302,8 +346,9 @@ class Migrate(Generic[AppT]):
     def __init__(self, app: AppT, db: SqlDatabase):
         self._app = app
         self._db = db
-        _configs = db.configs.model_dump()
-        self._configs = _PateraPywayConfigs(**_configs)
+        self._configs = _PateraPywayConfigs(
+            **_migrate_config_values(db.configs.model_dump())
+        )
 
         # A subclass per database: the command prefix lives on that class,
         # so two migrating databases never overwrite each other's name.
@@ -404,7 +449,7 @@ class Migrate(Generic[AppT]):
         seen: set[str] = set()
         for name in self.script_names():
             try:
-                version = PywayUtils.format_version(self.naming.version(name))
+                version = self.naming.stored_version(name)
             except ValueError:
                 invalid.append(MigrationInfo(name, MigrationState.INVALID_NAME))
                 continue
@@ -456,10 +501,11 @@ class Migrate(Generic[AppT]):
         directory and table. Credentials are never written to disk.
         """
         db = self.parse_database_uri(self.database_uri)
+        db_type = db.get("type")
         settings = {
             "database_migration_dir": self._configs.MIGRATE_DATABASE_MIGRATION_DIR,
             "database_table": self._configs.MIGRATE_TABLE,
-            "database_type": db.get("type"),
+            "database_type": _pyway_database_type(db_type) if db_type else None,
             "database_username": db.get("username"),
             "database_password": db.get("password"),
             "database_host": db.get("host"),

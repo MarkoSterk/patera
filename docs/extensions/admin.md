@@ -60,6 +60,8 @@ imported by the application, as models are by the services or repositories that 
 - A database that is neither marked nor has an exposed model is not shown, and its URLs answer
   404, like an unknown database.
 - `patera.admin.exposed_models(database)` returns a database's exposed models.
+- `Meta.order_table_by` orders a model's record list, such as `["-created_at", "title"]` (`-` for
+  descending). The primary key always comes last, so pages stay stable.
 
 ### Migrations
 

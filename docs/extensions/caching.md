@@ -83,6 +83,8 @@ await cache.delete(r"^users:\d+$", regex=True)
 await cache.clear()
 ```
 
+Wildcards are shell-style patterns in every backend: `*`, `?`, `[12]` and `[!12]`.
+
 Invalidate on writes with `delete`/`clear` or by using revisioned keys.
 
 ## Backends
@@ -98,6 +100,19 @@ class SharedCache(Caching):
     backend_class = RedisCacheBackend   # SHARED_CACHE = {"REDIS_URL": ..., "DURATION": 60}
 ```
 
+| Setting | Backend | Description |
+| --- | --- | --- |
+| `DURATION` | all | Seconds an entry is kept, unless `@cache` sets `duration`. |
+| `MAX_SIZE` | memory | Largest number of entries. |
+| `KEY_PREFIX` | Redis, SQLite | Start of every key, read literally; default `patera:<app name>:<cache name>:`. |
+| `REDIS_URL`, `REDIS_PASSWORD` | Redis | Address, and the password if the URL holds none. |
+| `SQLITE_PATH`, `SQLITE_TABLE` | SQLite | Database file, and its table (`cache_entries`). |
+| `SQLITE_WAL_CHECKPOINT_MODE`, `SQLITE_WAL_CHECKPOINT_EVERY` | SQLite | Checkpoints of the write-ahead log (`PASSIVE`, every 100 writes). |
+
+Each can be set with its own environment variable, such as `PATERA_SHARED_CACHE__REDIS_URL`. For the
+settings of a custom backend, subclass `CachingConfig` and declare them there: the name of a setting
+that no model declares arrives in lower case from the environment.
+
 - Keys in Redis and SQLite live under `KEY_PREFIX`, by default `patera:<app name>:<cache name>:`
   (for example `patera:blog:shared_cache:`), so several caches or applications can share one
   store, and `clear()` only removes its own keys.
@@ -106,3 +121,15 @@ class SharedCache(Caching):
 - To build a backend yourself, assign `self.backend` in `init()` before calling `super().init()`.
 - Custom backends implement `patera.caching.BaseCacheBackend` (`encode_payload()` /
   `decode_payload()` convert a payload).
+
+### When Redis is busy or away
+
+The Redis backend is made for a server that is busy or briefly away:
+
+- It uses at most 100 connections; when all are in use, a request waits up to 5 seconds for a free
+  one. Connecting and each command may take 2 seconds. Options in the URL change this:
+  `redis://cache:6379/0?max_connections=50&socket_timeout=1&socket_connect_timeout=1`.
+- When Redis cannot be reached, cached routes still answer: `get()` finds nothing and `set()` stores
+  nothing. The backend logs one warning and tries Redis again after 5 seconds (`retry_after` on a
+  backend subclass). `delete()` and `clear()` raise the error instead, because the entries they
+  should remove may still be there when Redis returns. A wrong password always raises an error.

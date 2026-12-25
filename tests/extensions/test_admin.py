@@ -7,7 +7,7 @@ from typing import Optional
 
 import pytest
 
-from patera import Request, UploadedFile
+from patera import HttpStatus, Request, UploadedFile
 from patera.admin import AdminInterface, admin_database, exposed_models
 from patera.admin.admin_interface import AdminConfig, Permissions
 from patera.admin.custom_elements import (
@@ -1589,3 +1589,115 @@ def test_trusted_origins_are_written_as_browsers_send_them():
 def test_invalid_trusted_origins_are_rejected(origin):
     with pytest.raises(ValueError, match="is not an origin"):
         admin_config(origin)
+
+
+# ---- Overview and list order on every database ----------------------------------
+
+# The icon beside the page size, a value only SQLite has.
+SQLITE_CARD = "bi-file-earmark-binary"
+
+
+def _members_app(make_app, uri):
+    return make_app(
+        extensions=[MemberDatabases, MembersAdmin],
+        middleware=[HeaderAuth],
+        MEMBERS_DB=SqlDatabaseConfig(DATABASE_URI=uri),
+        MEMBERS_ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+    )
+
+
+@pytest.mark.parametrize("backend", MEMBER_BACKENDS)
+async def test_database_overview_and_stable_pages(
+    make_app, client_for, tmp_path, backend
+):
+    uri = (
+        f"sqlite+aiosqlite:///{tmp_path / 'members.db'}"
+        if backend == "sqlite"
+        else os.environ["PATERA_TEST_PG_URI"]
+    )
+    app = _members_app(make_app, uri)
+    db = app.get_extension(MemberDatabases).get_database("members")
+    await db.connect()
+    async with db.engine.begin() as conn:
+        await conn.run_sync(MemberBase.metadata.drop_all, tables=[Member.__table__])
+        await conn.run_sync(MemberBase.metadata.create_all, tables=[Member.__table__])
+    async with client_for(app) as client:
+        try:
+            res = await client.get("/admin/en/databases/members", headers=ADMIN)
+            assert res.status_code == HttpStatus.OK
+            assert (SQLITE_CARD in res.text) == (backend == "sqlite")
+
+            overview = await db.collect_db_overview()
+            if backend == "postgresql":
+                per_table = overview["extras"]["row_estimates"]
+                assert min(per_table.values()) >= 0
+                public = await db.collect_db_overview(schema="public")
+                assert overview["views_count"] == public["views_count"]
+
+            async with db.create_session() as session:
+                session.add_all([Member(name=f"n{i:02}", age=1) for i in range(20)])
+                await session.commit()
+
+            async def first_page() -> list[str]:
+                res = await client.get(
+                    "/admin/en/databases/members/model/Member?page=1&per_page=10",
+                    headers=ADMIN,
+                )
+                assert res.status_code == HttpStatus.OK
+                return sorted(set(re.findall(r"n\d\d", res.text)))
+
+            expected = [f"n{i:02}" for i in range(10)]
+            assert await first_page() == expected
+            async with db.create_session() as session:
+                member = await session.get(Member, 1)
+                assert member is not None
+                member.age = 2  # PostgreSQL moves an updated row
+                await session.commit()
+            assert await first_page() == expected
+        finally:
+            async with db.engine.begin() as conn:
+                await conn.run_sync(
+                    MemberBase.metadata.drop_all, tables=[Member.__table__]
+                )
+
+
+@pytest.mark.parametrize("extras", [None, {"error": "no access"}, {"db_size_bytes": 7}])
+async def test_database_overview_without_sqlite_values(
+    make_app, client_for, tmp_path, monkeypatch, extras
+):
+    app = _members_app(make_app, f"sqlite+aiosqlite:///{tmp_path / 'members.db'}")
+    db = app.get_extension(MemberDatabases).get_database("members")
+    collect = db.collect_db_overview
+
+    async def without_sqlite_values(*args, **kwargs):
+        overview = dict(await collect(*args, **kwargs))
+        overview.pop("extras", None)
+        return overview if extras is None else {**overview, "extras": extras}
+
+    async with client_for(app) as client:
+        monkeypatch.setattr(db, "collect_db_overview", without_sqlite_values)
+        res = await client.get("/admin/en/databases/members", headers=ADMIN)
+        assert res.status_code == HttpStatus.OK
+        assert SQLITE_CARD not in res.text
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        ([], ["id ASC"]),
+        (["-age", "unknown"], ["age DESC", "id ASC"]),
+        (["-id"], ["id DESC"]),
+    ],
+)
+def test_lists_end_with_the_primary_key(monkeypatch, fields, expected):
+    from patera.admin.admin_db_controller import _AdminDbController
+
+    monkeypatch.setattr(Member.Meta, "order_table_by", fields, raising=False)
+    query = _AdminDbController.apply_meta_table_ordering(
+        None,  # type: ignore[arg-type]
+        select(Member),
+        Member,
+    )
+    order = str(query).split("ORDER BY ")[1].replace("admin_form_members.", "")
+    assert order.split(", ") == expected

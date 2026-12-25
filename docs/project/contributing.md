@@ -18,7 +18,8 @@ The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/w
 ```sh
 uv sync --all-packages --all-extras    # note: the AI interface pulls in PyTorch
 uv run pytest                          # tests/ (unit, integration and extension tests)
-PATERA_TEST_PG_URI=postgresql+asyncpg://... uv run pytest   # also run the pgvector tests
+PATERA_TEST_PG_URI=postgresql+asyncpg://... uv run pytest   # also run the PostgreSQL tests
+PATERA_TEST_REDIS_URL=redis://localhost:6379/5 uv run pytest   # also run the Redis tests
 uv run pytest --cov
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src/patera packages --follow-imports=silent

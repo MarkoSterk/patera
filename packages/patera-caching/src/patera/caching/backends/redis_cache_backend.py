@@ -11,19 +11,38 @@ Every key lives under the prefix, and clear() deletes only those keys. An
 empty prefix is allowed for get/set/delete, but clear() then refuses to run,
 because it would flush the whole Redis database, including data that other
 applications keep there.
+
+Connections come from a pool of at most 100 by default; when all are in use, a
+command waits for a free one. REDIS_URL can change this and the timeouts of two
+seconds: redis://localhost:6379/0?max_connections=20&socket_timeout=1
+
+While Redis cannot be reached, the application works without the cache: get()
+finds nothing and set() stores nothing. delete() and clear() raise, because the
+entries they should have removed may still be there afterwards.
 """
 
 from __future__ import annotations
 
 import re
+import time
+from fnmatch import fnmatchcase
 from typing import Generic, Optional, TypeVar, cast, List, TYPE_CHECKING, Any
 
+from loguru import logger as default_logger
 from pydantic import BaseModel
-from redis.asyncio import Redis, from_url
+from redis.asyncio import BlockingConnectionPool, Redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
+from redis.exceptions import AuthenticationError
+from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from .base_cache_backend import BaseCacheBackend
 
 DEFAULT_KEY_PREFIX = "patera:cache:"
+
+# Redis cannot be reached (OSError includes Python's own TimeoutError).
+_UNREACHABLE = (RedisConnectionError, RedisTimeoutError, OSError)
 
 if TYPE_CHECKING:
     from patera import Patera
@@ -33,6 +52,10 @@ AppT = TypeVar("AppT", bound="Patera", default="Patera")
 
 class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
     """Redis-backed cache storing JSON payloads."""
+
+    # Seconds during which get() and set() do not try Redis again after it
+    # could not be reached, so requests do not each wait for a timeout.
+    retry_after: float = 5.0
 
     def __init__(
         self,
@@ -46,6 +69,8 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
         self._url = url
         self._password = password
         self._client: Optional[Redis] = None
+        self._logger: Any = default_logger
+        self._unreachable_until = 0.0
         self.default_ttl = int(default_ttl)
         # Normalize prefix to empty or end with ':' for nicer namespaces
         key_prefix = key_prefix or ""
@@ -70,7 +95,7 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
         values = cls._config_values(configs)
         ttl = values.get("DURATION")
         key_prefix = values.get("KEY_PREFIX")
-        return cls(
+        backend = cls(
             url=values.get("REDIS_URL", ""),
             password=values.get("REDIS_PASSWORD", None),
             default_ttl=int(ttl) if ttl is not None else 300,
@@ -80,16 +105,28 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
                 else key_prefix
             ),
         )
+        backend._logger = getattr(app, "logger", None) or default_logger
+        return backend
 
     async def connect(self) -> None:
         if not self._client:
+            # Options in the URL win over these defaults. The pool waits for a
+            # free connection; redis-py's default pool raises an error instead.
             # decode_responses=False -> bytes in/out
-            self._client = await from_url(
+            pool = BlockingConnectionPool.from_url(
                 self._url,
+                max_connections=100,
+                timeout=5,
+                socket_timeout=2.0,
+                socket_connect_timeout=2.0,
+                # Once more after a lost connection, not after a timeout.
+                retry=Retry(NoBackoff(), 1, (RedisConnectionError,)),
                 encoding="utf-8",
                 decode_responses=False,
                 password=self._password,
             )
+            # The client owns the pool and closes it in disconnect().
+            self._client = Redis.from_pool(pool)
 
     async def disconnect(self) -> None:
         if self._client:
@@ -107,9 +144,42 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
         assert self._client is not None
         return self._client
 
-    async def get(self, key: str) -> Optional[dict]:
+    async def _scan(self, pattern: str = "*") -> List[bytes]:
+        """
+        The keys in this backend's namespace that match a pattern of literal
+        characters and "*". The prefix itself is matched literally.
+        """
         client = await self._ensure()
-        raw = await client.get(self._k(key))
+        prefix = re.sub(r"([*?\[\]\\])", r"\\\1", self._prefix)
+        return [key async for key in client.scan_iter(match=f"{prefix}{pattern}")]
+
+    def _short_key(self, raw_key: bytes | str) -> str:
+        text = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
+        return text[len(self._prefix) :]
+
+    def _is_paused(self) -> bool:
+        return time.monotonic() < self._unreachable_until
+
+    def _pause(self, error: BaseException) -> None:
+        """Works without Redis for ``retry_after`` seconds; logs it once."""
+        if not self._is_paused():
+            self._logger.warning(
+                f"Redis cache cannot be reached ({type(error).__name__}); "
+                f"working without it, next attempt in {self.retry_after:g} seconds"
+            )
+        self._unreachable_until = time.monotonic() + self.retry_after
+
+    async def get(self, key: str) -> Optional[dict]:
+        if self._is_paused():
+            return None
+        client = await self._ensure()
+        try:
+            raw = await client.get(self._k(key))
+        except AuthenticationError:
+            raise  # a wrong password is a configuration error, not an outage
+        except _UNREACHABLE as error:
+            self._pause(error)
+            return None
         if not raw:
             return None
         # An entry that cannot be read (e.g. written by an older version)
@@ -117,13 +187,21 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
         return self.decode_payload(cast(bytes, raw))
 
     async def set(self, key: str, value: dict, duration: Optional[int] = None) -> None:
+        if self._is_paused():
+            return
         client = await self._ensure()
         ttl = int(duration) if duration is not None else self.default_ttl
-        if ttl <= 0:
-            # Redis rejects non-positive expiry times; nothing to cache.
-            await client.delete(self._k(key))
-            return
-        await client.set(self._k(key), self.encode_payload(value), ex=ttl)
+        payload = self.encode_payload(value)
+        try:
+            if ttl <= 0:
+                # Redis rejects non-positive expiry times; nothing to cache.
+                await client.delete(self._k(key))
+            else:
+                await client.set(self._k(key), payload, ex=ttl)
+        except AuthenticationError:
+            raise
+        except _UNREACHABLE as error:
+            self._pause(error)
 
     async def delete(
         self, key: str, *, regex: bool = False, wildcard: bool = False
@@ -141,14 +219,23 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
             return int(await client.delete(self._k(key)))
 
         if wildcard:
-            matches = [k async for k in client.scan_iter(match=self._k(key))]
+            if any(character in key for character in "?[\\"):
+                # Redis reads these differently from the shell-style patterns
+                # of the other backends ("[!a]", or "?" for a letter like "č").
+                matches = [
+                    raw_key
+                    for raw_key in await self._scan()
+                    if fnmatchcase(self._short_key(raw_key), key)
+                ]
+            else:
+                matches = await self._scan(key)
         else:
             pattern = re.compile(key)
-            matches = []
-            async for raw_key in client.scan_iter(match=f"{self._prefix}*"):
-                text = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
-                if pattern.search(text[len(self._prefix) :]):
-                    matches.append(raw_key)
+            matches = [
+                raw_key
+                for raw_key in await self._scan()
+                if pattern.search(self._short_key(raw_key))
+            ]
 
         deleted = 0
         for i in range(0, len(matches), 1000):
@@ -167,9 +254,7 @@ class RedisCacheBackend(BaseCacheBackend[AppT], Generic[AppT]):
                 "is 'patera:cache:'), or flush the database explicitly."
             )
         client = await self._ensure()
-        keys: List[bytes] = []
-        async for k in client.scan_iter(match=f"{self._prefix}*"):
-            keys.append(k)
+        keys = await self._scan()
         # Delete in chunks to avoid huge payloads.
         for i in range(0, len(keys), 1000):
             await client.delete(*keys[i : i + 1000])

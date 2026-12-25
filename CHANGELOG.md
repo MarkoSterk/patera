@@ -15,6 +15,39 @@ contain breaking changes; they are listed first in each release.
   must list that origin in the new `TRUSTED_ORIGINS` setting of `AdminConfig`. Behind a reverse
   proxy on plain HTTP, the proxy must pass on the original `Host` header. The Admin dashboard guide
   explains both under "Requests from other sites".
+- **patera-caching:** while Redis cannot be reached, cached routes answer without the cache instead
+  of failing with status 500. `get()` finds nothing, `set()` stores nothing, one warning is logged and
+  Redis is tried again after 5 seconds. `delete()` and `clear()` still raise the error, and so does a
+  wrong password. Connecting and each command time out after 2 seconds (no limit, or redis-py's own,
+  before); `socket_timeout` and `socket_connect_timeout` in `REDIS_URL` change this. The Redis backend
+  now needs redis-py 5.0.1 or later.
+
+### Fixed
+
+- **Core:** `patera cli --env-file` with a file that does not exist ends with a one-line error and exit
+  status 1, like `patera dev`, `patera prod` and `patera test`, instead of a traceback.
+- **patera-migrate:** the migration commands work with PostgreSQL. They passed Pyway the database type
+  `postgresql`, which it does not know, and failed. `mariadb` URLs are passed on as `mysql`. Setting
+  `database_type: postgres` in `.pyway.conf` is no longer needed, and still works. User names,
+  passwords and database names with a space, a quote or a backslash work with PostgreSQL too.
+- **patera-migrate:** `migrate:checksum` finds migrations whose version is written without leading
+  zeros, such as `V1_0__create_notes.sql`.
+- **patera-caching and patera-migrate:** `REDIS_URL`, `REDIS_PASSWORD`, `KEY_PREFIX`, `SQLITE_*` and
+  `MIGRATE_*` can be set with single environment variables, such as
+  `PATERA_PUBLIC_CACHE__REDIS_URL` or `PATERA_MAIN_DB__MIGRATE_TABLE`. They were ignored before, and
+  worked only in Python or as JSON. Check your environment for such variables: they now take effect.
+- **patera-caching:** with redis-py 8, more than 100 cache requests at the same time failed with
+  `MaxConnectionsError`. They now wait for a free connection of the pool (100 by default,
+  `max_connections` in `REDIS_URL`).
+- **patera-caching:** characters such as `*` and `[` in `KEY_PREFIX` are read literally in Redis.
+  Before, `clear()` and pattern deletes could miss the cache's own entries or remove those of another
+  prefix. Wildcards with `?` and `[!1]` now match in Redis as they do in the other backends.
+- **patera-admin and patera-database:** the Admin overview page of a PostgreSQL database opens; it
+  failed with status 500 because it expected values that only SQLite has. The overview no longer
+  counts PostgreSQL's own `information_schema`, and tables without statistics count as 0 rows
+  instead of -1.
+- **patera-admin:** record lists are ordered by the primary key after `order_table_by`, so records no
+  longer move between pages in PostgreSQL when one is changed.
 
 ## patera 0.129.0 and extensions 0.19.0 (2026-12-24)
 

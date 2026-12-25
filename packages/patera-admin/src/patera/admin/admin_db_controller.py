@@ -927,14 +927,13 @@ class _AdminDbController(_AdminBaseController[Patera]):
         - "created_at"  -> ascending
         - "-created_at" -> descending
 
-        Unknown field names are ignored.
+        Unknown field names are ignored. The primary key comes last: without
+        it, a database may return records without an order, or with equal
+        values, differently for each page (PostgreSQL moves updated rows).
         """
         order_fields = model.order_table_by()
-
-        if not order_fields:
-            return query
-
         order_expressions: list[Any] = []
+        ordered: set[str] = set()
 
         for field_name in order_fields:
             descending = field_name.startswith("-")
@@ -944,14 +943,18 @@ class _AdminDbController(_AdminBaseController[Patera]):
                 continue
 
             column = getattr(model, clean_field_name)
+            ordered.add(clean_field_name)
 
             if descending:
                 order_expressions.append(desc(column))
             else:
                 order_expressions.append(asc(column))
 
-        if not order_expressions:
-            return query
+        mapper = inspect(model)
+        for key_column in mapper.primary_key:
+            name = mapper.get_property_by_column(key_column).key
+            if name not in ordered:
+                order_expressions.append(asc(getattr(model, name)))
 
         return query.order_by(*order_expressions)
 

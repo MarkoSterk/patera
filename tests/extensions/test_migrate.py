@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import os
+import uuid
+from urllib.parse import quote
+
 import pytest
 
+from patera import BaseConfig
 from patera.database.sql import SqlDatabase, SqlDatabaseConfig
 from patera.migrate import Migrate
 
@@ -93,7 +98,7 @@ def test_connection_comes_from_the_database_uri(migrate, monkeypatch):
     app, mig = migrate
     mig.create_pyway_config()
     captured = _captured_settings(app, monkeypatch)
-    assert captured["database_type"] == "postgresql"
+    assert captured["database_type"] == "postgres"  # Pyway's name
     assert captured["database_username"] == "user"
     assert captured["database_password"] == "p@ss"  # decoded
     assert captured["database_host"] == "db.example"
@@ -358,3 +363,122 @@ def test_database_without_migrate_has_no_migrations(make_app):
         PLAIN_DB=SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite:///./plain.db"),
     )
     assert PlainDb(app).migrations is None
+
+
+# ---- PostgreSQL ----------------------------------------------------------------
+
+
+def test_older_config_file_with_the_sqlalchemy_type(migrate, monkeypatch):
+    app, mig = migrate
+    mig._configs_path.write_text("database_type: postgresql\n")
+    assert _captured_settings(app, monkeypatch)["database_type"] == "postgres"
+
+
+def test_postgres_values_are_quoted_when_needed(make_app, monkeypatch):
+    app = make_app(
+        cli_mode=True,
+        MIGRATED_DB=SqlDatabaseConfig(
+            DATABASE_URI="postgresql+asyncpg://user:a%20b%5Cc%27d@db.example/my%20db"
+        ),
+    )
+    mig = MigratedDb(app)._migrate
+    captured = _captured_settings(app, monkeypatch)
+    assert captured["database_username"] == "user"
+    assert captured["database_password"] == r"'a b\\c\'d'"
+    assert captured["database_name"] == "'my db'"
+
+    # Values of the config file are passed to Pyway as they are written.
+    mig._configs_path.write_text("database_password: 'x y'\n")
+    assert _captured_settings(app, monkeypatch)["database_password"] == "'x y'"
+
+
+@pytest.mark.skipif(
+    not os.environ.get("PATERA_TEST_PG_URI"), reason="needs PATERA_TEST_PG_URI"
+)
+@pytest.mark.parametrize(
+    "password", ["p@ss/w%rd", "with space", "back\\slash", "quo'te"]
+)
+async def test_postgres_migrations(make_app, password):
+    from sqlalchemy import text
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    url = make_url(os.environ["PATERA_TEST_PG_URI"])
+    name = f"patera_test_{uuid.uuid4().hex[:12]}"
+    escaped = password.replace("'", "''")
+    engine = create_async_engine(url, isolation_level="AUTOCOMMIT")
+    async with engine.connect() as conn:
+        await conn.exec_driver_sql(f"CREATE ROLE {name} LOGIN PASSWORD '{escaped}'")
+        # The role must be able to give the database to the new owner.
+        await conn.exec_driver_sql(f"GRANT {name} TO CURRENT_USER")
+        await conn.exec_driver_sql(f"CREATE DATABASE {name} OWNER {name}")
+    try:
+        address = f"{url.host}:{url.port or 5432}"
+        app = make_app(
+            cli_mode=True,
+            MIGRATED_DB=SqlDatabaseConfig(
+                DATABASE_URI=(
+                    f"postgresql+asyncpg://{name}:{quote(password, safe='')}"
+                    f"@{address}/{name}"
+                )
+            ),
+        )
+        db = MigratedDb(app)
+        script = db.migrations.migrations_path / "V1_0__notes.sql"
+        script.write_text("CREATE TABLE notes (id SERIAL PRIMARY KEY);")
+        await db.migrations._cli_controller.migrate()
+        await db.connect()
+        assert await db.execute_raw(text("SELECT count(*) AS n FROM notes"))
+        assert not (await db.migrations.status()).pending
+        await db.disconnect()
+    finally:
+        async with engine.connect() as conn:
+            await conn.exec_driver_sql(f"DROP DATABASE {name} WITH (FORCE)")
+            await conn.exec_driver_sql(f"DROP ROLE {name}")
+        await engine.dispose()
+
+
+# ---- Checksums and environment variables -----------------------------------------
+
+
+@pytest.mark.parametrize("script", ["V1_0__notes.sql", "V01_01__notes.sql"])
+async def test_checksum_accepts_an_edited_migration(make_app, tmp_path, script):
+    mig, _ = _sqlite_app(make_app, tmp_path)
+    file = mig._migrations_path / script
+    file.write_text("CREATE TABLE notes (id INTEGER PRIMARY KEY);")
+    controller = mig._cli_controller
+    await controller.migrate()
+
+    file.write_text("CREATE TABLE notes (id INTEGER PRIMARY KEY); -- edited")
+    with pytest.raises(BaseException):
+        await controller.validate()
+    await controller.checksum(script)
+    await controller.validate()
+
+
+def test_settings_in_lower_case_from_the_environment(make_app, tmp_path):
+    mig, _ = _sqlite_app(
+        make_app,
+        tmp_path,
+        MIGRATE_SQL_MIGRATION_PREFIX="A",
+        migrate_sql_migration_prefix="R",
+        migrate_table="history",
+    )
+    assert mig.naming.prefix == "R"
+    assert mig.pyway_settings()["database_table"] == "history"
+
+
+def test_settings_from_single_environment_variables(make_app, tmp_path, monkeypatch):
+    uri = f"sqlite+aiosqlite:///{tmp_path / 'app.db'}"
+    monkeypatch.setenv("PATERA_MIGRATED_DB__DATABASE_URI", uri)
+    monkeypatch.setenv("PATERA_MIGRATED_DB__MIGRATE_TABLE", "history")
+    monkeypatch.setenv("PATERA_MIGRATED_DB__MIGRATE_CLI_NAME", "main-db")
+
+    class DbSettings(BaseConfig):
+        BASE_PATH: str = "."
+        MIGRATED_DB: SqlDatabaseConfig
+
+    app = make_app(cli_mode=True, MIGRATED_DB=DbSettings().MIGRATED_DB)
+    mig = MigratedDb(app)._migrate
+    assert mig.pyway_settings()["database_table"] == "history"
+    assert "main-db" in app._cli_controllers

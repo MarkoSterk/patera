@@ -2393,8 +2393,8 @@ requires-dist = [
     { name = "aiosqlite", marker = "extra == 'sqlite'", specifier = ">=0.20" },
     { name = "cachetools", specifier = ">=7.0.5" },
     { name = "patera", editable = "." },
-    { name = "redis", marker = "extra == 'all'", specifier = ">=5.0" },
-    { name = "redis", marker = "extra == 'redis'", specifier = ">=5.0" },
+    { name = "redis", marker = "extra == 'all'", specifier = ">=5.0.1" },
+    { name = "redis", marker = "extra == 'redis'", specifier = ">=5.0.1" },
 ]
 provides-extras = ["redis", "sqlite", "all"]
 

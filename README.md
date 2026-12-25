@@ -1107,7 +1107,8 @@ error, so a misnamed migration is never skipped silently.
 `migrate:init` writes `.pyway.conf` into the migration directory (`app/migrations/.pyway.conf` by
 default). Each developer generates their own copy, so add it to `.gitignore`. The file holds only
 migration settings: the connection (including the password) is read from `DATABASE_URI` each time a
-command runs. A `database_*` value set in the file overrides the URI for that developer.
+command runs. A `database_*` value set in the file overrides the URI for that developer. Write the
+SQL for the database you deploy, for example SQLite or PostgreSQL.
 
 ```sh
 uv run patera cli migrate:init       # writes app/migrations/.pyway.conf (keep it in .gitignore)
@@ -1238,6 +1239,10 @@ from patera.caching.backends.redis_cache_backend import RedisCacheBackend
 class SharedCache(Caching):
     backend_class = RedisCacheBackend   # SHARED_CACHE = {"REDIS_URL": ..., "DURATION": 60}
 ```
+
+The settings of the built-in backends (`REDIS_URL`, `REDIS_PASSWORD`, `KEY_PREFIX`, `SQLITE_PATH`, …)
+can each be set with an environment variable, such as `PATERA_SHARED_CACHE__REDIS_URL`. While Redis
+cannot be reached, cached routes answer without the cache; `delete()` and `clear()` raise the error.
 
 Keys in Redis and SQLite live under `KEY_PREFIX`, by default `patera:<app name>:<cache name>:`
 (for example `patera:blog:shared_cache:`), so several caches or applications can share one store and
@@ -1561,7 +1566,8 @@ namespace.
 ```sh
 uv sync --all-packages --all-extras    # note: the AI interface pulls in PyTorch
 uv run pytest                          # tests/ (unit, integration and extension tests)
-PATERA_TEST_PG_URI=postgresql+asyncpg://... uv run pytest   # also run the pgvector tests
+PATERA_TEST_PG_URI=postgresql+asyncpg://... uv run pytest   # also run the PostgreSQL tests
+PATERA_TEST_REDIS_URL=redis://localhost:6379/5 uv run pytest   # also run the Redis tests
 uv run pytest --cov
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src/patera

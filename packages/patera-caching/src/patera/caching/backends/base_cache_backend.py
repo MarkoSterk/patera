@@ -14,6 +14,9 @@ from ..config import CachingConfig
 
 AppT = TypeVar("AppT", bound=Patera[Any], default=Patera[Any])
 
+# Declared settings that only some backends read; None means "not set".
+_BACKEND_SETTINGS = frozenset(CachingConfig.model_fields) - {"DURATION", "MAX_SIZE"}
+
 
 class BaseCacheBackend(ABC, Generic[AppT]):
     """
@@ -70,9 +73,17 @@ class BaseCacheBackend(ABC, Generic[AppT]):
     def _config_values(
         configs: CachingConfig | BaseModel | dict[str, Any],
     ) -> dict[str, Any]:
-        """Returns the configuration, including extra keys, as a dictionary."""
+        """
+        Returns the configuration, including extra keys, as a dictionary.
+        Backend settings that are not set are left out, so a backend's own
+        defaults apply (``values.get("SQLITE_TABLE", "cache_entries")``).
+        """
         if isinstance(configs, BaseModel):
-            return configs.model_dump()
+            return {
+                key: value
+                for key, value in configs.model_dump().items()
+                if value is not None or key not in _BACKEND_SETTINGS
+            }
         return dict(configs)
 
     @staticmethod

@@ -185,13 +185,20 @@
           </div>
 
           <div class="card-body">
+            {% set extras = db_overview.get('extras') or {} %}
             <div class="mb-3">
               <div class="text-muted small">{{ translate('database_size') }}</div>
               <div class="h4 mb-0">
-                {{ db_overview.extras.db_size_bytes }} {{ translate('bytes') }}
+                {% if extras.db_size_bytes is defined %}
+                  {{ extras.db_size_bytes }} {{ translate('bytes') }}
+                {% else %}
+                  -
+                {% endif %}
               </div>
             </div>
 
+            {# Only SQLite has these values. #}
+            {% if extras.sqlite_page_size is defined %}
             <hr>
 
             <div class="d-flex justify-content-between mb-2">
@@ -199,7 +206,7 @@
                 <i class="bi bi-file-earmark-binary me-1"></i>
                 {{ translate('page_size') }}
               </span>
-              <strong>{{ db_overview.extras.sqlite_page_size }}</strong>
+              <strong>{{ extras.sqlite_page_size }}</strong>
             </div>
 
             <div class="d-flex justify-content-between mb-2">
@@ -207,7 +214,7 @@
                 <i class="bi bi-files me-1"></i>
                 {{ translate('page_count') }}
               </span>
-              <strong>{{ db_overview.extras.sqlite_page_count }}</strong>
+              <strong>{{ extras.sqlite_page_count }}</strong>
             </div>
 
             <div class="d-flex justify-content-between">
@@ -215,8 +222,9 @@
                 <i class="bi bi-trash3 me-1"></i>
                 {{ translate('freelist_pages') }}
               </span>
-              <strong>{{ db_overview.extras.sqlite_freelist_pages }}</strong>
+              <strong>{{ extras.sqlite_freelist_pages }}</strong>
             </div>
+            {% endif %}
           </div>
         </div>
       </div>

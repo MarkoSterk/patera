@@ -22,7 +22,8 @@ class MainDb(SqlDatabase, Migrate):
 
 Migration settings are part of the database configuration (`MAIN_DB` above). The public model
 for these fields is `MigrateConfig` (`from patera.migrate import MigrateConfig`); the former
-private name `_PateraPywayConfigs` remains an alias.
+private name `_PateraPywayConfigs` remains an alias. Each field can be set with an environment
+variable, such as `PATERA_MAIN_DB__MIGRATE_TABLE`.
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -57,6 +58,13 @@ uv run patera cli migrate:validate
 own copy, so add it to `.gitignore`. The file holds only migration settings: the connection
 (including the password) is read from `DATABASE_URI` each time a command runs. A `database_*`
 value set in the file overrides the URI for that developer.
+
+With PostgreSQL, Pyway joins these values to a libpq connection string. Patera quotes values from
+the URI when they need it; a value in `.pyway.conf` is passed on as written, so put one with a space,
+a quote or a backslash in single quotes and escape `'` and `\` with a backslash.
+
+After a deliberate change to an applied script, such as a corrected comment,
+`migrate:checksum --help` shows how to record the file's new checksum.
 
 Use `patera cli --list` to see the migration commands of every database.
 

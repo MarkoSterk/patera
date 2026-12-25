@@ -19,10 +19,13 @@ class NotesDb(SqlDatabase["App"], Migrate["App"]):
 Keep the database manager registration. The mixin supplies Pyway integration and
 CLI commands. Configure `MIGRATE_CLI_NAME` (default `migrate`) and
 `MIGRATE_DATABASE_MIGRATION_DIR` (default `migrations`, relative to application
-root) on the database settings. Multiple databases need unique CLI aliases.
+root) on the database settings, in Python or with variables such as
+`PATERA_NOTES_DB__MIGRATE_TABLE`. Multiple databases need unique CLI aliases.
 
-Write reviewed SQL files, e.g. `V1__create_notes.sql`. Defaults are prefix `V`,
-separator `__`, suffix `.sql`. Patera does not generate migration SQL from model
+Write reviewed SQL files, e.g. `V1_0__create_notes.sql`; the version needs at
+least two numbers. Defaults are prefix `V`, separator `__`, suffix `.sql`. Write
+the SQL for the database that is deployed: SQLite and PostgreSQL differ in key
+and date/time columns. Patera does not generate migration SQL from model
 diffs. Use `patera cli --list` to inspect the installed migration commands, then
 run the appropriate info/validate/migrate command against the intended database.
 Do not rewrite applied migrations to resolve checksum mismatches; add a new

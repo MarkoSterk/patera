@@ -10,6 +10,9 @@ def _portable_schema_stats(sync_conn, schema: str | None) -> Dict[str, Any]:
 
     # pick schemas
     schemas = [schema] if schema else insp.get_schema_names()
+    if not schema and sync_conn.dialect.name == "postgresql":
+        # The server's own tables and views (SQLAlchemy omits pg_* itself).
+        schemas = [name for name in schemas if name != "information_schema"]
 
     total_tables = 0
     total_views = 0
@@ -89,7 +92,10 @@ def _extras_postgres(sync_conn) -> Dict[str, Any]:
         .mappings()
         .all()
     )
-    per_table_est = {f"{r['schema']}.{r['table']}": int(r["est_rows"]) for r in rows}
+    # reltuples is -1 for a table that was never vacuumed or analyzed.
+    per_table_est = {
+        f"{r['schema']}.{r['table']}": max(int(r["est_rows"]), 0) for r in rows
+    }
     return {
         "db_size_bytes": int(size or 0),
         "row_estimates": per_table_est,

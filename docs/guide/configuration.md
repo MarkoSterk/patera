@@ -72,6 +72,10 @@ A required field that no variable sets stops the application at startup with its
 (`MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(...)`) keeps that value as its default, and
 variables change single fields of it.
 
+Variables are matched to the fields that a settings model declares. A model that accepts other
+settings too, such as `CachingConfig`, receives those under lower-case names, so declare your own
+settings on a subclass.
+
 ## Reading configuration
 
 - `app.configs.NAME`: typed attribute access.
