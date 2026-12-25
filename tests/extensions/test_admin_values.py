@@ -12,12 +12,15 @@ from typing import Any, Optional
 import pytest
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, Integer, String, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column
 
 from patera import HttpStatus
 from patera.admin import AdminInterface
 from patera.admin.custom_elements import JsonInput, SelectInput
+from patera.admin.exceptions import AdminModelMetaError
 from patera.admin.form_values import AdminFormError, form_values
+from patera.admin.model_meta import check_model_meta
 from patera.auth import AuthConfig
 from patera.database.sql import (
     DeclarativeBaseModel,
@@ -393,3 +396,112 @@ async def test_input_scripts_are_served(admin):
     for name in ("index", "selectInput", "jsonInput"):
         res = await client.get(f"/admin/en/_static/js/inputs/{name}.js")
         assert res.status_code == HttpStatus.OK
+
+
+# ---- Field names in Meta -------------------------------------------------------
+
+
+class Labelled(ValuesBase):
+    """Never exposed or created; the tests replace its Meta."""
+
+    __tablename__ = "admin_values_labelled"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    metadata_: Mapped[str] = mapped_column("metadata", String(20))
+    _title: Mapped[str] = mapped_column("title", String(20))
+
+    @hybrid_property
+    def title(self) -> str:
+        return self._title
+
+
+def _set_meta(monkeypatch, model=Labelled, base=ModelMeta, **settings):
+    monkeypatch.setattr(model, "Meta", type("Meta", (base,), settings))
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        ("exclude_from_table", ["metadata"]),
+        ("exclude_from_create_form", ["metadata"]),
+        ("exclude_from_update_form", ["metadata"]),
+        ("custom_labels", {"metadata": "Data"}),
+        ("custom_form_fields", [JsonInput(name="metadata")]),
+        ("form_fields_order", ["metadata"]),
+        ("table_fields_order", ["metadata"]),
+        ("order_table_by", ["-metadata"]),
+    ],
+)
+def test_meta_with_a_column_name_is_an_error(monkeypatch, setting, value):
+    _set_meta(monkeypatch, **{setting: value})
+    with pytest.raises(AdminModelMetaError) as error:
+        check_model_meta(Labelled)
+    assert str(error.value) == (
+        f"Meta.{setting} of Labelled names the database column 'metadata'; "
+        "use the attribute 'metadata_'."
+    )
+
+
+def test_meta_error_covers_inherited_settings_and_lists_every_mistake(monkeypatch):
+    shared = type("Meta", (ModelMeta,), {"exclude_from_table": ["metadata", "title"]})
+    _set_meta(monkeypatch, base=shared)
+    with pytest.raises(AdminModelMetaError) as error:
+        check_model_meta(Labelled)
+    assert len(str(error.value).splitlines()) == 2
+
+
+def test_meta_accepts_attributes_extra_fields_and_hybrid_ordering(monkeypatch):
+    _set_meta(
+        monkeypatch,
+        add_to_form={"metadata": str},
+        exclude_from_table=["metadata_"],
+        custom_labels={"metadata": "Data"},
+        order_table_by=["-title"],
+    )
+    assert check_model_meta(Labelled) == []
+
+
+def test_meta_with_an_unknown_name_is_a_warning(monkeypatch):
+    _set_meta(monkeypatch, exclude_from_table=["metdata_"])
+    assert check_model_meta(Labelled) == [
+        "Meta.exclude_from_table of Labelled names an unknown field 'metdata_'."
+    ]
+    # A shared Meta can name fields that only some of the models have.
+    _set_meta(monkeypatch, base=Labelled.Meta)
+    assert check_model_meta(Labelled) == []
+
+
+async def test_admin_does_not_start_with_a_column_name_in_meta(
+    monkeypatch, make_app, tmp_path
+):
+    app = make_app(
+        extensions=[ValuesDatabases, ValuesAdmin],
+        middleware=[HeaderAuth],
+        VALUES_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'values.db'}"
+        ),
+        VALUES_ADMIN=ADMIN_CONFIG,
+        HEADER_AUTH=AuthConfig(),
+    )
+    _set_meta(monkeypatch, expose_in_admin=True, exclude_from_table=["metadata"])
+    sent: list[dict[str, Any]] = []
+
+    async def receive() -> dict[str, str]:
+        return {"type": "lifespan.startup"}
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    await app({"type": "lifespan"}, receive, send)
+    assert sent[0]["type"] == "lifespan.startup.failed"
+    assert "use the attribute 'metadata_'" in sent[0]["message"]
+
+
+async def test_a_model_found_after_the_startup_is_checked_when_opened(
+    admin, monkeypatch
+):
+    client, _ = admin
+    _set_meta(monkeypatch, expose_in_admin=True, exclude_from_table=["metadata"])
+    res = await client.get(f"{BASE}Labelled", headers=ADMIN)
+    assert res.status_code == HttpStatus.INTERNAL_SERVER_ERROR
+    page = await client.get(f"{BASE}Profile", headers=ADMIN)
+    assert page.status_code == HttpStatus.OK

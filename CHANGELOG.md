@@ -23,6 +23,11 @@ contain breaking changes; they are listed first in each release.
   must list that origin in the new `TRUSTED_ORIGINS` setting of `AdminConfig`. Behind a reverse
   proxy on plain HTTP, the proxy must pass on the original `Host` header. The Admin dashboard guide
   explains both under "Requests from other sites".
+- **patera-admin:** the application does not start when the `Meta` of an exposed model names a
+  database column whose attribute has another name, because a field meant to be hidden would be
+  shown. The error names the setting, the model and the attribute to use. A model imported after the
+  startup is checked when it is opened in Admin. Other unknown names in `Meta`, such as typing
+  mistakes, log a warning.
 - **patera-caching:** while Redis cannot be reached, cached routes answer without the cache instead
   of failing with status 500. `get()` finds nothing, `set()` stores nothing, one warning is logged and
   Redis is tried again after 5 seconds. `delete()` and `clear()` still raise the error, and so does a
@@ -63,8 +68,7 @@ contain breaking changes; they are listed first in each release.
   fields that were refused; before, they only said "Invalid record data."
 - **patera-admin and patera-database:** models whose attributes have other names than their columns
   (`title = mapped_column("title_text")`) work in Admin. Before, their forms failed with status 500.
-  `Meta` names the attributes; for such a model, check that `exclude_from_table` and the other
-  settings do not list column names. `primary_key_names()` returns attribute names too.
+  `Meta` names the attributes. `primary_key_names()` returns attribute names too.
 - **patera-admin:** record lists are ordered by the primary key after `order_table_by`, so records no
   longer move between pages in PostgreSQL when one is changed.
 

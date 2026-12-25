@@ -36,7 +36,8 @@ fields and provide create/update schemas. `admin_create`, `admin_update`, and
 columns are edited as JSON text, and values the database refuses (duplicates,
 references, constraints) answer 409 or 422; do not catch those in the hooks. After 0.19.0,
 `SelectInput(options_url=...)` loads choices from an endpoint, which needs its own
-permission check, and `JsonInput` edits JSON. Generic CRUD does not know password
+permission check, and `JsonInput` edits JSON. `Meta` settings name
+attributes, never differing column names (after 0.19.0 a startup error). Generic CRUD does not know password
 hashing, ownership, or publication rules. Test direct requests with forged fields
 and insufficient permissions, not just the displayed form.
 

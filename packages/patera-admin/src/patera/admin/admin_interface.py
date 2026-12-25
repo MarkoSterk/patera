@@ -210,6 +210,7 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
         self._translation_maps: dict[str, dict[str, str]] = {}
         self._request_stats: Optional[RequestStats] = None
         self._stats_route: Optional[str] = None
+        self._checked_models: set[type] = set()
 
         self._admin_root_path: str = os.path.dirname(__file__)
         templates_path = os.path.join(self._admin_root_path, "templates")
@@ -255,6 +256,7 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
             self._register_tm_controller()
         if _is_installed("patera.database"):
             self._register_db_controller()
+            self._app.add_on_startup_method(self._check_models)
 
     def _register_admin_exception_handler(self) -> None:
         """
@@ -358,6 +360,25 @@ class AdminInterface(BaseExtension[AppT, AdminConfig], Generic[AppT]):
             for name, ext in self._extensions()
             if class_name in [cls.__name__ for cls in type(ext).__mro__]
         }
+
+    def _check_models(self) -> None:
+        """Checks every exposed model, so that a mistake stops the startup."""
+        for database in self._find_database_extensions():
+            for model in exposed_models(database["extension"]):
+                self.check_model(model)
+
+    def check_model(self, model: Type["DeclarativeBaseModel"]) -> None:
+        """
+        Checks the field names in a model's ``Meta`` once. Raises
+        AdminModelMetaError for a column name and logs other unknown names.
+        """
+        from .model_meta import check_model_meta
+
+        if model in self._checked_models:
+            return
+        for warning in check_model_meta(model):
+            self.app.logger.warning(warning)
+        self._checked_models.add(model)
 
     def _find_database_extensions(self) -> list[dict[str, str | Any]]:
         databases = []

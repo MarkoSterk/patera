@@ -170,7 +170,10 @@ class Article(Base):
 ```
 
 Fields are named by the model's attributes, also where the database column has another name
-(`title: Mapped[str] = mapped_column("title_text")` is `"title"` here).
+(`title: Mapped[str] = mapped_column("title_text")` is `"title"` here). If a setting such as
+`exclude_from_table` names the column of such a field, the application does not start, because the
+field would be shown instead of hidden; the error names the attribute to use. Any other unknown name
+in a model's own `Meta` is logged as a warning.
 
 Replace lists and dictionaries in each subclass instead of mutating inherited
 defaults. `ClassVar` describes their ownership to type checkers; it does not copy

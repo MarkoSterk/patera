@@ -657,6 +657,8 @@ class _AdminDbController(_AdminBaseController[Patera]):
         """
         for model in exposed_models(self.get_db(db_name)):
             if model.__name__.lower() == model_name.lower():
+                # A model imported after the startup is checked here.
+                self.admin_interface.check_model(model)
                 return model
 
         raise AdminUnknownModelException(model_name, db_name)

@@ -65,3 +65,7 @@ class AdminUnknownEmailClientException(RuntimeError):
     def __init__(self, email: str):
         self.email = email
         super().__init__(f"Email client with sender email {email} does not exist.")
+
+
+class AdminModelMetaError(ValueError):
+    """A model's ``Meta`` names a database column instead of an attribute."""
