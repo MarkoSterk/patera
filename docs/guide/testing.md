@@ -35,7 +35,8 @@ The client offers `get`, `post`, `put`, `patch`, `delete`, `head`, `options` and
 all accept the usual HTTPX keyword arguments such as `json=`, `headers=` and `files=`.
 
 The async context manager runs the lifespan. A bare HTTPX ASGI transport does not run startup
-and shutdown hooks.
+and shutdown hooks. If a startup method fails, entering the context manager raises its exception; an
+exception in a shutdown method is raised on leaving.
 
 ## Configure pytest
 

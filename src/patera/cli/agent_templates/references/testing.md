@@ -18,7 +18,8 @@ async def test_endpoint():
 ```
 
 Adapt the URL/body to the real endpoint. The async context manager runs startup
-and shutdown. Bare HTTPX ASGI transport does not provide lifespan automatically.
+and shutdown, and raises the original exception of a startup or shutdown method
+that fails (core 0.129.0 and older: an empty `TimeoutError` after 5 seconds). Bare HTTPX ASGI transport does not provide lifespan automatically.
 Set test configuration/environment **before** constructing the app. Use a fresh
 app and isolated database/files/cache for independent tests. Explicitly test
 production error behavior with DEBUG disabled when asserting generic 500 bodies.

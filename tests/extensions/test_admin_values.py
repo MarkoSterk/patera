@@ -471,7 +471,7 @@ def test_meta_with_an_unknown_name_is_a_warning(monkeypatch):
 
 
 async def test_admin_does_not_start_with_a_column_name_in_meta(
-    monkeypatch, make_app, tmp_path
+    monkeypatch, make_app, client_for, tmp_path
 ):
     app = make_app(
         extensions=[ValuesDatabases, ValuesAdmin],
@@ -483,17 +483,9 @@ async def test_admin_does_not_start_with_a_column_name_in_meta(
         HEADER_AUTH=AuthConfig(),
     )
     _set_meta(monkeypatch, expose_in_admin=True, exclude_from_table=["metadata"])
-    sent: list[dict[str, Any]] = []
-
-    async def receive() -> dict[str, str]:
-        return {"type": "lifespan.startup"}
-
-    async def send(message: dict[str, Any]) -> None:
-        sent.append(message)
-
-    await app({"type": "lifespan"}, receive, send)
-    assert sent[0]["type"] == "lifespan.startup.failed"
-    assert "use the attribute 'metadata_'" in sent[0]["message"]
+    with pytest.raises(AdminModelMetaError, match="use the attribute 'metadata_'"):
+        async with client_for(app):
+            pytest.fail("the application started")
 
 
 async def test_a_model_found_after_the_startup_is_checked_when_opened(

@@ -226,6 +226,36 @@ async def test_failing_startup_is_reported(make_app):
     assert "cannot start" in sent[0]["message"]
 
 
+class FailingShutdownApp(Patera):
+    @on_shutdown
+    async def boom(self):
+        raise RuntimeError("cannot stop")
+
+
+async def test_client_raises_the_error_of_a_failing_startup(make_app, client_for):
+    app = make_app(app_base=FailingStartupApp)
+    with pytest.raises(RuntimeError, match="^cannot start$") as error:
+        async with client_for(app):
+            pytest.fail("the application did not start")
+    assert "boom" in [entry.name for entry in error.traceback]
+
+
+async def test_client_raises_the_error_of_a_failing_shutdown(make_app, client_for):
+    app = make_app(app_base=FailingShutdownApp)
+    client = client_for(app)
+    with pytest.raises(RuntimeError, match="^cannot stop$"):
+        async with client:
+            assert (await client.get("/nowhere")).status_code == 404
+    assert client.client is None
+
+
+async def test_client_keeps_the_error_of_the_test(make_app, client_for):
+    app = make_app(app_base=FailingShutdownApp)
+    with pytest.raises(ValueError, match="^from the test$"):
+        async with client_for(app):
+            raise ValueError("from the test")
+
+
 ORDER: list[str] = []
 
 
