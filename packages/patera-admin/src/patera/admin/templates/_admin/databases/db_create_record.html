@@ -59,7 +59,7 @@
                     </label>
                   </div>
 
-                {% elif field.input_type == "textarea" %}
+                {% elif field.input_type in ("textarea", "json") %}
                   <label for="create-field-{{ field.name }}" class="form-label">
                     {{ field.label }}
                     {% if field.required %}
@@ -68,10 +68,10 @@
                   </label>
 
                   <textarea
-                    class="form-control"
+                    class="form-control{% if field.input_type == 'json' %} font-monospace{% endif %}"
                     id="create-field-{{ field.name }}"
                     name="{{ field.name }}"
-                    rows="4"
+                    {% if field.input_type == "json" %}rows="6" spellcheck="false" placeholder="JSON"{% else %}rows="4"{% endif %}
                     {% if field.required %}required{% endif %}
                   ></textarea>
 

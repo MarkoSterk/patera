@@ -6,16 +6,20 @@ ticked checkbox and nothing at all for an unticked one. Models without a
 validation schema of their own get their form converted here, from the
 column types: only the fields the form shows are kept, each value is
 converted to the column's Python type, and an unticked checkbox is False.
-Record keys in Admin URLs are converted the same way.
+Record keys in Admin URLs are converted the same way. JSON and array columns
+are edited as JSON text.
 """
 
 from __future__ import annotations
 
+import json
 from enum import Enum
-from typing import Any, Mapping, Optional, Type
+from typing import Any, Mapping, Optional, Type, get_origin
 
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy import ARRAY, JSON, null
 from sqlalchemy.inspection import inspect
+from sqlalchemy.types import TypeDecorator
 
 from patera.database.sql import DeclarativeBaseModel
 
@@ -45,6 +49,102 @@ def _nullable(model: Type[DeclarativeBaseModel], field: dict[str, Any]) -> bool:
     if not field.get("is_column", True):
         return True
     return bool(inspect(model).columns[field["name"]].nullable)
+
+
+def is_json_type(python_type: Any) -> bool:
+    """Whether values of ``python_type`` are edited as JSON text."""
+    return (get_origin(python_type) or python_type) in (dict, list)
+
+
+def _column_type(model: Type[DeclarativeBaseModel], name: str) -> Any:
+    """The type of a column, without the TypeDecorators around it."""
+    column_type = inspect(model).columns[name].type
+    while isinstance(column_type, TypeDecorator):
+        column_type = column_type.impl
+    return column_type
+
+
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"Invalid JSON: {name} is not a JSON value")
+
+
+def _array_items(item_type: Any, value: Any) -> Any:
+    """Converts the text items of a (nested) array to the item type."""
+    if isinstance(value, list):
+        return [_array_items(item_type, item) for item in value]
+    return convert_value(item_type, value)
+
+
+def _json_value(
+    model: Type[DeclarativeBaseModel],
+    field: dict[str, Any],
+    python_type: Any,
+    text: str,
+) -> Any:
+    """
+    The value of a field edited as JSON text. A JSON column takes any JSON
+    value; other fields need an object or a list. Raises ValueError.
+    """
+    try:
+        value = json.loads(text, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("Invalid JSON: nested too deeply") from None
+    if field.get("is_column", True):
+        column_type = _column_type(model, field["name"])
+        if isinstance(column_type, JSON):
+            return value
+        if isinstance(column_type, ARRAY) and isinstance(value, list):
+            try:
+                item_type = column_type.item_type.python_type
+            except NotImplementedError:
+                item_type = None
+            return _array_items(item_type, value)
+    try:
+        return TypeAdapter(python_type).validate_python(value)
+    except ValidationError as exc:
+        raise ValueError(exc.errors()[0]["msg"]) from None
+
+
+def json_text(model: Type[DeclarativeBaseModel], record: Any) -> dict[str, str]:
+    """
+    The JSON text of a record's JSON and array columns, for the update form.
+    It is written here because browsers round large numbers in parsed JSON.
+    """
+    texts: dict[str, str] = {}
+    for column in inspect(model).columns:
+        field = {"name": column.key, "is_column": True}
+        if not is_json_type(_python_type(model, field)):
+            continue
+        value = getattr(record, column.key)
+        texts[column.key] = (
+            ""
+            if value is None
+            else json.dumps(value, ensure_ascii=False, indent=2, default=str)
+        )
+    return texts
+
+
+def store_empty_json_as_null(record: Any, values: Mapping[str, Any]) -> None:
+    """
+    Makes emptied JSON columns NULL in the database. SQLAlchemy stores None
+    in a JSON column as the JSON value ``null``, which IS NULL does not find.
+    """
+    model = type(record)
+    state = inspect(record)
+    for column in inspect(model).columns:
+        name = column.key
+        if (
+            name in values
+            and column.nullable
+            and isinstance(_column_type(model, name), JSON)
+            and getattr(record, name) is None
+            and state.attrs[name].history.has_changes()
+        ):
+            setattr(record, name, null())
 
 
 def convert_value(python_type: Any, value: Any) -> Any:
@@ -83,6 +183,7 @@ def form_values(
     - An empty value of a non-text field is None for a nullable column and
       left out otherwise (the column default applies on create).
     - On create, a required field without a value is an error.
+    - JSON and array columns, and dict and list fields, take JSON text.
     - Custom form fields keep the value their element sends, unless the
       element sets ``converts_value`` (DateInput), which converts it like a
       generated input.
@@ -116,7 +217,10 @@ def form_values(
                 errors.append(_error(name, "Field required", "missing"))
             continue
         try:
-            values[name] = convert_value(python_type, value)
+            if is_json_type(python_type) and isinstance(value, str):
+                values[name] = _json_value(model, field, python_type, value)
+            else:
+                values[name] = convert_value(python_type, value)
         except ValueError as exc:
             errors.append(_error(name, str(exc), "invalid"))
     if errors:

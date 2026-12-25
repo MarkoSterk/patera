@@ -46,6 +46,13 @@ contain breaking changes; they are listed first in each release.
   failed with status 500 because it expected values that only SQLite has. The overview no longer
   counts PostgreSQL's own `information_schema`, and tables without statistics count as 0 rows
   instead of -1.
+- **patera-admin:** forms save JSON columns, PostgreSQL arrays, and `dict` and `list` fields of
+  `add_to_form`, which are edited as JSON text. Before, every value was refused with status 422, and
+  the update form showed `[object Object]`. An emptied nullable JSON column becomes `NULL`.
+- **patera-admin:** a value that the database refuses is reported in the form instead of failing with
+  status 500: `409` for duplicate values and references between records, `422` for missing values,
+  values that do not fit their column and broken check constraints. The forms now also name the
+  fields that were refused; before, they only said "Invalid record data."
 - **patera-admin:** record lists are ordered by the primary key after `order_table_by`, so records no
   longer move between pages in PostgreSQL when one is changed.
 

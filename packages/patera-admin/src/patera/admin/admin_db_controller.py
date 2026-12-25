@@ -19,6 +19,7 @@ from sqlalchemy import (
     asc,
     desc,
 )
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.inspection import inspect
 
 from patera import Patera, Request, Response, MediaType, HttpStatus
@@ -34,7 +35,15 @@ from patera.auth import role_required
 
 from .admin_base_controller import _AdminBaseController
 from .admin_interface import Permissions, exposed_models
-from .form_values import AdminFormError, form_values, primary_key_values
+from .constraint_errors import constraint_answer
+from .form_values import (
+    AdminFormError,
+    form_values,
+    is_json_type,
+    json_text,
+    primary_key_values,
+    store_empty_json_as_null,
+)
 from .pagination import page_items
 from .exceptions import (
     AdminUnknownMigrationException,
@@ -244,6 +253,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
 
         Returns:
         - data: raw serialized column data for update forms
+        - json_text: the JSON and array columns as text, for update forms
         - fields: ordered/labeled readonly field list for the view dialog
         """
         try:
@@ -264,6 +274,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
                     "message": "Record fetched successfully.",
                     "status": "success",
                     "data": serialized_record,
+                    "json_text": json_text(model, record),
                     "fields": self.serialize_record_view_fields(
                         serialized_record,
                         model,
@@ -338,6 +349,8 @@ class _AdminDbController(_AdminBaseController[Patera]):
                 async with session.begin():
                     record = model()
                     await record.admin_create(form_data)
+                    if validation_schema is None:
+                        store_empty_json_as_null(record, form_data)
                     session.add(record)
                     await session.flush()
 
@@ -367,6 +380,9 @@ class _AdminDbController(_AdminBaseController[Patera]):
         except (AdminUnknownDatabaseException, AdminUnknownModelException):
             raise
         except Exception as e:
+            if isinstance(e, DBAPIError) and (answer := constraint_answer(e, model)):
+                status, body = answer
+                return req.res.json(body).status(status)
             self.app.logger.exception(e)
             return req.res.json(
                 {
@@ -435,6 +451,11 @@ class _AdminDbController(_AdminBaseController[Patera]):
         except (AdminUnknownDatabaseException, AdminUnknownModelException):
             raise
         except Exception as e:
+            if isinstance(e, DBAPIError) and (
+                answer := constraint_answer(e, model, deleting=True)
+            ):
+                status, body = answer
+                return req.res.json(body).status(status)
             self.app.logger.exception(e)
             return req.res.json(
                 {
@@ -496,6 +517,8 @@ class _AdminDbController(_AdminBaseController[Patera]):
                         raise AdminRecordNotFound(db_name, model_name)
 
                     await record.admin_update(form_data)
+                    if validation_schema is None:
+                        store_empty_json_as_null(record, form_data)
                     session.add(record)
                     await session.flush()
 
@@ -534,6 +557,9 @@ class _AdminDbController(_AdminBaseController[Patera]):
         except (AdminUnknownDatabaseException, AdminUnknownModelException):
             raise
         except Exception as e:
+            if isinstance(e, DBAPIError) and (answer := constraint_answer(e, model)):
+                status, body = answer
+                return req.res.json(body).status(status)
             self.app.logger.exception(e)
             return req.res.json(
                 {
@@ -1045,6 +1071,12 @@ class _AdminDbController(_AdminBaseController[Patera]):
         if isinstance(column_type, String):
             return "text"
 
+        try:
+            if is_json_type(column_type.python_type):
+                return "json"
+        except NotImplementedError:
+            pass
+
         return "text"
 
     def get_input_type_for_python_type(self, python_type: type[Any]) -> str:
@@ -1068,6 +1100,9 @@ class _AdminDbController(_AdminBaseController[Patera]):
 
         if isinstance(python_type, type) and issubclass(python_type, Enum):
             return "select"
+
+        if is_json_type(python_type):
+            return "json"
 
         return "text"
 

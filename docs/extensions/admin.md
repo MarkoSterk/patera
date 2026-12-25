@@ -178,6 +178,13 @@ the values or make them immutable.
 - Otherwise values are converted to the column types (an unticked checkbox is `False`, an empty
   optional field `None`), and only fields the form shows are written: fields in
   `exclude_from_create_form` / `exclude_from_update_form` cannot be set through a request.
+- JSON columns, PostgreSQL arrays, and `dict` and `list` fields of `Meta.add_to_form` are edited as
+  JSON text, such as `{"theme": "dark"}`. Text that is not valid JSON answers `422` with the place
+  of the mistake. An emptied nullable column becomes `NULL`.
+- Values that the database refuses are shown as form errors, naming the field where the database
+  does: `409` for a duplicate value or a reference to another record, `422` for a missing value, a
+  value that does not fit its column, or one that breaks a check constraint. A record that others
+  refer to is not deleted and answers `409`.
 - The `admin_create`, `admin_update` and `admin_delete` hooks implement application rules; raise
   `AdminFormError` from `patera.admin.form_values` for field errors.
 - Use `Meta.custom_form_fields` to replace generated inputs with the

@@ -32,7 +32,9 @@ Model form metadata derives from
 `patera.database.sql.declarative_base.ModelMeta`. Exclude sensitive/uneditable
 fields and provide create/update schemas. `admin_create`, `admin_update`, and
 `admin_delete` hooks implement application rules; raise `AdminFormError` from
-`patera.admin.form_values` for field errors. Generic CRUD does not know password
+`patera.admin.form_values` for field errors. After version 0.19.0, JSON and array
+columns are edited as JSON text, and values the database refuses (duplicates,
+references, constraints) answer 409 or 422; do not catch those in the hooks. Generic CRUD does not know password
 hashing, ownership, or publication rules. Test direct requests with forged fields
 and insufficient permissions, not just the displayed form.
 

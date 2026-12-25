@@ -279,19 +279,28 @@
       return;
     }
 
+    errorContainer.style.whiteSpace = "pre-line";
     errorContainer.textContent = message || "{{ translate('something_went_wrong') }}";
     errorContainer.classList.remove("d-none");
   }
 
-  async function getErrorMessage(response, fallbackMessage = "{{ translate('something_went_wrong') }}") {
+  async function getErrorMessage(response, fallbackMessage = "{{ translate('something_went_wrong') }}", form = null) {
     try {
       const data = await response.json();
+      const message = data.message || data.error || fallbackMessage;
 
-      return (
-        data.message ||
-        data.error ||
-        fallbackMessage
-      );
+      // Name the fields that were refused, with their labels.
+      const details = (Array.isArray(data.details) ? data.details : [])
+        .filter((item) => item?.msg && !message.includes(item.msg))
+        .map((item) => {
+          const name = item.loc?.length ? String(item.loc[0]) : "";
+          const field = name && form?.querySelector(`[name="${CSS.escape(name)}"]`);
+          const label = field ? getFieldLabel(form, field) : name;
+
+          return label ? `${label}: ${item.msg}` : item.msg;
+        });
+
+      return [message, ...details].join("\n");
     } catch {
       return fallbackMessage;
     }
@@ -640,7 +649,7 @@
     field.value = value ?? "";
   }
 
-  function setUpdateFormValues(recordData) {
+  function setUpdateFormValues(recordData, jsonText = {}) {
     if (!updateRecordForm) {
       return;
     }
@@ -654,6 +663,11 @@
 
       if (tagName && tagName.includes("-")) {
         setCustomElementValue(field, value);
+        return;
+      }
+
+      if (Object.hasOwn(jsonText, fieldName)) {
+        field.value = jsonText[fieldName];
         return;
       }
 
@@ -734,7 +748,7 @@
       });
 
       if (!response.ok) {
-        const message = await getErrorMessage(response, fallbackErrorMessage);
+        const message = await getErrorMessage(response, fallbackErrorMessage, form);
         showError(errorContainer, message);
         return;
       }
@@ -896,7 +910,7 @@
         updateRecordDialog?.showModal();
 
         requestAnimationFrame(() => {
-          setUpdateFormValues(payload.data || {});
+          setUpdateFormValues(payload.data || {}, payload.json_text || {});
         });
       } catch {
         showError(updateRecordError, "Network error. Failed to fetch record.");
