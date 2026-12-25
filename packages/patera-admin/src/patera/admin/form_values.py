@@ -68,6 +68,18 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(f"Invalid JSON: {name} is not a JSON value")
 
 
+def _parse_json(text: str) -> Any:
+    """Reads JSON text. Raises ValueError with the place of a mistake."""
+    try:
+        return json.loads(text, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("Invalid JSON: nested too deeply") from None
+
+
 def _array_items(item_type: Any, value: Any) -> Any:
     """Converts the text items of a (nested) array to the item type."""
     if isinstance(value, list):
@@ -85,14 +97,7 @@ def _json_value(
     The value of a field edited as JSON text. A JSON column takes any JSON
     value; other fields need an object or a list. Raises ValueError.
     """
-    try:
-        value = json.loads(text, parse_constant=_reject_constant)
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"Invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})"
-        ) from None
-    except RecursionError:
-        raise ValueError("Invalid JSON: nested too deeply") from None
+    value = _parse_json(text)
     if field.get("is_column", True):
         column_type = _column_type(model, field["name"])
         if isinstance(column_type, JSON):
@@ -115,12 +120,12 @@ def json_text(model: Type[DeclarativeBaseModel], record: Any) -> dict[str, str]:
     It is written here because browsers round large numbers in parsed JSON.
     """
     texts: dict[str, str] = {}
-    for column in inspect(model).columns:
-        field = {"name": column.key, "is_column": True}
+    for name in inspect(model).columns.keys():
+        field = {"name": name, "is_column": True}
         if not is_json_type(_python_type(model, field)):
             continue
-        value = getattr(record, column.key)
-        texts[column.key] = (
+        value = getattr(record, name)
+        texts[name] = (
             ""
             if value is None
             else json.dumps(value, ensure_ascii=False, indent=2, default=str)
@@ -135,8 +140,7 @@ def store_empty_json_as_null(record: Any, values: Mapping[str, Any]) -> None:
     """
     model = type(record)
     state = inspect(record)
-    for column in inspect(model).columns:
-        name = column.key
+    for name, column in inspect(model).columns.items():
         if (
             name in values
             and column.nullable
@@ -186,7 +190,8 @@ def form_values(
     - JSON and array columns, and dict and list fields, take JSON text.
     - Custom form fields keep the value their element sends, unless the
       element sets ``converts_value`` (DateInput), which converts it like a
-      generated input.
+      generated input. An element with ``json_text`` (JsonInput) takes only
+      valid JSON, for text columns too.
 
     Raises AdminFormError listing every field that does not fit.
     """
@@ -220,6 +225,8 @@ def form_values(
             if is_json_type(python_type) and isinstance(value, str):
                 values[name] = _json_value(model, field, python_type, value)
             else:
+                if getattr(custom_field, "json_text", False) and str(value).strip():
+                    _parse_json(str(value))  # a text column that holds JSON
                 values[name] = convert_value(python_type, value)
         except ValueError as exc:
             errors.append(_error(name, str(exc), "invalid"))
@@ -235,7 +242,11 @@ def primary_key_values(
     The record key from an Admin URL, converted to the key columns' types,
     or None when it names other columns or does not fit them.
     """
-    columns = {column.key: column for column in inspect(model).primary_key}
+    mapper = inspect(model)
+    columns = {
+        mapper.get_property_by_column(column).key: column
+        for column in mapper.primary_key
+    }
     if set(pk_values) != set(columns):
         return None
     converted: dict[str, Any] = {}

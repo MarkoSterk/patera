@@ -195,7 +195,8 @@ class DeclarativeBaseModel(DeclarativeBase):
         if not pks:
             return None
 
-        return [pk.key for pk in pks]
+        # The attribute names, which can differ from the column names.
+        return [mapper.get_property_by_column(pk).key for pk in pks]
 
     @classmethod
     def exclude_from_create_form(cls) -> list[str]:

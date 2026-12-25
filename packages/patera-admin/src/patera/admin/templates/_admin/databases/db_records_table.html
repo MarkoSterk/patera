@@ -661,13 +661,14 @@
       const value = recordData[fieldName];
       const tagName = field.tagName?.toLowerCase();
 
-      if (tagName && tagName.includes("-")) {
-        setCustomElementValue(field, value);
+      // TagsInput reads the parsed list, every other field the JSON text.
+      if (Object.hasOwn(jsonText, fieldName) && tagName !== "tags-input") {
+        field.value = jsonText[fieldName];
         return;
       }
 
-      if (Object.hasOwn(jsonText, fieldName)) {
-        field.value = jsonText[fieldName];
+      if (tagName && tagName.includes("-")) {
+        setCustomElementValue(field, value);
         return;
       }
 

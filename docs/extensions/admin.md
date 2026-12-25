@@ -169,6 +169,9 @@ class Article(Base):
         custom_labels: ClassVar[dict[str, str]] = {"body": "Article text"}
 ```
 
+Fields are named by the model's attributes, also where the database column has another name
+(`title: Mapped[str] = mapped_column("title_text")` is `"title"` here).
+
 Replace lists and dictionaries in each subclass instead of mutating inherited
 defaults. `ClassVar` describes their ownership to type checkers; it does not copy
 the values or make them immutable.
@@ -206,7 +209,8 @@ model field (or a field declared in `Meta.add_to_form`).
 | --- | --- |
 | `TagsInput` | Tag entry: press Enter to add a tag and use its remove button to delete it. Empty and duplicate tags are ignored. Accepts `placeholder`. |
 | `PasswordInput` | Masked text input that is never prefilled with a stored value. `autocomplete` defaults to `"new-password"`. |
-| `SelectInput` | Single selection with `options` supplied as a mapping of values to labels or a sequence of `(value, label)` pairs. Submitted values use normal column-type conversion. |
+| `SelectInput` | Single selection. `options` are a mapping of values to labels or a sequence of `(value, label)` pairs; `options_url` [loads them from an endpoint](#select-options-from-an-endpoint) instead. Submitted values use normal column-type conversion. |
+| `JsonInput` | Text area for JSON that reports mistakes while typing. Accepts `rows` (default `6`) and `value`, Python data for the create form's initial value. |
 | `SummernoteEditor` | Rich text editor. Configure `features`, `height`, and `upload_url`. The default features are `headings`, `font`, and `alignment`; supplying `upload_url` also enables images. |
 | `FileInput` | File upload. `accept` takes MIME types or extensions, as a string or sequence; `max_size` is a limit in bytes checked by the browser. |
 | `DateInput` | Date picker, or date and time with `include_time=True`. Supports `min` and `max`. With `include_time=True, utc=True`, displays timestamps in the viewer's local time and submits UTC. |
@@ -257,10 +261,43 @@ All fields accept `label`, `required`, `disabled`, and HTML customization throug
   `max_size` only constrain the browser.
 - `DateInput` uses the normal column-type conversion for `Date`, `DateTime`, or
   string columns. `utc=True` requires `include_time=True`.
+- `JsonInput` submits JSON text. Admin parses it for JSON and array columns and for `dict` and `list`
+  fields of `Meta.add_to_form`; a text column stores the text as typed. Invalid JSON answers `422`.
+  JSON and array columns get a plain JSON text box without it.
 - `LatexInput` submits the original text and uses normal column-type conversion.
   Write inline math as `$...$`, display math as `$$...$$`, and a literal dollar
   sign as `\$`. The preview uses the bundled Temml renderer, loaded only on pages
   containing this input.
+
+### Select options from an endpoint
+
+With `options_url`, the browser reads the choices from your application each time the form opens, so
+they can come from a table:
+
+```python
+class Meta(Base.Meta):
+    custom_form_fields = [
+        SelectInput(name="category_id", options_url="/api/category-options", placeholder="Choose"),
+    ]
+
+
+@path("/api/category-options")
+class CategoryOptions(Controller["App"]):
+    @get("/")
+    @role_required(Permissions.ADMIN_CAN_ENTER)
+    async def options(self, req: Request) -> Response:
+        return req.res.json({"1": "News", "2": "Travel"})
+```
+
+- The endpoint answers with a JSON object of values and labels. Browsers sort whole-number keys of an
+  object; to keep an order of your own, answer with a list of pairs: `[[2, "Travel"], [1, "News"]]`.
+- Admin does not protect this endpoint. The request carries the administrator's cookies, so check
+  permissions as above unless the list is public. Include the application's URL prefix in the path.
+- An empty choice comes first, labelled with `placeholder`. A stored value that is not in the list
+  stays selectable, so opening and saving a record never changes it silently.
+- If the list cannot be loaded, the form shows `error_message` and does not submit the field: an
+  update keeps the stored value.
+- Give either `options` or `options_url`, not both.
 
 ### Password and select example
 

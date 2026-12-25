@@ -121,6 +121,19 @@ class BaseHtmlInput(BaseHtmlElement):
     # True: Admin converts the submitted text to the column's type, as for
     # generated inputs. False: the model receives the value as it was sent.
     converts_value: ClassVar[bool] = False
+    # True: the submitted text must be valid JSON.
+    json_text: ClassVar[bool] = False
+    # Attributes that belong to the form control inside a wrapping element.
+    CONTROL_ATTRIBUTES: ClassVar[tuple[str, ...]] = (
+        "name",
+        "id",
+        "value",
+        "required",
+        "disabled",
+        "readonly",
+        "placeholder",
+        "aria-label",
+    )
 
     def __init__(
         self,
@@ -191,6 +204,12 @@ class BaseHtmlInput(BaseHtmlElement):
             attrs["aria-label"] = field_label
 
         return attrs
+
+    def take_control_attributes(
+        self, attrs: dict[str, AttributeValue]
+    ) -> dict[str, AttributeValue]:
+        """Moves the inner control's attributes out of the wrapper's."""
+        return {key: attrs.pop(key) for key in self.CONTROL_ATTRIBUTES if key in attrs}
 
     def serialize_value(self, value: Any) -> str:
         return str(value)

@@ -34,7 +34,9 @@ fields and provide create/update schemas. `admin_create`, `admin_update`, and
 `admin_delete` hooks implement application rules; raise `AdminFormError` from
 `patera.admin.form_values` for field errors. After version 0.19.0, JSON and array
 columns are edited as JSON text, and values the database refuses (duplicates,
-references, constraints) answer 409 or 422; do not catch those in the hooks. Generic CRUD does not know password
+references, constraints) answer 409 or 422; do not catch those in the hooks. After 0.19.0,
+`SelectInput(options_url=...)` loads choices from an endpoint, which needs its own
+permission check, and `JsonInput` edits JSON. Generic CRUD does not know password
 hashing, ownership, or publication rules. Test direct requests with forged fields
 and insufficient permissions, not just the displayed form.
 

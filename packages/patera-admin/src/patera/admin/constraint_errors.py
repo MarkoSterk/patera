@@ -120,7 +120,7 @@ def _columns(error: DBAPIError, model: Type[DeclarativeBaseModel]) -> list[str]:
     mapper = inspect(model)
     if table not in {getattr(item, "name", None) for item in mapper.tables}:
         return []  # A record that an admin hook wrote to another table.
-    fields = {item.name: item.key for item in mapper.columns}
+    fields = {item.name: name for name, item in mapper.columns.items()}
     return [fields[name] for name in names if name in fields]
 
 

@@ -1,5 +1,6 @@
+import json
 from html import escape
-from typing import ClassVar, Any, Mapping, Sequence
+from typing import Any, ClassVar, Mapping, Sequence
 
 from markupsafe import Markup
 
@@ -34,10 +35,22 @@ class PasswordInput(BaseHtmlInput):
 
 
 class SelectInput(BaseHtmlInput):
-    """Single selection with (value, label) options declared in model metadata.
+    """
+    Single selection. The choices come from one of two places:
 
-    Options can be a mapping or a sequence of pairs. Validate allowed values
-    in the model's schema or admin hook; the choices only constrain the UI.
+    - ``options``: (value, label) pairs declared in the model's metadata, as a
+      mapping or a sequence of pairs.
+    - ``options_url``: an endpoint of the application that the browser reads
+      each time the form opens. It answers with a JSON object of values and
+      labels, ``{"1": "News"}``, or, to keep an order of its own, with a list
+      of pairs, ``[[2, "News"], [1, "Archive"]]``.
+
+    With ``options_url``, an empty choice (labelled ``placeholder``) comes
+    first, a stored value that is not among the choices stays selectable, and
+    the field is not submitted if the choices cannot be loaded.
+
+    Validate allowed values in the model's schema or admin hook; the choices
+    only constrain the UI.
     """
 
     tag_name = "select"
@@ -47,17 +60,27 @@ class SelectInput(BaseHtmlInput):
         self,
         *,
         name: str,
-        options: Mapping[str | int, str] | Sequence[tuple[str | int, str]],
+        options: Mapping[str | int, str]
+        | Sequence[tuple[str | int, str]]
+        | None = None,
+        options_url: str | None = None,
+        error_message: str = "The options could not be loaded.",
         **kwargs: Any,
     ) -> None:
+        if (options is None) == (options_url is None):
+            raise ValueError("SelectInput needs either options or options_url.")
         kwargs.setdefault("classes", ["form-select"])
         super().__init__(name=name, **kwargs)
         self.options = list(
-            options.items() if isinstance(options, Mapping) else options
+            options.items() if isinstance(options, Mapping) else options or ()
         )
+        self.options_url = options_url
+        self.error_message = error_message
 
     def render(self, field: dict[str, Any] | None = None) -> Markup:
         attrs = self.build_attributes(field)
+        if self.options_url is not None:
+            return self._render_fetching(attrs, self.options_url)
         value = attrs.pop("value", None)
         options = []
         for option_value, label in self.options:
@@ -72,6 +95,25 @@ class SelectInput(BaseHtmlInput):
             )
         return Markup(
             f"<select {self.render_attributes(attrs)}>{''.join(options)}</select>"
+        )
+
+    def _render_fetching(
+        self, attrs: dict[str, AttributeValue], options_url: str
+    ) -> Markup:
+        control = self.take_control_attributes(attrs)
+        control["class"] = attrs.pop("class", None)
+        attrs["data-options-url"] = options_url
+        attrs["data-value"] = control.pop("value", None)
+        attrs["data-placeholder"] = control.pop("placeholder", None)
+        error = self.render_attributes(
+            {"class": "form-text text-danger", "data-error": True, "hidden": True}
+        )
+        return Markup(
+            f"<select-input {self.render_attributes(attrs)}>"
+            f"<select {self.render_attributes(control)}></select>"
+            f'<div {error} role="alert">'
+            f"{escape(self.error_message, quote=False)}</div>"
+            "</select-input>"
         )
 
 
@@ -323,17 +365,6 @@ class LatexInput(BaseHtmlInput):
     tag_name = "latex-input"
     converts_value = True
 
-    CONTROL_ATTRIBUTES: ClassVar[tuple[str, ...]] = (
-        "name",
-        "id",
-        "value",
-        "required",
-        "disabled",
-        "readonly",
-        "placeholder",
-        "aria-label",
-    )
-
     def __init__(
         self,
         *,
@@ -377,9 +408,7 @@ class LatexInput(BaseHtmlInput):
 
     def render(self, field: dict[str, Any] | None = None) -> Markup:
         attrs = self.build_attributes(field)
-        control = {
-            key: attrs.pop(key) for key in self.CONTROL_ATTRIBUTES if key in attrs
-        }
+        control = self.take_control_attributes(attrs)
         control["class"] = "form-control"
         if self.maxlength is not None:
             control["maxlength"] = self.maxlength
@@ -408,5 +437,45 @@ class LatexInput(BaseHtmlInput):
         return Markup(
             f"<{self.tag_name} {self.render_attributes(attrs)}>"
             f"{control_html}<div {preview}></div>"
+            f"</{self.tag_name}>"
+        )
+
+
+class JsonInput(BaseHtmlInput):
+    """
+    A text area for JSON that reports mistakes while the user types.
+
+    Admin parses the submitted text for JSON and array columns, and for
+    ``dict`` and ``list`` fields of ``add_to_form``; a text column stores the
+    text as typed. Text that is not valid JSON is refused. ``value`` is the
+    initial value of the create form, given as Python data.
+    """
+
+    tag_name = "json-input"
+    converts_value = True
+    json_text = True
+
+    def __init__(self, *, name: str, rows: int = 6, **kwargs: Any) -> None:
+        kwargs.setdefault("placeholder", "JSON")
+        super().__init__(name=name, **kwargs)
+        self.rows = rows
+
+    def serialize_value(self, value: Any) -> str:
+        return json.dumps(value, ensure_ascii=False, indent=2)
+
+    def render(self, field: dict[str, Any] | None = None) -> Markup:
+        attrs = self.build_attributes(field)
+        control = self.take_control_attributes(attrs)
+        text = escape(str(control.pop("value", "")), quote=False)
+        control["class"] = "form-control font-monospace"
+        control["rows"] = self.rows
+        control["spellcheck"] = "false"
+        error = self.render_attributes(
+            {"class": "form-text text-danger", "data-error": True, "hidden": True}
+        )
+        return Markup(
+            f"<{self.tag_name} {self.render_attributes(attrs)}>"
+            f"<textarea {self.render_attributes(control)}>\n{text}</textarea>"
+            f'<div {error} aria-live="polite"></div>'
             f"</{self.tag_name}>"
         )

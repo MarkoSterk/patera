@@ -3,6 +3,7 @@ from .base_elements import BaseHtmlElement, BaseHtmlInput
 from .inputs import (
     DateInput,
     FileInput,
+    JsonInput,
     LatexInput,
     PasswordInput,
     SelectInput,
@@ -15,6 +16,7 @@ __all__ = [
     "BaseHtmlInput",
     "DateInput",
     "FileInput",
+    "JsonInput",
     "LatexInput",
     "PasswordInput",
     "SelectInput",

@@ -678,7 +678,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
         """
         mapper = inspect(model)
 
-        model_columns: list[str] = [column.key for column in mapper.columns]
+        model_columns: list[str] = list(mapper.columns.keys())
 
         excluded_columns = set(model.exclude_from_table())
         labels_map = model.form_labels_map()
@@ -723,7 +723,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
         """
         mapper = inspect(model)
 
-        model_columns: list[str] = [column.key for column in mapper.columns]
+        model_columns: list[str] = list(mapper.columns.keys())
 
         excluded_columns = set(model.exclude_from_table())
         labels_map = model.form_labels_map()
@@ -782,9 +782,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
 
         fields: dict[str, dict[str, Any]] = {}
 
-        for column in mapper.columns:
-            field_name = column.key
-
+        for field_name, column in mapper.columns.items():
             if field_name in excluded_fields:
                 continue
 
@@ -850,9 +848,7 @@ class _AdminDbController(_AdminBaseController[Patera]):
 
         fields: dict[str, dict[str, Any]] = {}
 
-        for column in mapper.columns:
-            field_name = column.key
-
+        for field_name, column in mapper.columns.items():
             if field_name in excluded_fields:
                 continue
 
@@ -901,19 +897,19 @@ class _AdminDbController(_AdminBaseController[Patera]):
         mapper = inspect(model)
         data: dict[str, Any] = {}
 
-        for column in mapper.columns:
-            value = getattr(record, column.key)
+        for name in mapper.columns.keys():
+            value = getattr(record, name)
 
             if isinstance(value, datetime):
-                data[column.key] = value.isoformat()
+                data[name] = value.isoformat()
             elif isinstance(value, date):
-                data[column.key] = value.isoformat()
+                data[name] = value.isoformat()
             elif isinstance(value, Decimal):
-                data[column.key] = str(value)
+                data[name] = str(value)
             elif isinstance(value, Enum):
-                data[column.key] = value.value
+                data[name] = value.value
             else:
-                data[column.key] = value
+                data[name] = value
 
         return data
 

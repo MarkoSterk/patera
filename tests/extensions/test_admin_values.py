@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from patera import HttpStatus
 from patera.admin import AdminInterface
+from patera.admin.custom_elements import JsonInput, SelectInput
 from patera.admin.form_values import AdminFormError, form_values
 from patera.auth import AuthConfig
 from patera.database.sql import (
@@ -68,6 +69,31 @@ class Tagged(ValuesBase):
     numbers: Mapped[Optional[list[int]]] = mapped_column(ARRAY(Integer))
 
 
+class Renamed(ValuesBase):
+    """Its attributes have other names than its columns."""
+
+    __tablename__ = "admin_values_renamed"
+    key: Mapped[int] = mapped_column("renamed_id", Integer, primary_key=True)
+    title: Mapped[str] = mapped_column("title_text", String(20), unique=True)
+    category: Mapped[Optional[int]] = mapped_column("category_id", Integer)
+    options: Mapped[Optional[Any]] = mapped_column("options_json", JSON)
+    source: Mapped[str] = mapped_column("source_text", String(200), default="")
+    secret: Mapped[str] = mapped_column("secret_text", String(20), default="classified")
+
+    class Meta(ModelMeta):
+        expose_in_admin = True
+        custom_labels = {"title": "Headline"}
+        exclude_from_table = ["secret"]
+        exclude_from_create_form = ["secret"]
+        exclude_from_update_form = ["secret"]
+        order_table_by = ["-title"]
+        custom_form_fields = [
+            SelectInput(name="category", options_url="/categories"),
+            JsonInput(name="options"),
+            JsonInput(name="source"),
+        ]
+
+
 class ValuesDb(SqlDatabase):
     __db_name__ = "values"
 
@@ -81,7 +107,7 @@ class ValuesAdmin(AdminInterface):
 
 
 BASE = "/admin/en/databases/values/model/"
-TABLES = [Profile.__table__, Visit.__table__]
+TABLES = [Profile.__table__, Visit.__table__, Renamed.__table__]
 
 
 @pytest.fixture(params=BACKENDS)
@@ -266,3 +292,104 @@ async def test_other_database_errors_stay_server_errors(admin):
         await conn.run_sync(ValuesBase.metadata.drop_all, tables=TABLES)
     res = await _create(client, name="Ana", settings="{}")
     assert res.status_code == HttpStatus.INTERNAL_SERVER_ERROR
+
+
+# ---- Attribute names that differ from the column names -------------------------
+
+
+async def test_attributes_with_other_names_than_their_columns(admin):
+    client, _ = admin
+    for title in ("a", "b"):
+        res = await _create(
+            client, "Renamed", title=title, category="3", options="[1]", secret="x"
+        )
+        assert res.status_code == HttpStatus.SEE_OTHER, res.text
+
+    page = await client.get(f"{BASE}Renamed", headers=ADMIN)
+    assert page.status_code == HttpStatus.OK
+    assert "Headline" in page.text and "classified" not in page.text
+    assert "/pk/key/2" in page.text
+    assert page.text.index("/pk/key/2") < page.text.index("/pk/key/1")
+
+    url = f"{BASE}Renamed/pk/key/2"
+    record = (await client.get(url, headers=ADMIN)).json()
+    assert record["data"]["title"] == "b" and record["data"]["category"] == 3
+    assert record["data"]["secret"] == "classified"  # not settable from the form
+    assert record["json_text"] == {"options": "[\n  1\n]"}
+
+    res = await client.put(
+        url, headers=ADMIN, files=_form(title="a"), follow_redirects=False
+    )
+    assert res.status_code == HttpStatus.CONFLICT
+    assert res.json()["details"][0]["loc"] == ["title"]
+    res = await client.put(
+        url,
+        headers=ADMIN,
+        files=_form(title="c", category="", options='{"x": 1}', source='{"y": 2}'),
+        follow_redirects=False,
+    )
+    assert res.status_code == HttpStatus.SEE_OTHER, res.text
+    data = (await client.get(url, headers=ADMIN)).json()["data"]
+    assert (data["title"], data["category"]) == ("c", None)
+    assert (data["options"], data["source"]) == ({"x": 1}, '{"y": 2}')
+
+    res = await client.delete(url, headers=ADMIN, follow_redirects=False)
+    assert res.status_code == HttpStatus.SEE_OTHER, res.text
+    assert (await client.get(url, headers=ADMIN)).status_code == HttpStatus.NOT_FOUND
+
+
+# ---- Input fields --------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", ["options", "source"])
+async def test_json_input_refuses_invalid_text(admin, name):
+    client, _ = admin
+    res = await _create(client, "Renamed", title="a", **{name: "{x}"})
+    assert res.status_code == HttpStatus.UNPROCESSABLE_ENTITY, res.text
+    [detail] = res.json()["details"]
+    assert detail["loc"] == [name] and detail["msg"].startswith("Invalid JSON")
+
+
+def test_json_input_renders_a_text_area():
+    html = str(
+        JsonInput(name="options", value={"č": "<b>"}, rows=3).render(
+            {"name": "options", "label": "Options", "required": True, "form": "update"}
+        )
+    )
+    assert html.startswith('<json-input data-field-name="options"><textarea ')
+    assert 'id="update-field-options"' in html and " required" in html
+    assert 'rows="3"' in html and 'placeholder="JSON"' in html
+    assert '>\n{\n  "č": "&lt;b&gt;"\n}</textarea>' in html
+
+
+def test_select_input_that_fetches_its_options():
+    element = SelectInput(
+        name="category",
+        options_url="/categories?kind=a&all=1",
+        value=2,
+        placeholder="Choose",
+        error_message="<none>",
+    )
+    html = str(element.render({"name": "category", "required": True}))
+    assert html.startswith('<select-input data-field-name="category"')
+    assert 'data-options-url="/categories?kind=a&amp;all=1"' in html
+    assert 'data-value="2"' in html and 'data-placeholder="Choose"' in html
+    assert (
+        '<select name="category" id="create-field-category" required '
+        'class="form-select"></select>'
+    ) in html
+    assert "&lt;none&gt;" in html
+    assert element.converts_value
+
+
+@pytest.mark.parametrize("choices", [{}, {"options": {1: "A"}, "options_url": "/x"}])
+def test_select_input_has_one_source_of_options(choices):
+    with pytest.raises(ValueError, match="either options or options_url"):
+        SelectInput(name="category", **choices)
+
+
+async def test_input_scripts_are_served(admin):
+    client, _ = admin
+    for name in ("index", "selectInput", "jsonInput"):
+        res = await client.get(f"/admin/en/_static/js/inputs/{name}.js")
+        assert res.status_code == HttpStatus.OK

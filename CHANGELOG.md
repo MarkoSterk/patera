@@ -5,6 +5,14 @@ contain breaking changes; they are listed first in each release.
 
 ## Unreleased
 
+### Added
+
+- **patera-admin:** `SelectInput` can read its choices from an endpoint of the application with
+  `options_url`, instead of `options` in the model's metadata. The browser loads them each time the
+  form opens. The endpoint answers with a JSON object of values and labels or a list of pairs.
+- **patera-admin:** the new custom form field `JsonInput` edits JSON and reports mistakes while typing,
+  for JSON and array columns and for text columns that hold JSON.
+
 ### Changed
 
 - **patera-admin:** Admin rejects changes that pages of other sites send through a signed-in
@@ -53,6 +61,10 @@ contain breaking changes; they are listed first in each release.
   status 500: `409` for duplicate values and references between records, `422` for missing values,
   values that do not fit their column and broken check constraints. The forms now also name the
   fields that were refused; before, they only said "Invalid record data."
+- **patera-admin and patera-database:** models whose attributes have other names than their columns
+  (`title = mapped_column("title_text")`) work in Admin. Before, their forms failed with status 500.
+  `Meta` names the attributes; for such a model, check that `exclude_from_table` and the other
+  settings do not list column names. `primary_key_names()` returns attribute names too.
 - **patera-admin:** record lists are ordered by the primary key after `order_table_by`, so records no
   longer move between pages in PostgreSQL when one is changed.
 
