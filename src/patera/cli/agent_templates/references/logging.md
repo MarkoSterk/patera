@@ -13,18 +13,18 @@ Loguru is process-global, so simultaneous applications share its sinks. Built-in
 request logging includes the query string before middleware; redact at the logging
 boundary or avoid sensitive URL parameters rather than relying on middleware.
 
-For HTTP metrics, a service can register an observer during `init()`:
+For HTTP metrics, an extension can register an observer during `init()`:
 
 ```python
 from typing import TYPE_CHECKING
 
-from patera import Service, RequestRecord
+from patera import BaseExtension, RequestRecord
 
 if TYPE_CHECKING:
     from app import App
 
 
-class RequestMetrics(Service["App"]):
+class RequestMetrics(BaseExtension["App"]):
     def init(self):
         self.app.add_request_observer(self.observe)
 
@@ -33,10 +33,10 @@ class RequestMetrics(Service["App"]):
             self.app.logger.warning(f"Slow request: {record.method} {record.path}")
 ```
 
-List the service in `app_extensions`. Observers include static requests and route
-failures that middleware misses, and run after the response is sent. Records
-include method, path, matched route or None, sent status, start time, and duration
-in seconds. Keep callbacks quick; failures are logged and skipped. Do not expect
+List the extension in `app_extensions`; a `Service` cannot register observers.
+Observers include static requests and route failures that middleware misses, and
+run after the response is sent. Records include method, path, matched route or
+None, sent status, start time, and duration in seconds. Keep callbacks quick; failures are logged and skipped. Do not expect
 an observer to change the response. Avoid credentials and private bodies in logs.
 
 Sources: tutorial chapter 5; architecture chapter 12.

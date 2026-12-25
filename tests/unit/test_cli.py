@@ -410,6 +410,18 @@ def test_patera_test_with_a_missing_env_file_exits_cleanly(tmp_path, capsys):
     assert "Environment file not found" in capsys.readouterr().err
 
 
+def test_patera_cli_with_a_missing_env_file_exits_cleanly(tmp_path, capsys):
+    from patera.cli import start_project
+
+    with pytest.raises(SystemExit) as exc:
+        start_project.start_cli(
+            str(tmp_path), "cli", env_file=".env.missing", command_name="tools:add"
+        )
+    assert exc.value.code == 1
+    message = f"Environment file not found: {tmp_path.resolve() / '.env.missing'}\n"
+    assert capsys.readouterr().err == message
+
+
 @cli_controller(name="db")
 class DbCLI(CLIController):
     @command("seed", help="Load example data")

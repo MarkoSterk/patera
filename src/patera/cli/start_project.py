@@ -527,7 +527,10 @@ def start_cli(
 ):
     from ..patera import Patera
 
-    load_env_file(cwd, env_file)
+    try:
+        load_env_file(cwd, env_file)
+    except RuntimeError as exc:
+        cli_fail(str(exc))
 
     root = _resolve_root(cwd)
     app_path = _resolve_app_path(app, root, Patera)

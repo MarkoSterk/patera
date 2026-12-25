@@ -112,18 +112,18 @@ carry `trace_id` and `span_id`, which link them to the request's trace.
 
 ## Request observers
 
-For HTTP metrics, register an observer, typically from a service listed in `app_extensions`:
+For HTTP metrics, register an observer, typically from an extension listed in `app_extensions`:
 
 ```python
 from typing import TYPE_CHECKING
 
-from patera import RequestRecord, Service
+from patera import BaseExtension, RequestRecord
 
 if TYPE_CHECKING:
     from app import App
 
 
-class RequestMetrics(Service["App"]):
+class RequestMetrics(BaseExtension["App"]):
     def init(self):
         self.app.add_request_observer(self.observe)
 
