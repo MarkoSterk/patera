@@ -1,6 +1,6 @@
 [project]
 name = "patera-mobile"
-version = "0.20.0"
+version = "0.20.1"
 description = "Experimental Android and iOS apps from Patera applications, with Briefcase and Toga"
 readme = "README.md"
 license = "MIT"
