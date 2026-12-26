@@ -38,6 +38,7 @@ from .admin_interface import Permissions, exposed_models
 from .constraint_errors import constraint_answer
 from .form_values import (
     AdminFormError,
+    column_python_type,
     form_values,
     is_json_type,
     json_text,
@@ -1069,11 +1070,8 @@ class _AdminDbController(_AdminBaseController[Patera]):
         if isinstance(column_type, String):
             return "text"
 
-        try:
-            if is_json_type(column_type.python_type):
-                return "json"
-        except NotImplementedError:
-            pass
+        if is_json_type(column_python_type(column_type)):
+            return "json"
 
         return "text"
 

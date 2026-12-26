@@ -3,6 +3,20 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Fixed
+
+- **patera-admin:** with SQLAlchemy 2.1, which new installations get, forms save the value of a JSON
+  column again. In 0.19.0 and 0.20.0 they stored its text as a JSON string, `"{\"a\": 1}"` instead of
+  `{"a": 1}`, without an error. The update form showed an object as `[object Object]`, and saving it,
+  even to change another field, replaced the object with that text. SQLAlchemy 2.0 was not affected in
+  0.20.0, except for JSON columns inside a `TypeDecorator`. Upgrade: check the JSON columns of records
+  saved in Admin with SQLAlchemy 2.1. Wrong values are not repaired; the form shows them as text in
+  quotes, and saving the JSON without the quotes corrects them.
+- **patera-admin:** with SQLAlchemy 2.1, forms with a value for a PostgreSQL `BIT` column no longer
+  fail with status 500.
+
 ## patera 0.130.0 and extensions 0.20.0 (2026-12-26)
 
 ### Added

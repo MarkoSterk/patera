@@ -6,20 +6,28 @@ Runs on SQLite and, with PATERA_TEST_PG_URI, PostgreSQL.
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any, Optional
 
 import pytest
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, Integer, String, text
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, BIT, INET, JSONB
 from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.ext.mutable import MutableDict, MutableList
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
 
 from patera import HttpStatus
 from patera.admin import AdminInterface
 from patera.admin.custom_elements import JsonInput, SelectInput
 from patera.admin.exceptions import AdminModelMetaError
-from patera.admin.form_values import AdminFormError, form_values
+from patera.admin.form_values import (
+    AdminFormError,
+    column_python_type,
+    convert_value,
+    form_values,
+)
 from patera.admin.model_meta import check_model_meta
 from patera.auth import AuthConfig
 from patera.database.sql import (
@@ -97,6 +105,46 @@ class Renamed(ValuesBase):
         ]
 
 
+class JsonSubclass(JSON):
+    cache_ok = True
+
+
+class DecoratedJson(TypeDecorator):
+    impl = JSON
+    cache_ok = True
+
+
+class TwiceDecoratedJson(TypeDecorator):
+    impl = DecoratedJson
+    cache_ok = True
+
+
+class Shaped(ValuesBase):
+    """The ways to declare a JSON column, and text that holds JSON."""
+
+    __tablename__ = "admin_values_shaped"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plain: Mapped[Any] = mapped_column(JSON, default=dict)
+    custom: Mapped[Any] = mapped_column(JSON, default=dict)
+    subclass: Mapped[Any] = mapped_column(JsonSubclass, default=dict)
+    variant: Mapped[Any] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), default=dict
+    )
+    decorated: Mapped[Any] = mapped_column(DecoratedJson, default=dict)
+    twice: Mapped[Any] = mapped_column(TwiceDecoratedJson, default=dict)
+    mutable_dict: Mapped[Any] = mapped_column(
+        MutableDict.as_mutable(JSON()), default=dict
+    )
+    mutable_list: Mapped[Any] = mapped_column(
+        MutableList.as_mutable(JSON()), default=list
+    )
+    note: Mapped[str] = mapped_column(String(200), default="")
+
+    class Meta(ModelMeta):
+        expose_in_admin = True
+        custom_form_fields = [JsonInput(name="custom"), JsonInput(name="note")]
+
+
 class ValuesDb(SqlDatabase):
     __db_name__ = "values"
 
@@ -110,7 +158,12 @@ class ValuesAdmin(AdminInterface):
 
 
 BASE = "/admin/en/databases/values/model/"
-TABLES = [Profile.__table__, Visit.__table__, Renamed.__table__]
+TABLES = [
+    Profile.__table__,
+    Visit.__table__,
+    Renamed.__table__,
+    Shaped.__table__,
+]
 
 
 @pytest.fixture(params=BACKENDS)
@@ -179,6 +232,63 @@ async def test_json_columns_are_saved(admin, submitted, stored):
     res = await _create(client, name="Ana", settings=submitted)
     assert res.status_code == HttpStatus.SEE_OTHER, res.text
     assert (await _record(client))["data"]["settings"] == stored
+
+
+JSON_VALUES = [{"a": 1, "č": [True, None]}, [1, 2], "text", 12, None]
+
+
+@pytest.mark.parametrize(
+    ("column", "values"),
+    [
+        *((name, JSON_VALUES) for name in ("plain", "custom", "subclass", "variant")),
+        # SQLAlchemy inserts the default for None in a decorated column.
+        ("decorated", JSON_VALUES[:-1]),
+        ("twice", JSON_VALUES[:-1]),
+        ("mutable_dict", JSON_VALUES[:1]),
+        ("mutable_list", JSON_VALUES[1:2]),
+    ],
+)
+async def test_every_kind_of_json_column_stores_the_value(admin, column, values):
+    client, db = admin
+
+    async def stored(key: int) -> tuple[Any, str]:
+        """The value as the model reads it, and the text in the database."""
+        async with db.create_session() as session:
+            record = await session.get(Shaped, key)
+            query = f"SELECT CAST({column} AS TEXT) FROM admin_values_shaped"
+            raw = await session.execute(text(f"{query} WHERE id = {key}"))
+            return getattr(record, column), raw.scalar_one()
+
+    for key, value in enumerate(values, start=1):
+        submitted = json.dumps(value)
+        res = await _create(client, "Shaped", **{column: submitted})
+        assert res.status_code == HttpStatus.SEE_OTHER, res.text
+        read, raw = await stored(key)
+        # JSON text saved as a JSON string would load as that text.
+        assert read == value and json.loads(raw) == value
+
+        # The update form shows the value and saves it unchanged.
+        url = f"{BASE}Shaped/pk/id/{key}"
+        shown = (await client.get(url, headers=ADMIN)).json()["json_text"][column]
+        assert json.loads(shown or "null") == value
+        for update in ("{}" if column != "mutable_list" else "[]", submitted):
+            res = await client.put(
+                url,
+                headers=ADMIN,
+                files=_form(**{column: update}),
+                follow_redirects=False,
+            )
+            assert res.status_code == HttpStatus.SEE_OTHER, res.text
+            read, raw = await stored(key)
+            assert read == json.loads(update) and json.loads(raw) == read
+
+
+async def test_json_input_on_a_text_column_stores_the_text(admin):
+    client, db = admin
+    await _create(client, "Shaped", note='{"a":  1}')
+    async with db.engine.connect() as conn:
+        query = text("SELECT note FROM admin_values_shaped")
+        assert (await conn.execute(query)).scalar_one() == '{"a":  1}'
 
 
 async def test_json_text_of_the_update_form_saves_the_same_value(admin):
@@ -251,6 +361,12 @@ def test_array_columns_take_json_lists():
     for wrong in ('{"a": 1}', "1", '["x"]'):
         with pytest.raises(AdminFormError):
             convert(wrong)
+
+
+def test_column_types_without_a_python_type_keep_the_text():
+    # SQLAlchemy 2.0 knows no Python type for these; 2.1 names one of its own.
+    for column_type in (INET(), BIT(3)):
+        assert convert_value(column_python_type(column_type), "101") == "101"
 
 
 # ---- Constraints -------------------------------------------------------------

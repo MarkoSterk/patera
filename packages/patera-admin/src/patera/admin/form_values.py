@@ -17,6 +17,7 @@ from enum import Enum
 from typing import Any, Mapping, Optional, Type, get_origin
 
 from pydantic import TypeAdapter, ValidationError
+from pydantic.errors import PydanticSchemaGenerationError
 from sqlalchemy import ARRAY, JSON, null
 from sqlalchemy.inspection import inspect
 from sqlalchemy.types import TypeDecorator
@@ -34,15 +35,36 @@ class AdminFormError(ValueError):
         self.errors = errors
 
 
+def _undecorated(column_type: Any) -> Any:
+    """The column type without the TypeDecorators around it."""
+    while isinstance(column_type, TypeDecorator):
+        column_type = column_type.impl
+    return column_type
+
+
+def column_python_type(column_type: Any) -> Any:
+    """
+    The Python type of a column's values, or None when it cannot be told.
+
+    JSON columns are recognised by the column type and count as dict, because
+    their own ``python_type`` depends on SQLAlchemy: dict in 2.0, object in
+    2.1, and unknown inside a TypeDecorator. Unknown types raise an error in
+    2.0 and are object in 2.1.
+    """
+    if isinstance(_undecorated(column_type), JSON):
+        return dict
+    try:
+        python_type = column_type.python_type
+    except NotImplementedError:
+        return None
+    return None if python_type is object else python_type
+
+
 def _python_type(model: Type[DeclarativeBaseModel], field: dict[str, Any]) -> Any:
     """The Python type of a form field, or None when it cannot be told."""
     if not field.get("is_column", True):
         return model.add_to_form().get(field["name"])
-    column = inspect(model).columns[field["name"]]
-    try:
-        return column.type.python_type
-    except NotImplementedError:
-        return None
+    return column_python_type(inspect(model).columns[field["name"]].type)
 
 
 def _nullable(model: Type[DeclarativeBaseModel], field: dict[str, Any]) -> bool:
@@ -58,10 +80,7 @@ def is_json_type(python_type: Any) -> bool:
 
 def _column_type(model: Type[DeclarativeBaseModel], name: str) -> Any:
     """The type of a column, without the TypeDecorators around it."""
-    column_type = inspect(model).columns[name].type
-    while isinstance(column_type, TypeDecorator):
-        column_type = column_type.impl
-    return column_type
+    return _undecorated(inspect(model).columns[name].type)
 
 
 def _reject_constant(name: str) -> Any:
@@ -167,6 +186,9 @@ def convert_value(python_type: Any, value: Any) -> Any:
                 raise ValueError(f"{value!r} is not one of the choices") from None
     try:
         return TypeAdapter(python_type).validate_python(value)
+    except PydanticSchemaGenerationError:
+        # A class of the database driver or of SQLAlchemy, such as BitString.
+        return value
     except ValidationError as exc:
         raise ValueError(exc.errors()[0]["msg"]) from None
 
@@ -251,10 +273,7 @@ def primary_key_values(
         return None
     converted: dict[str, Any] = {}
     for name, value in pk_values.items():
-        try:
-            python_type = columns[name].type.python_type
-        except NotImplementedError:
-            python_type = None
+        python_type = column_python_type(columns[name].type)
         try:
             converted[name] = convert_value(python_type, value)
         except ValueError:
