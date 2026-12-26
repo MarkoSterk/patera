@@ -3346,7 +3346,8 @@
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <p>Migration settings are part of the database configuration (<code>MAIN_DB</code> above). The public model
 for these fields is <code>MigrateConfig</code> (<code>from patera.migrate import MigrateConfig</code>); the former
-private name <code>_PateraPywayConfigs</code> remains an alias.</p>
+private name <code>_PateraPywayConfigs</code> remains an alias. Each field can be set with an environment
+variable, such as <code>PATERA_MAIN_DB__MIGRATE_TABLE</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3408,6 +3409,11 @@ private name <code>_PateraPywayConfigs</code> remains an alias.</p>
 own copy, so add it to <code>.gitignore</code>. The file holds only migration settings: the connection
 (including the password) is read from <code>DATABASE_URI</code> each time a command runs. A <code>database_*</code>
 value set in the file overrides the URI for that developer.</p>
+<p>With PostgreSQL, Pyway joins these values to a libpq connection string. Patera quotes values from
+the URI when they need it; a value in <code>.pyway.conf</code> is passed on as written, so put one with a space,
+a quote or a backslash in single quotes and escape <code>'</code> and <code>\</code> with a backslash.</p>
+<p>After a deliberate change to an applied script, such as a corrected comment,
+<code>migrate:checksum --help</code> shows how to record the file's new checksum.</p>
 <p>Use <code>patera cli --list</code> to see the migration commands of every database.</p>
 <h2 id="status-from-code">Status from code<a class="headerlink" href="#status-from-code" title="Permanent link">&para;</a></h2>
 <p><code>db.migrations</code> is the database's migration helper (<code>None</code> for a database without <code>Migrate</code>).

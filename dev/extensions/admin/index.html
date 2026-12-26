@@ -1987,6 +1987,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requests-from-other-sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requests from other sites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#request-statistics" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2025,6 +2036,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Submitted values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#select-options-from-an-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Select options from an endpoint
       </span>
     </span>
   </a>
@@ -3268,6 +3290,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requests-from-other-sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requests from other sites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#request-statistics" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3306,6 +3339,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Submitted values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#select-options-from-an-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Select options from an endpoint
       </span>
     </span>
   </a>
@@ -3512,6 +3556,8 @@ imported by the application, as models are by the services or repositories that 
 <li>A database that is neither marked nor has an exposed model is not shown, and its URLs answer
   404, like an unknown database.</li>
 <li><code>patera.admin.exposed_models(database)</code> returns a database's exposed models.</li>
+<li><code>Meta.order_table_by</code> orders a model's record list, such as <code>["-created_at", "title"]</code> (<code>-</code> for
+  descending). The primary key always comes last, so pages stay stable.</li>
 </ul>
 <h3 id="migrations">Migrations<a class="headerlink" href="#migrations" title="Permanent link">&para;</a></h3>
 <p>For a database that uses <a href="../migrations/">migrations</a> (<code>class BlogDb(SqlDatabase, Migrate)</code>), the
@@ -3577,6 +3623,11 @@ depend on <code>patera-migrate</code>; if the status cannot be read, the card sh
 <td><code>True</code></td>
 <td>Count requests in memory and show statistics.</td>
 </tr>
+<tr>
+<td><code>TRUSTED_ORIGINS</code></td>
+<td><code>[]</code></td>
+<td>Other origins whose pages may send changes to Admin (see <a href="#requests-from-other-sites">Requests from other sites</a>).</td>
+</tr>
 </tbody>
 </table>
 <p>Admin does not create accounts or provide an authentication policy: login and logout are routes
@@ -3617,6 +3668,31 @@ your application implements.</p>
 <p>Each action needs <code>ADMIN_CAN_ENTER</code> together with its own permission. A user with <code>ENTER</code> and
 <code>VIEW</code> can look around but not change anything. A role named <code>admin</code> does not automatically grant
 these permissions.</p>
+<h2 id="requests-from-other-sites">Requests from other sites<a class="headerlink" href="#requests-from-other-sites" title="Permanent link">&para;</a></h2>
+<p>A page on another site can make a signed-in administrator's browser send requests to your
+application (CSRF). Admin therefore rejects <code>POST</code>, <code>PUT</code>, <code>PATCH</code> and <code>DELETE</code> requests to its own
+routes with <code>403</code>, and logs a warning, unless they come from the application's own origin. It needs
+no token and no setup: browsers send the <code>Sec-Fetch-Site</code> and <code>Origin</code> headers themselves, and a
+page cannot change them.</p>
+<ul>
+<li><code>Sec-Fetch-Site</code> decides when it is present. Another subdomain or port is another origin.</li>
+<li>Browsers leave it out on plain HTTP, except on localhost. Admin then compares <code>Origin</code> with the
+  <code>Host</code> header, so a reverse proxy must pass on the original <code>Host</code>, including a port that is not
+  the default (<code>$http_host</code> in Nginx).</li>
+<li>A request with neither header does not come from a page in a current browser. Scripts and test
+  clients keep working; they still need a user with the right permissions.</li>
+</ul>
+<p>To send changes from pages of another origin, list it, exactly as browsers send it: scheme, host
+and a port that is not the default. Wildcards are not accepted.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">ADMIN</span><span class="p">:</span> <span class="n">AdminConfig</span> <span class="o">=</span> <span class="n">AdminConfig</span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="o">...</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">TRUSTED_ORIGINS</span><span class="o">=</span><span class="p">[</span><span class="s2">"https://tools.example.com"</span><span class="p">],</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
+</span></code></pre></div>
+<p>Every page of a listed origin can then act with the permissions of a signed-in administrator. A
+page that reads the responses also needs <a href="../../guide/cors/">CORS</a>.</p>
+<p>The check covers Admin's routes only. Protect your application's own changing endpoints yourself,
+including the login and logout routes that Admin uses.</p>
 <h2 id="request-statistics">Request statistics<a class="headerlink" href="#request-statistics" title="Permanent link">&para;</a></h2>
 <p>The dashboard opens with the application's request statistics for the last 15 minutes, hour,
 6 hours or 24 hours: uptime, requests per second by status class, 2xx/4xx/5xx counts, average and
@@ -3628,15 +3704,20 @@ Set <code>REQUEST_STATISTICS=False</code> to turn this off.</p>
 <p>Form metadata derives from the model's <code>Meta</code> (<code>patera.database.sql.declarative_base.ModelMeta</code>).</p>
 <p>Inherit from your base model's <code>Meta</code> when defining model metadata. Its settings
 are class variables; explicit annotations should keep the same container types:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassVar</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Article</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="c1"># Declare SQLAlchemy columns here.</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">exclude_from_table</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"body"</span><span class="p">]</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">custom_labels</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"body"</span><span class="p">:</span> <span class="s2">"Article text"</span><span class="p">}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassVar</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Article</span><span class="p">(</span><span class="n">Base</span><span class="p">):</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="c1"># Declare SQLAlchemy columns here.</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">exclude_from_table</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"body"</span><span class="p">]</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">custom_labels</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"body"</span><span class="p">:</span> <span class="s2">"Article text"</span><span class="p">}</span>
 </span></code></pre></div>
+<p>Fields are named by the model's attributes, also where the database column has another name
+(<code>title: Mapped[str] = mapped_column("title_text")</code> is <code>"title"</code> here). If a setting such as
+<code>exclude_from_table</code> names the column of such a field, the application does not start, because the
+field would be shown instead of hidden; the error names the attribute to use. Any other unknown name
+in a model's own <code>Meta</code> is logged as a warning.</p>
 <p>Replace lists and dictionaries in each subclass instead of mutating inherited
 defaults. <code>ClassVar</code> describes their ownership to type checkers; it does not copy
 the values or make them immutable.</p>
@@ -3646,6 +3727,13 @@ the values or make them immutable.</p>
 <li>Otherwise values are converted to the column types (an unticked checkbox is <code>False</code>, an empty
   optional field <code>None</code>), and only fields the form shows are written: fields in
   <code>exclude_from_create_form</code> / <code>exclude_from_update_form</code> cannot be set through a request.</li>
+<li>JSON columns, PostgreSQL arrays, and <code>dict</code> and <code>list</code> fields of <code>Meta.add_to_form</code> are edited as
+  JSON text, such as <code>{"theme": "dark"}</code>. Text that is not valid JSON answers <code>422</code> with the place
+  of the mistake. An emptied nullable column becomes <code>NULL</code>.</li>
+<li>Values that the database refuses are shown as form errors, naming the field where the database
+  does: <code>409</code> for a duplicate value or a reference to another record, <code>422</code> for a missing value, a
+  value that does not fit its column, or one that breaks a check constraint. A record that others
+  refer to is not deleted and answers <code>409</code>.</li>
 <li>The <code>admin_create</code>, <code>admin_update</code> and <code>admin_delete</code> hooks implement application rules; raise
   <code>AdminFormError</code> from <code>patera.admin.form_values</code> for field errors.</li>
 <li>Use <code>Meta.custom_form_fields</code> to replace generated inputs with the
@@ -3679,7 +3767,11 @@ model field (or a field declared in <code>Meta.add_to_form</code>).</p>
 </tr>
 <tr>
 <td><code>SelectInput</code></td>
-<td>Single selection with <code>options</code> supplied as a mapping of values to labels or a sequence of <code>(value, label)</code> pairs. Submitted values use normal column-type conversion.</td>
+<td>Single selection. <code>options</code> are a mapping of values to labels or a sequence of <code>(value, label)</code> pairs; <code>options_url</code> <a href="#select-options-from-an-endpoint">loads them from an endpoint</a> instead. Submitted values use normal column-type conversion.</td>
+</tr>
+<tr>
+<td><code>JsonInput</code></td>
+<td>Text area for JSON that reports mistakes while typing. Accepts <code>rows</code> (default <code>6</code>) and <code>value</code>, Python data for the create form's initial value.</td>
 </tr>
 <tr>
 <td><code>SummernoteEditor</code></td>
@@ -3701,23 +3793,23 @@ model field (or a field declared in <code>Meta.add_to_form</code>).</p>
 </table>
 <p>For example, add this metadata to a model that defines <code>tags</code>, <code>body</code>, <code>attachment</code>,
 <code>published_at</code>, and <code>formula</code> fields:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.admin.custom_elements</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">DateInput</span><span class="p">,</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">FileInput</span><span class="p">,</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">LatexInput</span><span class="p">,</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">SummernoteEditor</span><span class="p">,</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">TagsInput</span><span class="p">,</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">custom_form_fields</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">TagsInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"tags"</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">"Type a tag and press Enter"</span><span class="p">),</span>
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">SummernoteEditor</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"body"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">),</span>
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">FileInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"attachment"</span><span class="p">,</span> <span class="n">accept</span><span class="o">=</span><span class="p">[</span><span class="s2">".pdf"</span><span class="p">],</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">5</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">),</span>
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="n">DateInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"published_at"</span><span class="p">,</span> <span class="n">include_time</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="n">LatexInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"formula"</span><span class="p">,</span> <span class="n">multiline</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">maxlength</span><span class="o">=</span><span class="mi">2000</span><span class="p">),</span>
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.admin.custom_elements</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">DateInput</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">FileInput</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">LatexInput</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">SummernoteEditor</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">TagsInput</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">custom_form_fields</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="n">TagsInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"tags"</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">"Type a tag and press Enter"</span><span class="p">),</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="n">SummernoteEditor</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"body"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">),</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="n">FileInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"attachment"</span><span class="p">,</span> <span class="n">accept</span><span class="o">=</span><span class="p">[</span><span class="s2">".pdf"</span><span class="p">],</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">5</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">),</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="n">DateInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"published_at"</span><span class="p">,</span> <span class="n">include_time</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>        <span class="n">LatexInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"formula"</span><span class="p">,</span> <span class="n">multiline</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">maxlength</span><span class="o">=</span><span class="mi">2000</span><span class="p">),</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="p">]</span>
 </span></code></pre></div>
 <p>All fields accept <code>label</code>, <code>required</code>, <code>disabled</code>, and HTML customization through
 <code>classes</code>, <code>attributes</code>, <code>data_attributes</code>, <code>aria_attributes</code>, and <code>styles</code>.</p>
@@ -3740,22 +3832,52 @@ model field (or a field declared in <code>Meta.add_to_form</code>).</p>
   <code>max_size</code> only constrain the browser.</li>
 <li><code>DateInput</code> uses the normal column-type conversion for <code>Date</code>, <code>DateTime</code>, or
   string columns. <code>utc=True</code> requires <code>include_time=True</code>.</li>
+<li><code>JsonInput</code> submits JSON text. Admin parses it for JSON and array columns and for <code>dict</code> and <code>list</code>
+  fields of <code>Meta.add_to_form</code>; a text column stores the text as typed. Invalid JSON answers <code>422</code>.
+  JSON and array columns get a plain JSON text box without it.</li>
 <li><code>LatexInput</code> submits the original text and uses normal column-type conversion.
   Write inline math as <code>$...$</code>, display math as <code>$$...$$</code>, and a literal dollar
   sign as <code>\$</code>. The preview uses the bundled Temml renderer, loaded only on pages
   containing this input.</li>
 </ul>
+<h3 id="select-options-from-an-endpoint">Select options from an endpoint<a class="headerlink" href="#select-options-from-an-endpoint" title="Permanent link">&para;</a></h3>
+<p>With <code>options_url</code>, the browser reads the choices from your application each time the form opens, so
+they can come from a table:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">custom_form_fields</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="n">SelectInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"category_id"</span><span class="p">,</span> <span class="n">options_url</span><span class="o">=</span><span class="s2">"/api/category-options"</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s2">"Choose"</span><span class="p">),</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="p">]</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nd">@path</span><span class="p">(</span><span class="s2">"/api/category-options"</span><span class="p">)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">CategoryOptions</span><span class="p">(</span><span class="n">Controller</span><span class="p">[</span><span class="s2">"App"</span><span class="p">]):</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="nd">@get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="nd">@role_required</span><span class="p">(</span><span class="n">Permissions</span><span class="o">.</span><span class="n">ADMIN_CAN_ENTER</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">options</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">:</span> <span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        <span class="k">return</span> <span class="n">req</span><span class="o">.</span><span class="n">res</span><span class="o">.</span><span class="n">json</span><span class="p">({</span><span class="s2">"1"</span><span class="p">:</span> <span class="s2">"News"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">:</span> <span class="s2">"Travel"</span><span class="p">})</span>
+</span></code></pre></div>
+<ul>
+<li>The endpoint answers with a JSON object of values and labels. Browsers sort whole-number keys of an
+  object; to keep an order of your own, answer with a list of pairs: <code>[[2, "Travel"], [1, "News"]]</code>.</li>
+<li>Admin does not protect this endpoint. The request carries the administrator's cookies, so check
+  permissions as above unless the list is public. Include the application's URL prefix in the path.</li>
+<li>An empty choice comes first, labelled with <code>placeholder</code>. A stored value that is not in the list
+  stays selectable, so opening and saving a record never changes it silently.</li>
+<li>If the list cannot be loaded, the form shows <code>error_message</code> and does not submit the field: an
+  update keeps the stored value.</li>
+<li>Give either <code>options</code> or <code>options_url</code>, not both.</li>
+</ul>
 <h3 id="password-and-select-example">Password and select example<a class="headerlink" href="#password-and-select-example" title="Permanent link">&para;</a></h3>
 <p>Declare the options directly in the model's metadata:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.admin.custom_elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasswordInput</span><span class="p">,</span> <span class="n">SelectInput</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">add_to_form</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"new_password"</span><span class="p">:</span> <span class="nb">str</span><span class="p">}</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">custom_form_fields</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="n">PasswordInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"new_password"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="n">SelectInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"draft"</span><span class="p">:</span> <span class="s2">"Draft"</span><span class="p">,</span> <span class="s2">"published"</span><span class="p">:</span> <span class="s2">"Published"</span><span class="p">}),</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">]</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.admin.custom_elements</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasswordInput</span><span class="p">,</span> <span class="n">SelectInput</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">Meta</span><span class="p">):</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">add_to_form</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"new_password"</span><span class="p">:</span> <span class="nb">str</span><span class="p">}</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">custom_form_fields</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="n">PasswordInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"new_password"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="n">SelectInput</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"draft"</span><span class="p">:</span> <span class="s2">"Draft"</span><span class="p">,</span> <span class="s2">"published"</span><span class="p">:</span> <span class="s2">"Published"</span><span class="p">}),</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="p">]</span>
 </span></code></pre></div>
 <p>Here <code>status</code> is a model column. Consume <code>new_password</code> in the model's admin hook
 and store its hash in your password column.</p>

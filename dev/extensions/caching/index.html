@@ -1855,6 +1855,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Backends">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-redis-is-busy-or-away" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When Redis is busy or away
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3192,6 +3209,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Backends">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-redis-is-busy-or-away" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When Redis is busy or away
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3397,6 +3431,7 @@ or permission variants may need custom keys.</p>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">await</span> <span class="n">cache</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^users:\d+$"</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">await</span> <span class="n">cache</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
 </span></code></pre></div>
+<p>Wildcards are shell-style patterns in every backend: <code>*</code>, <code>?</code>, <code>[12]</code> and <code>[!12]</code>.</p>
 <p>Invalidate on writes with <code>delete</code>/<code>clear</code> or by using revisioned keys.</p>
 <h2 id="backends">Backends<a class="headerlink" href="#backends" title="Permanent link">&para;</a></h2>
 <p>Other backends are chosen with <code>backend_class</code>; the extension creates them from its settings
@@ -3407,6 +3442,50 @@ with <code>backend_class.from_configs(app, configs, namespace)</code>:</p>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">SharedCache</span><span class="p">(</span><span class="n">Caching</span><span class="p">):</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">backend_class</span> <span class="o">=</span> <span class="n">RedisCacheBackend</span>   <span class="c1"># SHARED_CACHE = {"REDIS_URL": ..., "DURATION": 60}</span>
 </span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Backend</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DURATION</code></td>
+<td>all</td>
+<td>Seconds an entry is kept, unless <code>@cache</code> sets <code>duration</code>.</td>
+</tr>
+<tr>
+<td><code>MAX_SIZE</code></td>
+<td>memory</td>
+<td>Largest number of entries.</td>
+</tr>
+<tr>
+<td><code>KEY_PREFIX</code></td>
+<td>Redis, SQLite</td>
+<td>Start of every key, read literally; default <code>patera:&lt;app name&gt;:&lt;cache name&gt;:</code>.</td>
+</tr>
+<tr>
+<td><code>REDIS_URL</code>, <code>REDIS_PASSWORD</code></td>
+<td>Redis</td>
+<td>Address, and the password if the URL holds none.</td>
+</tr>
+<tr>
+<td><code>SQLITE_PATH</code>, <code>SQLITE_TABLE</code></td>
+<td>SQLite</td>
+<td>Database file, and its table (<code>cache_entries</code>).</td>
+</tr>
+<tr>
+<td><code>SQLITE_WAL_CHECKPOINT_MODE</code>, <code>SQLITE_WAL_CHECKPOINT_EVERY</code></td>
+<td>SQLite</td>
+<td>Checkpoints of the write-ahead log (<code>PASSIVE</code>, every 100 writes).</td>
+</tr>
+</tbody>
+</table>
+<p>Each can be set with its own environment variable, such as <code>PATERA_SHARED_CACHE__REDIS_URL</code>. For the
+settings of a custom backend, subclass <code>CachingConfig</code> and declare them there: the name of a setting
+that no model declares arrives in lower case from the environment.</p>
 <ul>
 <li>Keys in Redis and SQLite live under <code>KEY_PREFIX</code>, by default <code>patera:&lt;app name&gt;:&lt;cache name&gt;:</code>
   (for example <code>patera:blog:shared_cache:</code>), so several caches or applications can share one
@@ -3416,6 +3495,17 @@ with <code>backend_class.from_configs(app, configs, namespace)</code>:</p>
 <li>To build a backend yourself, assign <code>self.backend</code> in <code>init()</code> before calling <code>super().init()</code>.</li>
 <li>Custom backends implement <code>patera.caching.BaseCacheBackend</code> (<code>encode_payload()</code> /
   <code>decode_payload()</code> convert a payload).</li>
+</ul>
+<h3 id="when-redis-is-busy-or-away">When Redis is busy or away<a class="headerlink" href="#when-redis-is-busy-or-away" title="Permanent link">&para;</a></h3>
+<p>The Redis backend is made for a server that is busy or briefly away:</p>
+<ul>
+<li>It uses at most 100 connections; when all are in use, a request waits up to 5 seconds for a free
+  one. Connecting and each command may take 2 seconds. Options in the URL change this:
+  <code>redis://cache:6379/0?max_connections=50&amp;socket_timeout=1&amp;socket_connect_timeout=1</code>.</li>
+<li>When Redis cannot be reached, cached routes still answer: <code>get()</code> finds nothing and <code>set()</code> stores
+  nothing. The backend logs one warning and tries Redis again after 5 seconds (<code>retry_after</code> on a
+  backend subclass). <code>delete()</code> and <code>clear()</code> raise the error instead, because the entries they
+  should remove may still be there when Redis returns. A wrong password always raises an error.</li>
 </ul>
 
 

@@ -3339,7 +3339,8 @@ which also installs pytest and pytest-asyncio:</p>
 <p>The client offers <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code>, <code>delete</code>, <code>head</code>, <code>options</code> and <code>request</code>, which
 all accept the usual HTTPX keyword arguments such as <code>json=</code>, <code>headers=</code> and <code>files=</code>.</p>
 <p>The async context manager runs the lifespan. A bare HTTPX ASGI transport does not run startup
-and shutdown hooks.</p>
+and shutdown hooks. If a startup method fails, entering the context manager raises its exception; an
+exception in a shutdown method is raised on leaving.</p>
 <h2 id="configure-pytest">Configure pytest<a class="headerlink" href="#configure-pytest" title="Permanent link">&para;</a></h2>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># pyproject.toml</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">[tool.pytest.ini_options]</span>

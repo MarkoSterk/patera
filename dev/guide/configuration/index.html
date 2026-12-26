@@ -3398,6 +3398,9 @@ defaults for the rest:</p>
 (<code>MAIN_DB.DATABASE_URI: Field required</code>). A model declared with a value in the class
 (<code>MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(...)</code>) keeps that value as its default, and
 variables change single fields of it.</p>
+<p>Variables are matched to the fields that a settings model declares. A model that accepts other
+settings too, such as <code>CachingConfig</code>, receives those under lower-case names, so declare your own
+settings on a subclass.</p>
 <h2 id="reading-configuration">Reading configuration<a class="headerlink" href="#reading-configuration" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>app.configs.NAME</code>: typed attribute access.</li>
