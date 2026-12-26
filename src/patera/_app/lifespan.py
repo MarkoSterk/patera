@@ -77,6 +77,8 @@ class Lifespan(AppPart):
                         await run_sync_or_async(method)
                 except Exception as exc:
                     app.logger.exception(exc)
+                    # No lifespan.shutdown follows a failed startup.
+                    app._remove_logger_sinks()
                     await send(
                         {"type": "lifespan.startup.failed", "message": repr(exc)}
                     )
@@ -142,4 +144,7 @@ class Lifespan(AppPart):
             except ValueError:
                 pass
         app._logger_sink_ids.clear()
-        app.log_files.detach()
+        # Missing when the construction failed before the log files were set up.
+        log_files = getattr(app, "log_files", None)
+        if log_files is not None:
+            log_files.detach()

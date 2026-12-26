@@ -259,16 +259,28 @@ class Patera(Injectable, Generic[ConfT]):
 
     def __init__(self, cli_mode: bool = False):
         """Init function"""
+        # Set first, so that a failure at any later point can close the sinks.
+        self._logger: Logger = cast(Logger, logger)
+        self._logger_sink_ids: list[int] = []
+        self._core_lifespan = Lifespan(self)
         try:
             self._construct_application(cli_mode)
-        except (ComponentConfigurationError, MissingAppConfigurations) as exc:
-            # Configuration errors otherwise get lost in the log output.
-            report_startup_error(exc)
-            if os.environ.get(DEV_SERVER_ENV) == "1":
-                # The report says it all; a traceback would only bury it. The
-                # development server's reloader restarts on the next change.
-                raise SystemExit(1) from None
-            raise
+        except BaseException as exc:
+            try:
+                if isinstance(
+                    exc, (ComponentConfigurationError, MissingAppConfigurations)
+                ):
+                    # Configuration errors otherwise get lost in the log output.
+                    report_startup_error(exc)
+                    if os.environ.get(DEV_SERVER_ENV) == "1":
+                        # The report says it all; a traceback would only bury it.
+                        # The development server's reloader restarts on the next
+                        # change.
+                        raise SystemExit(1) from None
+                raise
+            finally:
+                # The caller gets no application whose sinks it could close.
+                self._remove_logger_sinks()
 
     def _construct_application(self, cli_mode: bool) -> None:
         """Builds the application; see ``__init__``."""
@@ -276,7 +288,6 @@ class Patera(Injectable, Generic[ConfT]):
         self._core_registrar = Registrar(self)
         self._core_loader = ModuleLoader(self)
         self._core_middleware = MiddlewareStack(self)
-        self._core_lifespan = Lifespan(self)
         self._core_http = HttpDispatcher(self)
         self._core_sender = ResponseSender(self)
         self._core_errors = ExceptionResolver(self)
@@ -315,7 +326,6 @@ class Patera(Injectable, Generic[ConfT]):
             self._configs.STATIC_CONTROLLER_NAME: "Static.get"
         }
 
-        self._logger_sink_ids: list[int] = []
         self._loggers: list[LoggerBase] = []
         self._registered_loggers: set[type] = set()
 
@@ -342,7 +352,6 @@ class Patera(Injectable, Generic[ConfT]):
 
         self._router: Router = Router(self._configs.STRICT_SLASHES)
         self._socket_router: Router = Router(self._configs.STRICT_SLASHES)
-        self._logger: Logger = cast(Logger, logger)
 
         log_files_conf: Any = self._configs.LOG_FILES
         if isinstance(log_files_conf, BaseModel):

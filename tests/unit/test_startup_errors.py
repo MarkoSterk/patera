@@ -8,9 +8,10 @@ from __future__ import annotations
 import io
 
 import pytest
+from loguru import logger
 from pydantic import BaseModel
 
-from patera import BaseConfig, Patera, Service
+from patera import BaseConfig, Patera, Service, on_startup
 from patera._app.startup_errors import report_startup_error
 from patera.exceptions import ComponentConfigurationError
 from patera.patera import MissingAppConfigurations, validate_config
@@ -99,3 +100,53 @@ def test_missing_app_decorator_is_reported(capsys):
     with pytest.raises(MissingAppConfigurations):
         Undecorated()
     assert "Patera could not start" in capsys.readouterr().err
+
+
+def _open_sinks() -> set[int]:
+    return set(logger._core.handlers)  # type: ignore[attr-defined]
+
+
+class BrokenService(Service):
+    def init(self) -> None:
+        raise ValueError("a bug, not configuration")
+
+
+@pytest.mark.parametrize(
+    ("options", "error"),
+    [
+        ({"extensions": [Rates]}, ComponentConfigurationError),
+        ({"extensions": [BrokenService]}, ValueError),
+        # Fails after the console sink is added and before the log files exist.
+        ({"LOG_FILES": {"FILE_COUNT": "many"}}, ValueError),
+    ],
+)
+def test_failed_construction_closes_the_log_sinks(make_app, options, error):
+    before = _open_sinks()
+    with pytest.raises(error):
+        make_app(**options)
+    assert _open_sinks() == before
+
+
+def test_dev_server_exit_closes_the_log_sinks(make_app, monkeypatch):
+    monkeypatch.setenv("PATERA_DEV_SERVER", "1")
+    before = _open_sinks()
+    with pytest.raises(SystemExit):
+        make_app(extensions=[Rates])
+    assert _open_sinks() == before
+
+
+async def test_failed_startup_closes_the_log_sinks_after_logging(make_app, client_for):
+    class FailingApp(Patera):
+        @on_startup
+        async def connect(self) -> None:
+            raise RuntimeError("database is down")
+
+    before = _open_sinks()
+    # The queued writer must finish the record before the sinks are closed.
+    app = make_app(app_base=FailingApp, LOG_FILES={"ENQUEUE": True})
+    assert _open_sinks() > before
+    with pytest.raises(RuntimeError, match="database is down"):
+        async with client_for(app):
+            pass
+    assert _open_sinks() == before
+    assert "database is down" in app.log_files.path.read_text()

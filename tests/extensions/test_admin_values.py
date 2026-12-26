@@ -212,7 +212,17 @@ async def test_an_emptied_json_column_is_null(admin):
         assert await _count(db, "extra IS NULL") == nulls
 
 
-@pytest.mark.parametrize("value", ["{a: 1}", "{'a': 1}", '{"a": NaN}', "[" * 100_000])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "{a: 1}",
+        "{'a': 1}",
+        '{"a": NaN}',
+        # pytest puts the test id in an environment variable, which Windows
+        # limits to 32767 characters.
+        pytest.param("[" * 100_000, id="deeply_nested"),
+    ],
+)
 async def test_invalid_json_names_the_field(admin, value):
     client, _ = admin
     res = await _create(client, name="Ana", settings=value)

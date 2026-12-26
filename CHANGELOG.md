@@ -40,6 +40,9 @@ contain breaking changes; they are listed first in each release.
 - **Core:** `PateraTestClient` raises the exception of a startup or shutdown method that fails. Before,
   it waited 5 seconds and raised an empty `TimeoutError`; the real error was only in the log. A test
   that expects the `TimeoutError` must expect the real exception instead.
+- **Core:** an application that fails to start closes its log outputs, both when its construction fails
+  and when a startup method raises. They stayed open before, and a test suite that builds such
+  applications could hang. Log messages written after the failure no longer reach these outputs.
 - **Core:** `patera cli --env-file` with a file that does not exist ends with a one-line error and exit
   status 1, like `patera dev`, `patera prod` and `patera test`, instead of a traceback.
 - **patera-migrate:** the migration commands work with PostgreSQL. They passed Pyway the database type

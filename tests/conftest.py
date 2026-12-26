@@ -5,10 +5,24 @@ Shared fixtures for the Patera test-suite.
 from __future__ import annotations
 
 import pytest
+from loguru import logger
 
 from patera.testing import PateraTestClient
 
 from tests.helpers import AppFactory
+
+
+@pytest.fixture(autouse=True)
+def _remove_leftover_log_sinks():
+    """
+    Removes the log sinks a test leaves behind, such as those of an application
+    whose construction failed. Such a sink writes to the closed stream of its
+    test. If its writer thread dies from that, logger.complete() waits forever.
+    """
+    before = set(logger._core.handlers)  # type: ignore[attr-defined]
+    yield
+    for sink_id in set(logger._core.handlers) - before:  # type: ignore[attr-defined]
+        logger.remove(sink_id)
 
 
 @pytest.fixture
