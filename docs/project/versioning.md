@@ -9,7 +9,7 @@ Patera and its extension packages follow [semantic versioning](https://semver.or
   release of the [changelog](changelog.md).
 - All extension packages share **one version**, separate from the core's until 1.0, when the core
   and every extension become 1.0 together. Every package declares
-  the core versions it supports (currently `patera>=0.129`).
+  the core versions it supports (currently `patera>=0.130`).
 - The AI interface, desktop, desktop UI and mobile packages are experimental until 1.0: their APIs
   may still change between minor releases.
 

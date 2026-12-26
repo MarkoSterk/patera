@@ -13,7 +13,7 @@ uv add patera-mobile
 uv add --dev "patera-mobile[briefcase]" pillow   # to build the apps
 ```
 
-Building needs Python 3.13 and `patera>=0.129`; for Android the Android SDK (Briefcase downloads it and asks you to
+Building needs Python 3.13 and `patera>=0.130`; for Android the Android SDK (Briefcase downloads it and asks you to
 accept its licences), for iOS a Mac with Xcode.
 
 ## Usage

@@ -1,6 +1,6 @@
 [project]
 name = "patera"
-version = "0.129.0"
+version = "0.130.0"
 description = "Modular async-first Python web framework with controllers, dependency injection and typed configuration"
 readme = "README.md"
 license = "MIT"
@@ -47,33 +47,33 @@ dependencies = [
 prod = ["granian>=2.7.2"]
 dev = ["uvicorn>=0.42.0", "watchfiles>=1.1.1", "websockets>=16.0"]
 testing = ["anyio", "pytest>=8", "pytest-cov", "pytest-asyncio>=0.24", "asgi-lifespan>=2.1.0", "httpx>=0.28.1"]
-database = ["patera-database>=0.11"]
-migrate = ["patera-migrate>=0.11"]
-auth = ["patera-auth>=0.11"]
-caching = ["patera-caching>=0.11"]
-caching-redis = ["patera-caching[redis]>=0.11"]
-caching-sqlite = ["patera-caching[sqlite]>=0.11"]
-taskmanager = ["patera-taskmanager>=0.11"]
-email = ["patera-email>=0.11"]
-apiinterface = ["patera-apiinterface>=0.11"]
-joltui = ["patera-joltui>=0.5"]
-telemetry = ["patera-telemetry>=0.1"]
-admin = ["patera-admin>=0.11"]
-aiinterface = ["patera-aiinterface>=0.11"]
-desktop = ["patera-desktop>=0.11"]
-desktop-ui = ["patera-desktop-ui>=0.3"]
-mobile = ["patera-mobile>=0.1"]
+database = ["patera-database>=0.20.0"]
+migrate = ["patera-migrate>=0.20.0"]
+auth = ["patera-auth>=0.20.0"]
+caching = ["patera-caching>=0.20.0"]
+caching-redis = ["patera-caching[redis]>=0.20.0"]
+caching-sqlite = ["patera-caching[sqlite]>=0.20.0"]
+taskmanager = ["patera-taskmanager>=0.20.0"]
+email = ["patera-email>=0.20.0"]
+apiinterface = ["patera-apiinterface>=0.20.0"]
+joltui = ["patera-joltui>=0.20.0"]
+telemetry = ["patera-telemetry>=0.20.0"]
+admin = ["patera-admin>=0.20.0"]
+aiinterface = ["patera-aiinterface>=0.20.0"]
+desktop = ["patera-desktop>=0.20.0"]
+desktop-ui = ["patera-desktop-ui>=0.20.0"]
+mobile = ["patera-mobile>=0.20.0"]
 all = [
-    "patera-joltui>=0.5",
-    "patera-telemetry>=0.1",
-    "patera-database>=0.11",
-    "patera-migrate>=0.11",
-    "patera-email>=0.11",
-    "patera-apiinterface>=0.11",
-    "patera-auth>=0.11",
-    "patera-caching>=0.11",
-    "patera-taskmanager>=0.11",
-    "patera-admin>=0.11",
+    "patera-joltui>=0.20.0",
+    "patera-telemetry>=0.20.0",
+    "patera-database>=0.20.0",
+    "patera-migrate>=0.20.0",
+    "patera-email>=0.20.0",
+    "patera-apiinterface>=0.20.0",
+    "patera-auth>=0.20.0",
+    "patera-caching>=0.20.0",
+    "patera-taskmanager>=0.20.0",
+    "patera-admin>=0.20.0",
 ]
 
 [tool.uv.workspace]

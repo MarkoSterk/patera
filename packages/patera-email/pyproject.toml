@@ -1,6 +1,6 @@
 [project]
 name = "patera-email"
-version = "0.19.0"
+version = "0.20.0"
 description = "Async SMTP e-mail client with Jinja templates for Patera"
 readme = "README.md"
 license = "MIT"
@@ -26,7 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "aiosmtplib>=5.1.0",
-    "patera>=0.129",
+    "patera>=0.130.0",
 ]
 
 [project.urls]
