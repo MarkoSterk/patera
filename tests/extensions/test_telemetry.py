@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import sqlalchemy
 from loguru import logger
 from opentelemetry import metrics, trace
 from opentelemetry.sdk.metrics import MeterProvider
@@ -383,6 +384,10 @@ def test_missing_integration_names_its_extra(make_app, monkeypatch):
         make(make_app, INSTRUMENT=["redis"])
 
 
+@pytest.mark.skipif(
+    tuple(map(int, sqlalchemy.__version__.split(".")[:2])) >= (2, 1),
+    reason="opentelemetry-instrumentation-sqlalchemy supports SQLAlchemy < 2.1 only",
+)
 async def test_sqlalchemy_queries_become_child_spans(
     make_app, client_for, spans, tmp_path
 ):
