@@ -112,7 +112,7 @@ patera-mobile = { workspace = true }
 patera-telemetry = { workspace = true }
 
 [build-system]
-requires = ["uv_build>=0.10.9,<0.13.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [project.scripts]
