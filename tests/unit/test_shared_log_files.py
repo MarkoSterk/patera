@@ -163,6 +163,45 @@ def two_sinks(tmp_path):
         logger.remove(sink)
 
 
+@pytest.fixture(params=CLOSE)
+def close_mode(request, monkeypatch):
+    """
+    "close" also refuses, like Windows, to rename a file this process has open.
+    """
+    close = request.param == "close"
+    monkeypatch.setattr(shared_file, "CLOSE_AFTER_WRITE", close)
+    if close and os.name != "nt":
+        rename = os.rename
+
+        def windows_rename(source, target):
+            wanted = os.stat(source)
+            for fd in map(int, os.listdir("/dev/fd")):
+                try:
+                    is_open = os.path.samestat(os.fstat(fd), wanted)
+                except OSError:  # listdir's own descriptor, closed by now
+                    continue
+                if is_open:
+                    raise PermissionError(f"{source} is open")
+            rename(source, target)
+
+        monkeypatch.setattr(os, "rename", windows_rename)
+
+
+@pytest.mark.parametrize("delay", [False, True])
+def test_a_worker_that_has_not_logged_yet_does_not_block_rotation(
+    two_sinks, close_mode, capsys, delay
+):
+    path, first, second = two_sinks(rotation=10, delay=delay)
+    assert path.exists() is not delay
+    first.info("line 1")
+    first.info("line 2")
+    assert path.read_text().split("\n") == ["line 2", ""]
+    second.info("line 3")
+    assert path.read_text().split("\n") == ["line 3", ""]
+    assert len(list(path.parent.glob("app.*.log"))) == 2
+    assert capsys.readouterr().err == ""
+
+
 def test_a_file_is_rotated_once_when_its_time_has_come(two_sinks):
     path, first, second = two_sinks(rotation=timedelta(seconds=1))
     first.info("1")
@@ -176,7 +215,7 @@ def test_a_file_is_rotated_once_when_its_time_has_come(two_sinks):
 
 
 def test_a_failed_rotation_loses_nothing_and_is_tried_again(
-    two_sinks, monkeypatch, capsys
+    two_sinks, close_mode, monkeypatch, capsys
 ):
     path, first, _ = two_sinks(rotation=10)
     rename = os.rename

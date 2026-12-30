@@ -126,7 +126,14 @@ class SharedFileSink(FileSink):
         #: Shown by Loguru as the name of the sink.
         self.name = repr(str(path))
         options["watch"] = True  # notice files replaced by another process
-        super().__init__(path, rotation=rotation, **options)
+        if CLOSE_AFTER_WRITE and not options.get("delay"):
+            # Loguru opens the file here. Left open until this worker's first
+            # record, it would keep the other workers from rotating.
+            with self._process_lock.hold():
+                super().__init__(path, rotation=rotation, **options)
+                self._close_file()
+        else:
+            super().__init__(path, rotation=rotation, **options)
 
     def write(self, message: Any) -> None:
         if CLOSE_AFTER_WRITE or len(message) > LONG_RECORD:

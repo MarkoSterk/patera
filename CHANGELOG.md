@@ -16,7 +16,6 @@ contain breaking changes; they are listed first in each release.
 
 - **patera-database:** `@query` methods read their signature, annotations and SQL once instead of on
   every call.
-
 - **patera-database:** requires SQLAlchemy 2.1 (before: 2.0). Upgrade: after a `join`, `filter_by`
   looks for the column in every joined model instead of the last one, and raises
   `AmbiguousColumnError` when several have it; name the model instead, as in
