@@ -2,7 +2,9 @@
 Base logger configuration class
 """
 
+import codecs
 import os
+import select
 import sys
 from abc import ABC
 from datetime import timedelta
@@ -85,12 +87,41 @@ _FILE_OPTIONS = {
 }
 
 
-def add_sink(sink: Any, **options: Any) -> int:
+#: Python writes up to 8 KiB to a file in one piece, which keeps the records of
+#: several processes apart. Windows adds a character to each line.
+_FILE_BATCH = 7_500
+
+#: The same for a console that is a pipe, as in a container.
+_CONSOLE_BATCH = getattr(select, "PIPE_BUF", 4096)
+
+
+def _batch_size(sink: Any, options: dict[str, Any]) -> int:
+    """
+    How many characters may be written to ``sink`` at once; 0 for one record at
+    a time, which sinks and rotation functions of the application expect.
+    """
+    if isinstance(sink, str):
+        if callable(options.get("rotation")):
+            return 0
+        encoding = options.get("encoding", "utf-8")
+        is_utf8 = encoding is not None and codecs.lookup(encoding).name == "utf-8"
+        return _FILE_BATCH if is_utf8 else 0
+    return _CONSOLE_BATCH if sink is sys.stderr or sink is sys.stdout else 0
+
+
+def add_sink(
+    sink: Any,
+    *,
+    format_line: Optional[Callable[[dict[str, Any]], str]] = None,
+    **options: Any,
+) -> int:
     """
     Adds ``sink`` to Loguru and returns its handler id. With ``enqueue`` its
     records are written by a background thread (see ``thread_queue``). A file
     with ``rotation`` can be shared by several processes (see ``shared_file``).
+    ``format_line`` is explained at ``add_queued_sink``.
     """
+    batch_size = _batch_size(sink, options) if options.get("enqueue") else 0
     if (
         isinstance(sink, str)
         and options.get("rotation") is not None
@@ -102,7 +133,9 @@ def add_sink(sink: Any, **options: Any) -> int:
         options.setdefault("colorize", False)
         sink = SharedFileSink(sink, **file_options)
     if options.get("enqueue"):
-        return add_queued_sink(sink, **options)
+        return add_queued_sink(
+            sink, batch_size=batch_size, format_line=format_line, **options
+        )
     return logoru_logger.add(sink, **options)
 
 

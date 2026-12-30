@@ -20,8 +20,12 @@ uv run patera prod --env-file .env.prod
 Any other ASGI server works with the application factory:
 
 ```sh
-uvicorn app:App --factory --lifespan on
+uvicorn app:App --factory --lifespan on --no-access-log
 ```
+
+`--no-access-log` turns off only the server's request log. Patera [logs each request](guide/logging.md)
+itself, so without the option every request is logged twice, which can halve the number of requests
+handled per second. Granian and Gunicorn write no request log unless you ask for one.
 
 ## Checklist
 

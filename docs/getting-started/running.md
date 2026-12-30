@@ -49,8 +49,12 @@ In production, `localhost` is mapped to `0.0.0.0`. Configure the deployment addr
 The application class is an ASGI application factory, so any ASGI server works:
 
 ```sh
-uvicorn app:App --factory --lifespan on
+uvicorn app:App --factory --lifespan on --no-access-log
 ```
+
+`--no-access-log` turns off only the server's request log. Patera [logs each request](../guide/logging.md)
+itself, so without the option every request is logged twice, which can halve the number of requests
+handled per second. Granian and Gunicorn write no request log unless you ask for one.
 
 !!! warning "Keep lifespan enabled"
 

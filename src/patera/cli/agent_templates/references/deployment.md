@@ -13,6 +13,9 @@ Address precedence is `PATERA_HOST`/`PATERA_PORT`, defaults on the Config class,
 then launcher defaults: localhost:3000 for dev, 0.0.0.0:80 for prod. Production
 maps localhost to 0.0.0.0. Configure the deployment address explicitly as needed.
 
+Patera logs each request itself. Keep the server's request log off when starting
+one directly: `uvicorn app:App --factory --lifespan on --no-access-log`.
+
 Keep ASGI lifespan enabled for database, cache, scheduler and cleanup hooks.
 Apply reviewed migrations as an explicit deployment step. Persist databases,
 uploads and necessary logs outside replaceable images; never place private

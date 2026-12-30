@@ -192,6 +192,47 @@ def test_prod_explains_how_to_install_granian(tmp_path, monkeypatch):
         _start_prod(str(tmp_path), app="app:App")
 
 
+def test_the_servers_leave_logging_requests_to_patera(tmp_path, monkeypatch):
+    import granian
+    import uvicorn
+
+    from patera.cli import start_project
+
+    started = {}
+
+    class FakeGranian:
+        def __init__(self, target, **kwargs):
+            started["prod"] = kwargs["log_access"]
+
+        def serve(self):
+            pass
+
+    def run(target, **kwargs):
+        started["dev"] = kwargs["access_log"]
+        started["dev output"] = kwargs["log_config"] is not None
+
+    monkeypatch.setattr(granian, "Granian", FakeGranian)
+    monkeypatch.setattr(uvicorn, "run", run)
+    # Set first, so that what the launchers write is undone after the test.
+    for name in (
+        "PATERA_DEBUG",
+        "PATERA_DEV_SERVER",
+        "PATERA_HOST",
+        "PATERA_PORT",
+        "PATERA_ACCESS_LOG",
+    ):
+        monkeypatch.setenv(name, "placeholder")
+        monkeypatch.delenv(name)
+
+    start_project._start_prod(str(tmp_path), app="app:App")
+    start_project._start_dev(str(tmp_path), True, app="app:App")
+    assert started == {"prod": False, "dev": False, "dev output": False}
+
+    monkeypatch.setenv("PATERA_ACCESS_LOG", "true")
+    start_project._start_dev(str(tmp_path), True, app="app:App")
+    assert started == {"prod": False, "dev": True, "dev output": True}
+
+
 def test_prod_loads_only_an_explicit_env_file(tmp_path, monkeypatch):
     import os
 

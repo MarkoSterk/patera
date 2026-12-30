@@ -435,6 +435,7 @@ def _start_prod(
         factory=True,
         reload=False,
         log_level=LogLevels.info,
+        log_access=False,  # Patera logs each request itself
     ).serve()
 
 
@@ -484,7 +485,8 @@ def _start_dev(
         reload_dirs=[str(root)],
         reload_excludes=[*ignore_dirs, *ignore_patterns],
         access_log=access_log,
-        log_config=None,
+        # Without Uvicorn's log setup, its request log has no output.
+        log_config=uvicorn.config.LOGGING_CONFIG if access_log else None,
     )
 
 

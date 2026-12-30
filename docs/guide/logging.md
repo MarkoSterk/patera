@@ -27,10 +27,16 @@ class Config(BaseConfig):
 ```
 
 Fields can also be set from the environment, for example `PATERA_DEFAULT_LOGGER__LEVEL=INFO`.
-`ENQUEUE`, which writes records from a background thread, is on by default, except on Android and
-iOS. Each server worker has its own thread. In a process forked after the application was created,
+`ENQUEUE`, which formats and writes records in a background thread, is on by default, except on
+Android and iOS. Records that wait for the console or a file are written together. Each server worker has its own thread. In a process forked after the application was created,
 such as a worker of `gunicorn --preload`, records are written without one. When 10,000 records wait
 for a sink that is too slow, logging waits until there is room.
+
+Patera logs each HTTP request once, when its response is sent. `patera dev` and `patera prod` keep the
+request log of the server off, so requests do not appear twice. When you start another server yourself,
+turn its request log off too, as with Uvicorn's
+[`--no-access-log`](../getting-started/running.md#other-asgi-servers). To see Uvicorn's request log during
+development as well, set `PATERA_ACCESS_LOG=true` for `patera dev`.
 
 ## Log files
 

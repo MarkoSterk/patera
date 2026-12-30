@@ -37,6 +37,14 @@ contain breaking changes; they are listed first in each release.
   forked after the application was created (`gunicorn --preload`) now writes its records itself
   instead of sending them to the parent. `ENQUEUE` also works on Android and iOS; it is still off
   there by default.
+- **Core:** with `ENQUEUE`, the background thread also formats the records and writes those that wait
+  for a file or the console in batches, which makes logging a request a third to almost a half
+  cheaper. Records with an exception, with `extra` values that can change or with `opt(raw=True)` or
+  `opt(colors=True)` are formatted at once, as before. Sinks and rotation functions of the application
+  still get one record at a time, and files rotate between the same records.
+- **Core:** the documented Uvicorn command has `--no-access-log`. Without it, Uvicorn and Patera both
+  log every request, which can halve the number of requests handled per second. Upgrade: add the
+  option if you start Uvicorn yourself. `patera dev` and `patera prod` log requests once, as before.
 - **Core:** a finished request, its response and the response body are freed at once instead of by the
   garbage collector, which makes endpoints that return many models faster. Upgrade: code that keeps
   only a response after its request has ended can no longer read `response.request`; keep the request.
@@ -56,6 +64,8 @@ contain breaking changes; they are listed first in each release.
 
 ### Fixed
 
+- **Core:** `PATERA_ACCESS_LOG=true` turns on Uvicorn's request log in `patera dev`. Before, it had no
+  visible effect.
 - **patera-database:** a request no longer fails when PostgreSQL closed its pooled connection just
   before, as in a restart. SQLAlchemy 2.0.48 and 2.0.49 raised an error with asyncpg instead of
   replacing the connection.

@@ -28,6 +28,13 @@ _SERIALIZED_KEY = "_patera_jsonl"
 # json.dumps() would create an encoder for every record.
 _encode_json = json.JSONEncoder(ensure_ascii=False, default=str).encode
 
+
+def _encode_text(value: Any) -> str:
+    if type(value) is str:
+        return json.encoder.encode_basestring(value)
+    return _encode_json(value)  # no module name, or set by the application
+
+
 RotationSetting = Union[int, timedelta, str]
 
 
@@ -98,31 +105,33 @@ def serialize_record(record: dict[str, Any], default_logger_name: str) -> str:
     extra.pop(_SERIALIZED_KEY, None)
     logger_name = extra.pop("logger_name", None) or default_logger_name
 
-    data: dict[str, Any] = {
-        "time": record["time"].isoformat(),
-        "level": record["level"].name,
-        "message": record["message"],
-        "logger_name": logger_name,
-        "name": record["name"],
-        "file": record["file"].name,
-        "line": record["line"],
-        "function": record["function"],
-        "process": record["process"].id,
-        "thread": record["thread"].name,
-    }
+    # Takes a third less time than encoding a dictionary of these values.
+    line = (
+        f'{{"time": "{record["time"].isoformat()}"'
+        f', "level": {_encode_text(record["level"].name)}'
+        f', "message": {_encode_text(record["message"])}'
+        f', "logger_name": {_encode_text(logger_name)}'
+        f', "name": {_encode_text(record["name"])}'
+        f', "file": {_encode_text(record["file"].name)}'
+        f', "line": {record["line"]}'
+        f', "function": {_encode_text(record["function"])}'
+        f', "process": {record["process"].id}'
+        f', "thread": {_encode_text(record["thread"].name)}'
+    )
 
     exception = record["exception"]
     if exception is not None and exception.type is not None:
-        data["exception"] = "".join(
+        text = "".join(
             traceback.format_exception(
                 exception.type, exception.value, exception.traceback
             )
         ).rstrip()
+        line += f', "exception": {_encode_text(text)}'
 
     if extra:
-        data["extra"] = extra
+        line += f', "extra": {_encode_json(extra)}'
 
-    return _encode_json(data)
+    return line + "}"
 
 
 def _keep_newest(count: int):
@@ -187,6 +196,9 @@ class JsonLogFiles:
         )
         return "{extra[" + _SERIALIZED_KEY + "]}\n"
 
+    def _format_line(self, record: dict[str, Any]) -> str:
+        return serialize_record(record, self.default_logger_name) + "\n"
+
     def attach(self) -> Optional[int]:
         """Adds the file sink to Loguru. Returns the handler id, or None if disabled."""
         if not self.enabled:
@@ -197,6 +209,7 @@ class JsonLogFiles:
         options: dict[str, Any] = {
             "level": self.config.LEVEL.value,
             "format": self._format,
+            "format_line": self._format_line,
             "enqueue": self.config.ENQUEUE,
             "backtrace": False,
             "diagnose": False,

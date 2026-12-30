@@ -11,7 +11,7 @@ Here every write holds a lock on a file next to the log file
 switches to the new file if another one has rotated, and only then decides
 whether to rotate itself. Workers share the lock for ordinary records, which
 the operating system appends in one piece, so they do not wait for each other;
-the one that rotates has it alone. The operating system releases the lock of a
+the one that rotates, or writes several records at once, has it alone. The operating system releases the lock of a
 process that dies.
 """
 
@@ -25,6 +25,8 @@ from contextlib import contextmanager
 from typing import Any, Iterator, Optional
 
 from loguru._file_sink import FileSink
+
+from .thread_queue import Batch
 
 # Chosen once, at import. mypy understands sys.platform and checks only the
 # running system's branch.
@@ -133,7 +135,11 @@ class SharedFileSink(FileSink):
             super().__init__(path, rotation=rotation, **options)
 
     def write(self, message: Any) -> None:
-        if CLOSE_AFTER_WRITE or len(message) > LONG_RECORD:
+        if (
+            CLOSE_AFTER_WRITE
+            or len(message) > LONG_RECORD
+            or isinstance(message, Batch)
+        ):
             self._write_alone(message)
             return
 
@@ -160,10 +166,26 @@ class SharedFileSink(FileSink):
     def _write_alone(self, message: Any) -> None:
         with self._process_lock.hold():
             try:
-                super().write(message)
+                if isinstance(message, Batch) and self._is_due(message):
+                    # Rotate between the same records as without a batch.
+                    for single in message.messages:
+                        super().write(single)
+                else:
+                    super().write(message)
             finally:
                 if CLOSE_AFTER_WRITE and self._file is not None:
                     self._close_file()
+
+    def _is_due(self, batch: Batch) -> bool:
+        """Whether the file has to be rotated before the end of ``batch``."""
+        if self._file is None:
+            return True  # rare, and always so with CLOSE_AFTER_WRITE
+        self._reopen_if_needed()
+        if not self._rotation_function(batch, self._file):
+            return False
+        # Time-based rotation is due only once; ask again for each record.
+        self._rotation_function = self._make_rotation_function(self._rotation)
+        return True
 
     def stop(self) -> None:
         with self._process_lock.hold():

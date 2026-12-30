@@ -194,8 +194,10 @@ package is not called `app`.
 | `patera test [--env-file FILE] [pytest args...]` | runs pytest after loading the test environment file (`.env.test` when the project has one). Pytest options may come in any order (`patera test -k login -q`); everything after `--` goes to pytest unchanged. |
 
 The application class is an ASGI application factory, so any ASGI server works, e.g.
-`uvicorn app:App --factory --lifespan on`. Keep lifespan enabled: startup/shutdown hooks
-(database connections, schedulers, ...) depend on it.
+`uvicorn app:App --factory --lifespan on --no-access-log`. Keep lifespan enabled: startup/shutdown
+hooks (database connections, schedulers, ...) depend on it. Patera logs each request itself, so leave
+the server's own request log off: with both, every request is logged twice, which can halve the number
+of requests handled per second.
 
 ## Configuration
 

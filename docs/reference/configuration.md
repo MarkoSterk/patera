@@ -85,7 +85,8 @@ Built-in options of `patera.BaseConfig`. Every option can be set from the enviro
 | `PATERA_IMPORT` | `module:Class` of the application. |
 | `PATERA_APP_PACKAGE` | Name of the application package, if not `app`. |
 | `PATERA_HOST` / `PATERA_PORT` | Server address. |
-| `PATERA_LOOP` | Event loop of `patera prod`. |
+| `PATERA_LOOP` | Event loop of `patera dev` and `patera prod`: `auto` (the default), `asyncio` or `uvloop`. |
+| `PATERA_ACCESS_LOG` | `true` turns on Uvicorn's own request log in `patera dev`, and its startup messages, in addition to [Patera's log](../guide/logging.md). Off by default; `patera prod` ignores it. |
 
 ## Extension settings
 
