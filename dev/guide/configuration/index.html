@@ -922,10 +922,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#settings-from-the-environment-only" class="md-nav__link">
+  <a href="#required-settings-and-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Settings from the environment only
+        Required settings and defaults
       </span>
     </span>
   </a>
@@ -3169,10 +3169,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#settings-from-the-environment-only" class="md-nav__link">
+  <a href="#required-settings-and-defaults" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Settings from the environment only
+        Required settings and defaults
       </span>
     </span>
   </a>
@@ -3354,21 +3354,27 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">BASE_PATH</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>   <span class="c1"># required</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">APP_NAME</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"My app"</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">SECRET_KEY</span><span class="p">:</span> <span class="nb">str</span>                              <span class="c1"># required, e.g. from PATERA_SECRET_KEY</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">SECRET_KEY</span><span class="p">:</span> <span class="nb">str</span>                              <span class="c1"># required, from PATERA_SECRET_KEY</span>
 </span></code></pre></div>
+<p>The class declares the settings, and <code>.env</code> (or the environment) holds their values. Give a value in
+the class only when it is computed, such as <code>BASE_PATH</code>, or a Python object, such as <code>REQUEST_CLASS</code>.</p>
 <p>Settings are validated when the application is constructed, so set environment values before
 constructing the app.</p>
 <h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
-<p>Every option can be overridden with an environment variable prefixed with <code>PATERA_</code>. Nested
-values use <code>__</code> as separator:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">PATERA_DEBUG</span><span class="o">=</span><span class="nb">false</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PATERA_PORT</span><span class="o">=</span><span class="m">8080</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">PATERA_CORS_ALLOW_ORIGINS</span><span class="o">=</span><span class="s1">'["https://app.example.com"]'</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">PATERA_MAIN_DB__DATABASE_URI</span><span class="o">=</span>postgresql+asyncpg://user:pass@db/app
+<p>Every option is read from an environment variable prefixed with <code>PATERA_</code>. Nested values use <code>__</code> as
+separator. Built-in options, such as <code>APP_NAME</code> or <code>LOG_FILES</code>, are declared already and need only
+their variable:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># .env</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PATERA_APP_NAME</span><span class="o">=</span><span class="s2">"My app"</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">PATERA_SECRET_KEY</span><span class="o">=</span>change-me
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">PATERA_DEBUG</span><span class="o">=</span><span class="nb">false</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">PATERA_PORT</span><span class="o">=</span><span class="m">8080</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nv">PATERA_CORS_ALLOW_ORIGINS</span><span class="o">=</span><span class="s1">'["https://app.example.com"]'</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nv">PATERA_MAIN_DB__DATABASE_URI</span><span class="o">=</span>postgresql+asyncpg://user:pass@db/app
 </span></code></pre></div>
-<p>Values usually live in <code>.env</code> files; see <a href="../../getting-started/running/#environment-files">Running the application</a>
-for which file each command loads.</p>
+<p>Lists and dictionaries are written as JSON. So is <code>None</code>, for example
+<code>PATERA_LOG_FILES='{"ROTATION": null}'</code>; the other fields can still have their own variables. For which file each command loads, see
+<a href="../../getting-started/running/#environment-files">Running the application</a>.</p>
 <h2 id="extension-and-component-settings">Extension and component settings<a class="headerlink" href="#extension-and-component-settings" title="Permanent link">&para;</a></h2>
 <p>Extension, service and middleware settings are regular fields of your config class, named after
 the <strong>class</strong> in UPPER_SNAKE_CASE: <code>MainDb</code> → <code>MAIN_DB</code>, <code>PublicCache</code> → <code>PUBLIC_CACHE</code>.
@@ -3379,25 +3385,27 @@ Renaming the class changes the key.</p>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">BASE_PATH</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">PUBLIC_CACHE</span><span class="p">:</span> <span class="n">CachingConfig</span> <span class="o">=</span> <span class="n">CachingConfig</span><span class="p">(</span><span class="n">DURATION</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">MAX_SIZE</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">PUBLIC_CACHE</span><span class="p">:</span> <span class="n">CachingConfig</span>
 </span></code></pre></div>
-<p>A nested dictionary is validated against the component's configuration model. every service, extension or middleware that declares a settings model must have its field on the
-config class; a missing field, <code>None</code>, or an invalid value stops the application at startup
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># .env</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">PATERA_PUBLIC_CACHE__DURATION</span><span class="o">=</span><span class="m">30</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">PATERA_PUBLIC_CACHE__MAX_SIZE</span><span class="o">=</span><span class="m">500</span>
+</span></code></pre></div>
+<p>A nested dictionary is validated against the component's configuration model. Every service, extension
+or middleware that declares a settings model must have its field on the config class; a missing field, <code>None</code>, or an invalid value stops the application at startup
 with an error naming the field to add. A model without any fields needs no declaration. See
 <a href="../dependency-injection/#service-configuration">Services and dependency injection</a>.</p>
-<h3 id="settings-from-the-environment-only">Settings from the environment only<a class="headerlink" href="#settings-from-the-environment-only" title="Permanent link">&para;</a></h3>
-<p>The values can live in <code>.env</code> (or the environment) instead of the class. Declare a settings
-model <strong>without a value</strong>, and it is built from the variables that are set, with the model's
-defaults for the rest:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">BASE_PATH</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">MAIN_DB</span><span class="p">:</span> <span class="n">SqlDatabaseConfig</span>    <span class="c1"># PATERA_MAIN_DB__DATABASE_URI must be set</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">DESKTOP</span><span class="p">:</span> <span class="n">DesktopConfig</span>        <span class="c1"># every field has a default; PATERA_DESKTOP__WIDTH=1200 changes one</span>
+<h3 id="required-settings-and-defaults">Required settings and defaults<a class="headerlink" href="#required-settings-and-defaults" title="Permanent link">&para;</a></h3>
+<p>Declare a settings model <strong>without a value</strong>. It is built from the variables that are set, with the
+model's defaults for the rest:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">BASE_PATH</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">MAIN_DB</span><span class="p">:</span> <span class="n">SqlDatabaseConfig</span>    <span class="c1"># PATERA_MAIN_DB__DATABASE_URI must be set</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">DESKTOP</span><span class="p">:</span> <span class="n">DesktopConfig</span>        <span class="c1"># every field has a default; PATERA_DESKTOP__WIDTH=1200 changes one</span>
 </span></code></pre></div>
 <p>A required field that no variable sets stops the application at startup with its name
-(<code>MAIN_DB.DATABASE_URI: Field required</code>). A model declared with a value in the class
-(<code>MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(...)</code>) keeps that value as its default, and
-variables change single fields of it.</p>
+(<code>MAIN_DB.DATABASE_URI: Field required</code>). If a model does have a value in the class, that value is
+its default, and variables change single fields of it.</p>
 <p>Variables are matched to the fields that a settings model declares. A model that accepts other
 settings too, such as <code>CachingConfig</code>, receives those under lower-case names, so declare your own
 settings on a subclass.</p>
@@ -3408,18 +3416,18 @@ settings on a subclass.</p>
   for example <code>app.get_conf("MAIN_DB.DATABASE_URI")</code> or <code>app.get_conf("DEFAULT_LOGGER.LEVEL")</code>.</li>
 <li>The <code>ConfigVar</code> descriptor in controllers and services:</li>
 </ul>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.injectable</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigVar</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nd">@path</span><span class="p">(</span><span class="s2">"/greetings"</span><span class="p">)</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">GreetingApi</span><span class="p">(</span><span class="n">Controller</span><span class="p">[</span><span class="s2">"App"</span><span class="p">]):</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">ConfigVar</span><span class="p">(</span><span class="s2">"APP_NAME"</span><span class="p">)</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">ConfigVar</span><span class="p">(</span><span class="s2">"GREETING_LABEL"</span><span class="p">,</span> <span class="s2">"Greetings"</span><span class="p">)</span>   <span class="c1"># with default</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.injectable</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigVar</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nd">@path</span><span class="p">(</span><span class="s2">"/greetings"</span><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">GreetingApi</span><span class="p">(</span><span class="n">Controller</span><span class="p">[</span><span class="s2">"App"</span><span class="p">]):</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">app_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">ConfigVar</span><span class="p">(</span><span class="s2">"APP_NAME"</span><span class="p">)</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">ConfigVar</span><span class="p">(</span><span class="s2">"GREETING_LABEL"</span><span class="p">,</span> <span class="s2">"Greetings"</span><span class="p">)</span>   <span class="c1"># with default</span>
 </span></code></pre></div>
 <p><code>ConfigVar</code> reads settings through the application lookup path; it does not declare a required
 Pydantic field.</p>

@@ -3414,19 +3414,20 @@ hosted service.</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="o">...</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">TELEMETRY</span><span class="p">:</span> <span class="n">TelemetryConfig</span> <span class="o">=</span> <span class="n">TelemetryConfig</span><span class="p">(</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">SETUP_SDK</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>                  <span class="c1"># create the exporter here (needs [sdk])</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">INSTRUMENT</span><span class="o">=</span><span class="p">[</span><span class="s2">"sqlalchemy"</span><span class="p">,</span> <span class="s2">"httpx"</span><span class="p">],</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">)</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nd">@app</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">configs</span><span class="o">=</span><span class="n">Config</span><span class="p">)</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">App</span><span class="p">(</span><span class="n">Patera</span><span class="p">[</span><span class="n">Config</span><span class="p">]):</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">app_extensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">Telemetry</span><span class="p">,</span> <span class="n">Databases</span><span class="p">]</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">TELEMETRY</span><span class="p">:</span> <span class="n">TelemetryConfig</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nd">@app</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">configs</span><span class="o">=</span><span class="n">Config</span><span class="p">)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">App</span><span class="p">(</span><span class="n">Patera</span><span class="p">[</span><span class="n">Config</span><span class="p">]):</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">app_extensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">Telemetry</span><span class="p">,</span> <span class="n">Databases</span><span class="p">]</span>
+</span></code></pre></div>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .env</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">PATERA_TELEMETRY__SETUP_SDK</span><span class="o">=</span><span class="nb">true</span><span class="w">         </span><span class="c1"># create the exporter here (needs [sdk])</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">PATERA_TELEMETRY__INSTRUMENT</span><span class="o">=</span><span class="s1">'["sqlalchemy", "httpx"]'</span>
 </span></code></pre></div>
 <p>Point it at a receiver with the standard variable, for example a local Jaeger:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-p<span class="w"> </span><span class="m">16686</span>:16686<span class="w"> </span>-p<span class="w"> </span><span class="m">4317</span>:4317<span class="w"> </span>-p<span class="w"> </span><span class="m">4318</span>:4318<span class="w"> </span>jaegertracing/jaeger:latest
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>http://localhost:4318<span class="w"> </span>patera<span class="w"> </span>dev
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-p<span class="w"> </span><span class="m">16686</span>:16686<span class="w"> </span>-p<span class="w"> </span><span class="m">4317</span>:4317<span class="w"> </span>-p<span class="w"> </span><span class="m">4318</span>:4318<span class="w"> </span>jaegertracing/jaeger:latest
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>http://localhost:4318<span class="w"> </span>patera<span class="w"> </span>dev
 </span></code></pre></div>
 <p>and open <code>http://localhost:16686</code>.</p>
 <p><code>Telemetry</code> instruments the libraries when it is constructed, so it must come before an
@@ -3435,8 +3436,8 @@ at startup, after every extension exists, so its order does not matter.</p>
 <p>To run telemetry in production only, leave it out of <code>app_extensions</code> and name it in that
 environment's <a href="../../guide/dependency-injection/#extensions-for-one-environment"><code>APP_EXTENSIONS</code></a>,
 with its settings beside it:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>PATERA_TELEMETRY__SETUP_SDK=true
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>PATERA_TELEMETRY__SETUP_SDK=true
 </span></code></pre></div>
 <p>Development then does not need the OpenTelemetry packages installed. Extensions from
 <code>APP_EXTENSIONS</code> are created after those in <code>app_extensions</code>, which suits <code>patera-database</code>; if an
@@ -3639,16 +3640,15 @@ the whole process, so they apply to every engine or client, not only Patera's.</
 </tr>
 </tbody>
 </table>
-<p>The <code>sqlalchemy</code> extra (and <code>all</code>) keeps SQLAlchemy below 2.1: the OpenTelemetry SQLAlchemy
-instrumentation supports only earlier releases and records nothing on 2.1, logging just an error
-from OpenTelemetry.</p>
+<p>The <code>sqlalchemy</code> extra (and <code>all</code>) keeps SQLAlchemy at 2.1: the OpenTelemetry SQLAlchemy
+instrumentation does not support later releases yet and would record nothing on them.</p>
 <h2 id="background-work">Background work<a class="headerlink" href="#background-work" title="Permanent link">&para;</a></h2>
 <p>A task started with <code>run_in_background</code> inherits the request's trace, and its spans hang under
 a request span that may have ended long before. <code>run_traced_in_background(name, func, ...)</code>
 records the work as a span in a trace of its own that links to the request:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.telemetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_traced_in_background</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">run_traced_in_background</span><span class="p">(</span><span class="s2">"send report"</span><span class="p">,</span> <span class="n">send_report</span><span class="p">,</span> <span class="n">report_id</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.telemetry</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_traced_in_background</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">run_traced_in_background</span><span class="p">(</span><span class="s2">"send report"</span><span class="p">,</span> <span class="n">send_report</span><span class="p">,</span> <span class="n">report_id</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="not-covered">Not covered<a class="headerlink" href="#not-covered" title="Permanent link">&para;</a></h2>
 <p>WebSocket handlers do not pass through HTTP middleware, so they are not traced. OpenTelemetry's

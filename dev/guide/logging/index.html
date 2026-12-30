@@ -3321,37 +3321,34 @@ and services (or <code>app.logger</code>).</p>
 <h2 id="the-default-sink">The default sink<a class="headerlink" href="#the-default-sink" title="Permanent link">&para;</a></h2>
 <p>The default console sink is configured with <code>DEFAULT_LOGGER</code>, a <code>DefaultLoggerConfig</code> model.
 Fields you leave out keep their defaults, and unknown fields are rejected:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultLoggerConfig</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="o">...</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">DEFAULT_LOGGER</span><span class="p">:</span> <span class="n">DefaultLoggerConfig</span> <span class="o">=</span> <span class="n">DefaultLoggerConfig</span><span class="p">(</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">SINK</span><span class="o">=</span><span class="s2">"STDERR"</span><span class="p">,</span>             <span class="c1"># STDERR, STDOUT, NULL or a file path</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">LEVEL</span><span class="o">=</span><span class="s2">"INFO"</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">COLORIZE</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="p">)</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># .env</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">PATERA_DEFAULT_LOGGER__SINK</span><span class="o">=</span>STDERR<span class="w">      </span><span class="c1"># STDERR, STDOUT, NULL or a file path</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">PATERA_DEFAULT_LOGGER__LEVEL</span><span class="o">=</span>INFO
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">PATERA_DEFAULT_LOGGER__COLORIZE</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
-<p>Fields can also be set from the environment, for example <code>PATERA_DEFAULT_LOGGER__LEVEL=INFO</code>.
-<code>ENQUEUE</code>, which writes records from a background queue, is on by default, except on Android and
-iOS.</p>
+<p><code>ENQUEUE</code>, which formats and writes records in a background thread, is on by default, except on
+Android and iOS. Records that wait for the console or a file are written together. Each server worker
+has its own thread. In a process forked after the application was created, such as a worker of
+<code>gunicorn --preload</code>, records are written without one. When 10,000 records wait for a sink that is too
+slow, logging waits until there is room.</p>
+<p>Patera logs each HTTP request once, when its response is sent, and each WebSocket connection when it
+opens. <code>patera dev</code> and <code>patera prod</code> keep the
+request log of the server off, so requests do not appear twice. When you start another server yourself,
+turn its request log off too, as with Uvicorn's
+<a href="../../getting-started/running/#other-asgi-servers"><code>--no-access-log</code></a>. To see Uvicorn's request log during
+development as well, set <code>PATERA_ACCESS_LOG=true</code> for <code>patera dev</code>.</p>
 <h2 id="log-files">Log files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
 <p>Every record at <code>LOG_FILES.LEVEL</code> or above is also written to a JSON Lines file, one JSON object
 per line with <code>time</code>, <code>level</code>, <code>message</code>, <code>logger_name</code>, <code>name</code>, <code>file</code>, <code>line</code>, <code>function</code>,
 <code>process</code>, <code>thread</code>, and, when present, <code>exception</code> (the formatted traceback) and <code>extra</code> (values
 bound with <code>logger.bind(...)</code>). The <a href="../../extensions/admin/">admin dashboard</a> reads its log view
 from these files.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogFilesConfig</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="o">...</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">LOG_FILES</span><span class="p">:</span> <span class="n">LogFilesConfig</span> <span class="o">=</span> <span class="n">LogFilesConfig</span><span class="p">(</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">PATH</span><span class="o">=</span><span class="s2">"logs/patera.jsonl"</span><span class="p">,</span>  <span class="c1"># relative to the application package; must end with .jsonl</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">LEVEL</span><span class="o">=</span><span class="s2">"INFO"</span><span class="p">,</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">ROTATION</span><span class="o">=</span><span class="s2">"10 MB"</span><span class="p">,</span>          <span class="c1"># size, time of day ("00:00") or interval ("1 day"); None = never</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">FILE_COUNT</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>              <span class="c1"># files kept, including the active one</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">)</span>
+<p>The files are configured with <code>LOG_FILES</code>, a <code>LogFilesConfig</code> model:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .env</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">PATERA_LOG_FILES__PATH</span><span class="o">=</span>logs/patera.jsonl<span class="w">  </span><span class="c1"># relative to the application package; must end with .jsonl</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">PATERA_LOG_FILES__LEVEL</span><span class="o">=</span>INFO
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">PATERA_LOG_FILES__ROTATION</span><span class="o">=</span><span class="s2">"10 MB"</span><span class="w">        </span><span class="c1"># size, time of day ("00:00") or interval ("1 day")</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nv">PATERA_LOG_FILES__FILE_COUNT</span><span class="o">=</span><span class="m">5</span><span class="w">            </span><span class="c1"># files kept, including the active one</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -3380,7 +3377,7 @@ from these files.</p>
 <tr>
 <td><code>ROTATION</code></td>
 <td><code>10 MB</code></td>
-<td>When the active file is rotated.</td>
+<td>When the active file is rotated; never with <code>PATERA_LOG_FILES='{"ROTATION": null}'</code>.</td>
 </tr>
 <tr>
 <td><code>FILE_COUNT</code></td>
@@ -3390,7 +3387,7 @@ from these files.</p>
 <tr>
 <td><code>ENQUEUE</code></td>
 <td><code>True</code>; <code>False</code> on Android and iOS</td>
-<td>Write from a background queue. It needs <code>multiprocessing</code> locks, which phones lack: turning it on there stops the application at startup with an error.</td>
+<td>Write from a background thread, so a request does not wait for the disk.</td>
 </tr>
 <tr>
 <td><code>READ_LIMIT</code></td>
@@ -3401,10 +3398,13 @@ from these files.</p>
 </table>
 <p><code>app.log_files.read(limit)</code> (or <code>await app.log_files.read_async(limit)</code>) returns the newest
 records, oldest first.</p>
-<div class="admonition warning">
+<div class="admonition note">
 <p class="admonition-title">Several workers</p>
-<p>Rotation is not coordinated between processes. With several server workers appending to one
-file, set <code>ROTATION=None</code> and rotate with an external tool, or run a single worker.</p>
+<p>Server workers on one machine can share a log file, also with <code>ROTATION</code>: a lock file next to it
+(<code>logs/.patera.jsonl.lock</code>) keeps the others from writing while one rotates. The same applies to
+custom loggers with a file sink and <code>ROTATION</code>. Leave the lock file in place. On network file
+systems without locks, and for containers or machines that share a folder without them, give
+each its own <code>PATH</code>.</p>
 </div>
 <h2 id="custom-sinks">Custom sinks<a class="headerlink" href="#custom-sinks" title="Permanent link">&para;</a></h2>
 <p>Additional sinks are classes in a <code>logging</code> / <code>loggers</code> folder:</p>
@@ -3418,42 +3418,47 @@ file, set <code>ROTATION=None</code> and rotate with an external tool, or run a 
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="k">return</span> <span class="k">lambda</span> <span class="n">record</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span><span class="o">.</span><span class="n">no</span> <span class="o">&gt;=</span> <span class="mi">30</span>   <span class="c1"># WARNING and above</span>
 </span></code></pre></div>
 <p>Its settings are read from the config field named after the class:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="o">...</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">FILE_LOGGER</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="s2">"SINK"</span><span class="p">:</span> <span class="s2">"logs/app.log"</span><span class="p">,</span>     <span class="c1"># relative to the application package</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="s2">"LEVEL"</span><span class="p">:</span> <span class="s2">"WARNING"</span><span class="p">,</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="s2">"ROTATION"</span><span class="p">:</span> <span class="s2">"5 MB"</span><span class="p">,</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="s2">"RETENTION"</span><span class="p">:</span> <span class="s2">"10 days"</span><span class="p">,</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="s2">"COMPRESSION"</span><span class="p">:</span> <span class="s2">"zip"</span><span class="p">,</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggerConfig</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="o">...</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">FILE_LOGGER</span><span class="p">:</span> <span class="n">LoggerConfig</span>
+</span></code></pre></div>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># .env</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">PATERA_FILE_LOGGER__SINK</span><span class="o">=</span>logs/app.log<span class="w">      </span><span class="c1"># relative to the application package</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">PATERA_FILE_LOGGER__LEVEL</span><span class="o">=</span>WARNING
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">PATERA_FILE_LOGGER__ROTATION</span><span class="o">=</span><span class="s2">"5 MB"</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">PATERA_FILE_LOGGER__RETENTION</span><span class="o">=</span><span class="s2">"10 days"</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nv">PATERA_FILE_LOGGER__COMPRESSION</span><span class="o">=</span>zip
 </span></code></pre></div>
 <p>Override the sink getters as needed; <code>configs_model</code> selects the settings model. Loguru is
 process-global, so applications in the same process share its sinks.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Built-in request logging includes the query string. Redact at the logging boundary or avoid
+<p>Each HTTP request is logged once, with its status code, when the response is sent.
+Built-in request logging includes the query string. Redact at the logging boundary or avoid
 sensitive URL parameters.</p>
 </div>
 <p>With the <a href="../../extensions/telemetry/">telemetry</a> extension, the log records of a request also
 carry <code>trace_id</code> and <code>span_id</code>, which link them to the request's trace.</p>
 <h2 id="request-observers">Request observers<a class="headerlink" href="#request-observers" title="Permanent link">&para;</a></h2>
 <p>For HTTP metrics, register an observer, typically from an extension listed in <code>app_extensions</code>:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseExtension</span><span class="p">,</span> <span class="n">RequestRecord</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequestMetrics</span><span class="p">(</span><span class="n">BaseExtension</span><span class="p">[</span><span class="s2">"App"</span><span class="p">]):</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">add_request_observer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">observe</span><span class="p">)</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">RequestRecord</span><span class="p">):</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>        <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">duration</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Slow request: </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseExtension</span><span class="p">,</span> <span class="n">RequestRecord</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">RequestMetrics</span><span class="p">(</span><span class="n">BaseExtension</span><span class="p">[</span><span class="s2">"App"</span><span class="p">]):</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">add_request_observer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">observe</span><span class="p">)</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">RequestRecord</span><span class="p">):</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>        <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">duration</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Slow request: </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 <ul>
 <li>Observers see static requests and routing failures that middleware misses, and run after the

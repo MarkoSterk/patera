@@ -7212,8 +7212,8 @@ example on an upload endpoint, before the body is read.</p>
 
         <p>Validates data the client sent, which the handler assembles itself
 (route values combined into one model, say), with a Pydantic model:</p>
-<div class="language-text highlight"><pre><span></span><code>span = req.validate(Range, {"start": start, "end": end})
-</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>span = req.validate(Range, {"start": start, "end": end})
+</span></code></pre></div>
 <p>Bodies, query strings, files, headers and cookies are better declared
 as RequestBody, QueryParams, Files, Headers and Cookies handler
 parameters. Invalid data raises
@@ -7324,7 +7324,8 @@ answer (raised to the server, or a client disconnect), and None
 otherwise. Callbacks run in the request's task, in registration
 order, after the middleware chain has returned, so work done while a
 response is streamed happens before them. They must be synchronous
-and quick; one that raises is logged and skipped.</p>
+and quick; one that raises is logged and skipped. The response's
+<code>body</code> is no longer available to them.</p>
 
 
     </div>

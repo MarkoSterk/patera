@@ -4213,11 +4213,11 @@ for the same HTTP method and path.</p>
 files, ...). Requests with another Content-Type are answered with 415.</p>
 <p>The handler parameter annotated <code>RequestBody[Model]</code> is built from the
 body, read as this media type:</p>
-<div class="language-text highlight"><pre><span></span><code>@post("/")
-@consumes(MediaType.APPLICATION_JSON)
-async def create(self, req: Request, data: RequestBody[CreateUser]):
-    ...
-</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>@post("/")
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>@consumes(MediaType.APPLICATION_JSON)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>async def create(self, req: Request, data: RequestBody[CreateUser]):
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    ...
+</span></code></pre></div>
 
 
     </div>

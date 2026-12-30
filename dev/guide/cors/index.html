@@ -3334,6 +3334,8 @@
   such origins get <code>403</code>.</li>
 <li>Every response of a route with CORS enabled carries <code>Vary: Origin</code>, so shared caches keep the
   variants apart.</li>
+<li>An endpoint's settings are worked out on its first request. Changing the <code>CORS_*</code> settings or its
+  <code>@cors</code> options while the application runs has no effect after that.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Credentials</p>

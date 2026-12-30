@@ -3441,9 +3441,9 @@
 <p><code>middleware(self, req)</code> may declare Headers[...], Cookies[...] and
 QueryParams[...] parameters after <code>req</code>; they are validated (422 when
 invalid) and passed on every request:</p>
-<div class="language-text highlight"><pre><span></span><code>async def middleware(self, req, tenant: Headers[TenantHeaders]):
-    ...
-</code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>async def middleware(self, req, tenant: Headers[TenantHeaders]):
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    ...
+</span></code></pre></div>
 <p>Their fields are documented on every OpenAPI operation, unless the
 class sets <code>open_api_spec = False</code> (for middleware that only acts on
 some paths).</p>

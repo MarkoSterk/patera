@@ -3286,8 +3286,8 @@ lifecycle hooks. The official <a href="../../extensions/">extension packages</a>
 </span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">app</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Audit stopped"</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Declare <code>AUDIT_SERVICE: AuditConfig = AuditConfig()</code> on the application's config for nested
-environment settings, and register the class in <code>app_extensions</code> or inject it. The two generic
+<p>Declare <code>AUDIT_SERVICE: AuditConfig</code> on the application's config, set its values in <code>.env</code> (for
+example <code>PATERA_AUDIT_SERVICE__ENABLED=false</code>), and register the class in <code>app_extensions</code> or inject it. The two generic
 parameters are the application type, then the configuration type.</p>
 <h2 id="construction-and-init">Construction and <code>init()</code><a class="headerlink" href="#construction-and-init" title="Permanent link">&para;</a></h2>
 <p>Construction resolves injections, registers the instance, then calls the synchronous <code>init()</code>.

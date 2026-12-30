@@ -3260,8 +3260,11 @@
   <code>--app module:Class</code> or <code>PATERA_IMPORT</code>.</li>
 </ul>
 <p>Any other ASGI server works with the application factory:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvicorn<span class="w"> </span>app:App<span class="w"> </span>--factory<span class="w"> </span>--lifespan<span class="w"> </span>on
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvicorn<span class="w"> </span>app:App<span class="w"> </span>--factory<span class="w"> </span>--lifespan<span class="w"> </span>on<span class="w"> </span>--no-access-log
 </span></code></pre></div>
+<p><code>--no-access-log</code> turns off only the server's request log. Patera <a href="../guide/logging/">logs each request</a>
+itself, so without the option every request is logged twice, which can halve the number of requests
+handled per second. Granian and Gunicorn write no request log unless you ask for one.</p>
 <h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Keep the ASGI lifespan enabled.</strong> Database connections, caches, schedulers and cleanup
@@ -3286,8 +3289,7 @@
 <li><a href="../extensions/taskmanager/">scheduled jobs</a> run in every worker that starts a scheduler;
   choose one scheduler owner or add distributed coordination (job IDs do not prevent execution in
   several processes),</li>
-<li><a href="../guide/logging/#log-files">log file</a> rotation is not coordinated between processes: set
-  <code>ROTATION=None</code> and rotate externally, or run a single worker,</li>
+<li>all workers write to the same <a href="../guide/logging/#log-files">log file</a> and take turns rotating it,</li>
 <li>the <a href="../extensions/admin/">admin dashboard</a> request statistics are per worker.</li>
 </ul>
 <h2 id="containers">Containers<a class="headerlink" href="#containers" title="Permanent link">&para;</a></h2>

@@ -3388,11 +3388,12 @@ an empty list if the user has none.</p>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="o">...</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">TOKEN_AUTH</span><span class="p">:</span> <span class="n">AuthConfig</span> <span class="o">=</span> <span class="n">AuthConfig</span><span class="p">(</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">AUTHENTICATION_ERROR_MSG</span><span class="o">=</span><span class="s2">"Please sign in"</span><span class="p">,</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">AUTHORIZATION_ERROR_MSG</span><span class="o">=</span><span class="s2">"Not allowed"</span><span class="p">,</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">ALWAYS_LOAD_ROLES</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">TOKEN_AUTH</span><span class="p">:</span> <span class="n">AuthConfig</span>
+</span></code></pre></div>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># .env</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">PATERA_TOKEN_AUTH__AUTHENTICATION_ERROR_MSG</span><span class="o">=</span><span class="s2">"Please sign in"</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">PATERA_TOKEN_AUTH__AUTHORIZATION_ERROR_MSG</span><span class="o">=</span><span class="s2">"Not allowed"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">PATERA_TOKEN_AUTH__ALWAYS_LOAD_ROLES</span><span class="o">=</span><span class="nb">false</span>
 </span></code></pre></div>
 <p>Override <code>refresh_credentials(res)</code> to renew cookies or tokens on responses.</p>
 <h2 id="authutils"><code>AuthUtils</code><a class="headerlink" href="#authutils" title="Permanent link">&para;</a></h2>

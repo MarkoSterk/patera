@@ -3308,8 +3308,11 @@ decorated with <code>@app</code> in <code>app/__init__.py</code>, <code>app/app.
 <p>In production, <code>localhost</code> is mapped to <code>0.0.0.0</code>. Configure the deployment address explicitly.</p>
 <h2 id="other-asgi-servers">Other ASGI servers<a class="headerlink" href="#other-asgi-servers" title="Permanent link">&para;</a></h2>
 <p>The application class is an ASGI application factory, so any ASGI server works:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uvicorn<span class="w"> </span>app:App<span class="w"> </span>--factory<span class="w"> </span>--lifespan<span class="w"> </span>on
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uvicorn<span class="w"> </span>app:App<span class="w"> </span>--factory<span class="w"> </span>--lifespan<span class="w"> </span>on<span class="w"> </span>--no-access-log
 </span></code></pre></div>
+<p><code>--no-access-log</code> turns off only the server's request log. Patera <a href="../../guide/logging/">logs each request</a>
+itself, so without the option every request is logged twice, which can halve the number of requests
+handled per second. Granian and Gunicorn write no request log unless you ask for one.</p>
 <div class="admonition warning">
 <p class="admonition-title">Keep lifespan enabled</p>
 <p>Startup and shutdown hooks (database connections, schedulers, caches, ...) depend on the ASGI

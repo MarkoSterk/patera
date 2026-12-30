@@ -3404,13 +3404,16 @@ would, on <code>127.0.0.1</code> and the application's <code>PORT</code> setting
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="o">...</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">DESKTOP</span><span class="p">:</span> <span class="n">DesktopConfig</span> <span class="o">=</span> <span class="n">DesktopConfig</span><span class="p">(</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">INDEX_PAGE</span><span class="o">=</span><span class="s2">"/dashboard"</span><span class="p">,</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">WIDTH</span><span class="o">=</span><span class="mi">1200</span><span class="p">,</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">HEIGHT</span><span class="o">=</span><span class="mi">800</span><span class="p">,</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">BACKGROUND_COLOR</span><span class="o">=</span><span class="s2">"#17191C"</span><span class="p">,</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">DESKTOP</span><span class="p">:</span> <span class="n">DesktopConfig</span>
 </span></code></pre></div>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># .env</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">PATERA_DESKTOP__INDEX_PAGE</span><span class="o">=</span>/dashboard
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">PATERA_DESKTOP__WIDTH</span><span class="o">=</span><span class="m">1200</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">PATERA_DESKTOP__HEIGHT</span><span class="o">=</span><span class="m">800</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">PATERA_DESKTOP__BACKGROUND_COLOR</span><span class="o">=</span><span class="s2">"#17191C"</span>
+</span></code></pre></div>
+<p>A packaged program does not read <code>.env</code>. Its settings, these included, go into
+<code>desktop.env</code>; see <a href="#the-programs-settings">The program's settings</a>.</p>
 <table>
 <thead>
 <tr>
@@ -3505,8 +3508,8 @@ would, on <code>127.0.0.1</code> and the application's <code>PORT</code> setting
 <p>The window's last size and position (<code>window.json</code>) and the web view's storage (<code>webview/</code>) are
 kept in the user's data folder (see below), not in pywebview's shared folder.</p>
 <h2 id="packaging-a-program">Packaging a program<a class="headerlink" href="#packaging-a-program" title="Permanent link">&para;</a></h2>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:package<span class="w">                  </span><span class="c1"># into dist/desktop</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:package<span class="w"> </span>installer/files<span class="w">  </span><span class="c1"># into another folder</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:package<span class="w">                  </span><span class="c1"># into dist/desktop</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:package<span class="w"> </span>installer/files<span class="w">  </span><span class="c1"># into another folder</span>
 </span></code></pre></div>
 <p>The result is a folder, <code>dist/desktop/&lt;APP_NAME&gt;/</code>, with the executable and everything it needs;
 ship the whole folder (an installer such as Inno Setup can wrap it). PyInstaller builds for the
@@ -3518,8 +3521,8 @@ for the next start: browsers keep local storage per origin, port included.</p>
 <h3 id="the-spec-file">The spec file<a class="headerlink" href="#the-spec-file" title="Permanent link">&para;</a></h3>
 <p>PyInstaller builds from a spec file. When the application needs more than the defaults, write
 one and edit it:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:spec<span class="w">                     </span><span class="c1"># writes desktop.spec</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:spec<span class="w"> </span>specs/windows.spec<span class="w">  </span><span class="c1"># or another file</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:spec<span class="w">                     </span><span class="c1"># writes desktop.spec</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:spec<span class="w"> </span>specs/windows.spec<span class="w">  </span><span class="c1"># or another file</span>
 </span></code></pre></div>
 <p><code>desktop:package</code> builds with <code>desktop.spec</code> when the project has one (another file:
 <code>desktop:package dist/desktop specs/windows.spec</code>), otherwise with a generated one in
@@ -3590,23 +3593,23 @@ existing file; delete it to start again.</p>
 (<code>Analysis</code>, <code>EXE</code>, <code>COLLECT</code>), which you can change as well.</p>
 <p>The generated entry script is three lines; write your own (and set <code>ENTRY_SCRIPT</code>) if you need to
 prepare something first:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.desktop</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_in_window</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="n">run_in_window</span><span class="p">(</span><span class="n">App</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">app</span><span class="w"> </span><span class="kn">import</span> <span class="n">App</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">patera.desktop</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_in_window</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">run_in_window</span><span class="p">(</span><span class="n">App</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="the-programs-settings">The program's settings<a class="headerlink" href="#the-programs-settings" title="Permanent link">&para;</a></h3>
 <p>A packaged program reads no <code>.env</code>: that file holds development values and often secrets. Its
 settings come from <code>desktop.env</code>, a file in the project that is bundled into the program:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:env<span class="w">      </span><span class="c1"># writes desktop.env from the configuration class</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>desktop:env<span class="w">      </span><span class="c1"># writes desktop.env from the configuration class</span>
 </span></code></pre></div>
 <p>The file lists every setting the configuration class declares (not the built-in ones), with its
 default in a commented line; remove the <code>#</code> to change one. A required setting is an empty line,
 and <code>desktop:package</code> refuses to build until it has a value. Values are never copied from <code>.env</code>.
 <code>${PATERA_DATA_DIR}</code> is the user's data folder:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">PATERA_MAIN_DB__DATABASE_URI</span><span class="o">=</span>sqlite+aiosqlite:///<span class="si">${</span><span class="nv">PATERA_DATA_DIR</span><span class="si">}</span>/app.db
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">PATERA_DESKTOP__WIDTH</span><span class="o">=</span><span class="m">1200</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">PATERA_MAIN_DB__DATABASE_URI</span><span class="o">=</span>sqlite+aiosqlite:///<span class="si">${</span><span class="nv">PATERA_DATA_DIR</span><span class="si">}</span>/app.db
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">PATERA_DESKTOP__WIDTH</span><span class="o">=</span><span class="m">1200</span>
 </span></code></pre></div>
 <p>At every start the program loads, each over the next: environment variables, the
 installation's <code>settings.env</code> in the data folder (<code>settings_file(APP_NAME)</code>), <code>desktop.env</code>, and
@@ -3617,7 +3620,7 @@ environment, not from <code>settings.env</code>.</p>
 <p class="admonition-title">Secrets</p>
 <p>Anyone with a copy of the program can read <code>desktop.env</code>, so it holds no passwords, keys or
 tokens; <code>desktop:package</code> warns about values whose names look like secrets. When the
-configuration declares <code>SECRET_KEY</code>, the program makes a key of its own at its first start and
+configuration declares <code>SECRET_KEY: str</code>, without a value, the program makes a key of its own at its first start and
 keeps it in the installation's <code>settings.env</code>, unless a variable sets one.</p>
 </div>
 <h3 id="things-to-keep-in-mind">Things to keep in mind<a class="headerlink" href="#things-to-keep-in-mind" title="Permanent link">&para;</a></h3>

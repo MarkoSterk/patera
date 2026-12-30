@@ -3558,7 +3558,10 @@ UPPER_SNAKE_CASE (<code>GreetingService</code> → <code>GREETING_SERVICE</code>
 </ul>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">BASE_PATH</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">GREETING_SERVICE</span><span class="p">:</span> <span class="n">GreetingSettings</span> <span class="o">=</span> <span class="n">GreetingSettings</span><span class="p">(</span><span class="n">PREFIX</span><span class="o">=</span><span class="s2">"Welcome"</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">GREETING_SERVICE</span><span class="p">:</span> <span class="n">GreetingSettings</span>
+</span></code></pre></div>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># .env</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">PATERA_GREETING_SERVICE__PREFIX</span><span class="o">=</span>Welcome
 </span></code></pre></div>
 <h2 id="creating-services-at-startup">Creating services at startup<a class="headerlink" href="#creating-services-at-startup" title="Permanent link">&para;</a></h2>
 <p>Services and extensions that must exist from startup (for example an extension that registers
@@ -3568,8 +3571,8 @@ not establish all dependency ordering, since injection can construct a service e
 <p>The <code>APP_EXTENSIONS</code> setting names extensions to create in addition to <code>app_extensions</code>, as
 <code>package.module:ClassName</code> import strings. Because it is a setting, each environment can list
 different extensions, usually in its <code>.env</code> file:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a># .env on the production server
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry,app.extensions.audit:AuditLog
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a># .env on the production server
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>PATERA_APP_EXTENSIONS=patera.telemetry:Telemetry,app.extensions.audit:AuditLog
 </span></code></pre></div>
 <p>A JSON list works as well (<code>PATERA_APP_EXTENSIONS='["patera.telemetry:Telemetry"]'</code>), and a
 config class can set the field like any other.</p>
@@ -3594,8 +3597,8 @@ config class can set the field like any other.</p>
 must be importable wherever the config class is. Settings may exist for an extension that a given
 environment does not list; an extension can never exist without its settings. The values can
 then come from that environment:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>PATERA_TELEMETRY__SETUP_SDK=true
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>PATERA_TELEMETRY__INSTRUMENT=["sqlalchemy", "httpx"]
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>PATERA_TELEMETRY__SETUP_SDK=true
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>PATERA_TELEMETRY__INSTRUMENT=["sqlalchemy", "httpx"]
 </span></code></pre></div>
 <p>Retrieve any service with <code>app.get_extension(GreetingService)</code>.</p>
 <p>To write reusable services with their own controllers, middleware and lifecycle hooks, see

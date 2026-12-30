@@ -3441,7 +3441,7 @@ and accepts no licence for you.</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">(</span><span class="n">BaseConfig</span><span class="p">):</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="o">...</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">MOBILE</span><span class="p">:</span> <span class="n">MobileConfig</span> <span class="o">=</span> <span class="n">MobileConfig</span><span class="p">(</span><span class="n">BACKGROUND_COLOR</span><span class="o">=</span><span class="s2">"#17191C"</span><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">MOBILE</span><span class="p">:</span> <span class="n">MobileConfig</span>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nd">@app</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">configs</span><span class="o">=</span><span class="n">Config</span><span class="p">)</span>
@@ -3454,6 +3454,8 @@ and accepts no licence for you.</p>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>mobile:run<span class="w"> </span>android<span class="w">   </span><span class="c1"># an emulator or a connected phone</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uv<span class="w"> </span>run<span class="w"> </span>patera<span class="w"> </span>cli<span class="w"> </span>mobile:run<span class="w"> </span>ios<span class="w">       </span><span class="c1"># a simulator</span>
 </span></code></pre></div>
+<p>An app does not read <code>.env</code>. Change its settings in <a href="#mobileenv"><code>mobile.env</code></a>, for example
+<code>PATERA_MOBILE__BACKGROUND_COLOR="#17191C"</code>.</p>
 <p><code>mobile:run</code> builds the app, installs it, starts it and shows its log until you press Ctrl+C. A
 second argument chooses the device: an Android serial number or emulator (<code>emulator-5554</code>), or the
 name of a simulator (<code>"iPhone 17e"</code>). There is no auto-reload: run it again after a change. It is

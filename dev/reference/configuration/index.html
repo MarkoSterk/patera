@@ -3696,7 +3696,11 @@
 </tr>
 <tr>
 <td><code>PATERA_LOOP</code></td>
-<td>Event loop of <code>patera prod</code>.</td>
+<td>Event loop of <code>patera dev</code> and <code>patera prod</code>: <code>auto</code> (the default), <code>asyncio</code> or <code>uvloop</code>.</td>
+</tr>
+<tr>
+<td><code>PATERA_ACCESS_LOG</code></td>
+<td><code>true</code> turns on Uvicorn's own request log in <code>patera dev</code>, and its startup messages, in addition to <a href="../../guide/logging/">Patera's log</a>. Off by default; <code>patera prod</code> ignores it.</td>
 </tr>
 </tbody>
 </table>
