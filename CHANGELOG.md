@@ -49,7 +49,10 @@ contain breaking changes; they are listed first in each release.
   endpoint are worked out once. Upgrade: changing the `CORS_*` settings or an endpoint's `@cors`
   options while the application runs no longer has an effect on endpoints already requested.
 - **Core:** requests are handled faster: a handler's signature is read once instead of on every
-  request, and checking whether a function is asynchronous costs less.
+  request, checking whether a function is asynchronous costs less, and the list fields of a
+  `QueryParams` or form model are worked out once.
+- **patera-apiinterface, patera-aiinterface:** the signature and return type of an interface method
+  are read on its first call instead of on every call.
 
 ### Fixed
 

@@ -15,6 +15,7 @@ from typing import (
     Mapping,
 )
 import inspect
+from weakref import WeakKeyDictionary
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from ..exceptions.http_exceptions import RequestValidationError
@@ -61,6 +62,33 @@ def _is_collection_type(annotation: Any) -> bool:
     )
 
 
+#: The names under which a form may send each list field of a model.
+_LIST_FIELD_KEYS: "WeakKeyDictionary[Type[BaseModel], tuple[tuple[str, ...], ...]]" = (
+    WeakKeyDictionary()
+)
+
+
+def _list_field_keys(model_cls: Type[BaseModel]) -> tuple[tuple[str, ...], ...]:
+    """The name and string aliases of every list field, cached per model."""
+    known = _LIST_FIELD_KEYS.get(model_cls)
+    if known is not None:
+        return known
+    keys = tuple(
+        tuple(
+            key
+            for key in {name, field.alias, field.validation_alias}
+            if isinstance(key, str)
+        )
+        for name, field in model_cls.model_fields.items()
+        if _is_collection_type(field.annotation)
+    )
+    # The annotations of an incomplete model may name classes that do not
+    # exist yet; Pydantic resolves them when the model is first used.
+    if model_cls.__pydantic_complete__:
+        _LIST_FIELD_KEYS[model_cls] = keys
+    return keys
+
+
 def _form_values_for_model(
     model_cls: Type[BaseModel], data: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -70,13 +98,10 @@ def _form_values_for_model(
     (or sets, tuples) get that value wrapped in a list.
     """
     values = dict(data)
-    for name, field in model_cls.model_fields.items():
-        if not _is_collection_type(field.annotation):
-            continue
-        for key in {name, field.alias, field.validation_alias}:
-            if isinstance(key, str) and key in values:
-                if not isinstance(values[key], list):
-                    values[key] = [values[key]]
+    for keys in _list_field_keys(model_cls):
+        for key in keys:
+            if key in values and not isinstance(values[key], list):
+                values[key] = [values[key]]
     return values
 
 

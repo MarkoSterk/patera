@@ -21,7 +21,9 @@ from patera.controller import (
     post,
     produces,
 )
+from patera.controller import utilities as binding
 from patera.controller.params import handler_params
+from patera.controller.utilities import _form_values_for_model
 
 
 class UserCreate(BaseModel):
@@ -622,3 +624,60 @@ def test_openapi_files_model(make_app):
     }
     assert props["profile-picture"]["format"] == "binary"
     assert set(schema["required"]) == {"display_name", "profile-picture"}
+
+
+# ----- List fields of forms and queries -------------------------------------------
+
+
+class Choices(BaseModel):
+    one: str = ""
+    many: list[str] = []
+    maybe: Optional[set[int]] = None
+    renamed: list[str] = Field(default=[], alias="re-named")
+    validated: list[str] = Field(default=[], validation_alias="in")
+
+
+def test_single_values_of_list_fields_are_wrapped():
+    sent = {"one": "a", "many": "b", "maybe": "3", "re-named": "c", "in": "d"}
+    for _ in range(2):  # the second call uses what the first one found out
+        values = _form_values_for_model(Choices, sent)
+        assert values == {
+            "one": "a",
+            "many": ["b"],
+            "maybe": ["3"],
+            "re-named": ["c"],
+            "in": ["d"],
+        }
+    assert sent["many"] == "b"  # the request's data is not changed
+    assert _form_values_for_model(Choices, {"many": ["x", "y"]}) == {"many": ["x", "y"]}
+
+
+def test_list_fields_are_worked_out_once_per_model(monkeypatch):
+    class First(BaseModel):
+        tags: list[str]
+        name: str
+
+    class Second(BaseModel):
+        tags: str
+
+    checked = []
+    original = binding._is_collection_type
+    monkeypatch.setattr(
+        binding,
+        "_is_collection_type",
+        lambda annotation: checked.append(annotation) or original(annotation),
+    )
+    for _ in range(3):
+        assert _form_values_for_model(First, {"tags": "a"}) == {"tags": ["a"]}
+        assert _form_values_for_model(Second, {"tags": "a"}) == {"tags": "a"}
+    assert checked == [list[str], str, str]
+
+
+def test_list_fields_of_an_unfinished_model_are_looked_up_again():
+    class Unfinished(BaseModel):
+        tags: "Later"  # type: ignore[name-defined]  # noqa: F821
+
+    assert not Unfinished.__pydantic_complete__
+    assert _form_values_for_model(Unfinished, {"tags": "a"}) == {"tags": "a"}
+    Unfinished.model_rebuild(_types_namespace={"Later": list[str]})
+    assert _form_values_for_model(Unfinished, {"tags": "a"}) == {"tags": ["a"]}

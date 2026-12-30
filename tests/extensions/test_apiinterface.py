@@ -387,3 +387,59 @@ async def test_raw_response_annotation_skips_the_status_check(app, requests_seen
 
 async def test_ndjson_responses_are_parsed_line_by_line(app, requests_seen):
     assert await GithubApi(app).events() == [{"n": 1}, {"n": 2}]
+
+
+# ----- What is read once per method ------------------------------------------------
+
+
+@service("GITHUB_URL")
+class LateApi(ApiInterface):
+    @method(HttpMethod.GET)
+    @resource("/repos/<repo_id>")
+    async def late(self, repo_id: int, page: Optional[int] = None) -> LateRepo: ...
+
+    @method(HttpMethod.GET)
+    @resource("/repos/<repo_id>")
+    async def unknown(self, repo_id: int) -> NeverDefined: ...  # noqa: F821
+
+
+class LateRepo(Repo):  # defined after the interface that names it
+    pass
+
+
+@pytest.fixture
+def late_api(make_app, requests_seen):
+    return LateApi(make_app(GITHUB_URL="https://api.example.com"))
+
+
+async def test_methods_are_inspected_once(late_api, requests_seen, monkeypatch):
+    late = LateApi.late.__wrapped__
+    for name in ("__api_signature__", "__api_return_type__"):
+        monkeypatch.delattr(late, name, raising=False)
+    inspected: list[str] = []
+    signature, hints = api_module.inspect.signature, api_module.get_type_hints
+    monkeypatch.setattr(
+        api_module.inspect,
+        "signature",
+        lambda f: (f is late and inspected.append("signature")) or signature(f),
+    )
+    monkeypatch.setattr(
+        api_module,
+        "get_type_hints",
+        lambda f: inspected.append("hints") or hints(f),
+    )
+    for page in (1, 2, None):
+        assert await late_api.late(7, page=page) == LateRepo(id=7, name="patera")
+    assert sorted(inspected) == ["hints", "signature"]
+    # Arguments belong to one call.
+    assert [r.url.query for r in requests_seen] == [b"page=1", b"page=2", b""]
+    with pytest.raises(TypeError):
+        await late_api.late(7, 1, "too many")
+
+
+async def test_an_unresolved_return_type_is_not_remembered(late_api, monkeypatch):
+    raw = {"id": 7, "name": "patera"}
+    assert await late_api.unknown(7) == raw
+    monkeypatch.setitem(globals(), "NeverDefined", Repo)
+    assert await late_api.unknown(7) == Repo(**raw)
+    monkeypatch.delattr(LateApi.unknown.__wrapped__, "__api_return_type__")

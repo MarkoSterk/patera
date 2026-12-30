@@ -178,6 +178,15 @@ def _fill_placeholders(template: str, arguments: dict[str, Any]) -> str:
     return _PLACEHOLDER.sub(value, template)
 
 
+def _signature(func: Callable[..., Any]) -> inspect.Signature:
+    """The signature of an AI method, read on its first call."""
+    signature: Optional[inspect.Signature] = getattr(func, "__ai_signature__", None)
+    if signature is None:
+        signature = inspect.signature(func)
+        setattr(func, "__ai_signature__", signature)
+    return signature
+
+
 def _is_streaming(func: Callable[..., Any]) -> bool:
     """True for methods annotated ``-> AsyncIterator[...]``."""
     annotation = inspect.get_annotations(func).get("return", "")
@@ -475,7 +484,7 @@ class AiService(
         Maps positional and keyword arguments of an AI method call to the
         method's parameter names (used for <:name> placeholders in prompts).
         """
-        signature = inspect.signature(func)
+        signature = _signature(func)
         bound = signature.bind(self, *args, **kwargs)
         bound.apply_defaults()
         arguments: dict[str, Any] = {}

@@ -34,6 +34,7 @@ from patera.aiinterface import (  # noqa: E402
     system_prompt,
     user_prompt,
 )
+from patera.aiinterface import ai_service as ai_service_module  # noqa: E402
 from patera.aiinterface.augmentation_provider import BaseAugmentationProvider  # noqa: E402
 from patera.aiinterface.augmentation_provider import (  # noqa: E402
     base_augmentation_provider as augmentation_module,
@@ -162,6 +163,31 @@ async def test_the_prompt_goes_straight_to_the_model(make_app):
     await service.translate(text="bye")
     assert service.service_provider.sent[1][-1] == ("user", "Translate bye")
     assert service.service_provider.sent[1][0] == ("system", "You translate to German.")
+
+
+async def test_the_signature_of_a_method_is_read_once(make_app, monkeypatch):
+    method = Assistant.translate.__wrapped__
+    monkeypatch.delattr(method, "__ai_signature__", raising=False)
+    read = []
+    signature = ai_service_module.inspect.signature
+    monkeypatch.setattr(
+        ai_service_module.inspect,
+        "signature",
+        lambda f: (f is method and read.append(f)) or signature(f),
+    )
+    service = _service(make_app, Assistant)
+    service.service_provider = FakeProvider()
+    await service.translate("one", "French")
+    await service.translate("two")  # the default, not the last language
+    await service.translate(language="Slovene", text="three")
+    assert [(system[1], user[1]) for system, user in service.service_provider.sent] == [
+        ("You translate to French.", "Translate one"),
+        ("You translate to German.", "Translate two"),
+        ("You translate to Slovene.", "Translate three"),
+    ]
+    assert read == [method]
+    with pytest.raises(TypeError):
+        await service.translate()
 
 
 async def test_streaming_methods_are_iterated_without_await(make_app):

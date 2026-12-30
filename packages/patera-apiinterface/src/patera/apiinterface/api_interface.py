@@ -72,6 +72,34 @@ _MISSING_BODY = object()
 # "<name>" or "<converter:name>" placeholders in resource URLs.
 _PLACEHOLDER_RE = re.compile(r"<(?:[^<>:]+:)?(\w+)>")
 
+
+def _signature(func: Callable[..., Any]) -> inspect.Signature:
+    """The signature of an interface method, read on its first call."""
+    signature: Optional[inspect.Signature] = getattr(func, "__api_signature__", None)
+    if signature is None:
+        signature = inspect.signature(func)
+        setattr(func, "__api_signature__", signature)
+    return signature
+
+
+def _return_type(func: Callable[..., Any]) -> Any:
+    """
+    The return annotation of an interface method, read on its first call. None
+    without one, or when the annotations cannot be resolved. That is not
+    remembered: they may name a class that is defined later.
+    """
+    try:
+        return func.__api_return_type__  # type: ignore[attr-defined]
+    except AttributeError:
+        pass
+    try:
+        return_type = get_type_hints(func).get("return")
+    except Exception:
+        return None
+    setattr(func, "__api_return_type__", return_type)
+    return return_type
+
+
 # Methods whose leftover arguments become query parameters, not a body.
 _QUERY_METHODS = frozenset({HttpMethod.GET, HttpMethod.HEAD})
 
@@ -649,10 +677,7 @@ class ApiInterface(
         )
         arguments = self._bind_arguments(func, args, kwargs)
 
-        try:
-            return_type = get_type_hints(func).get("return")
-        except Exception:
-            return_type = None
+        return_type = _return_type(func)
 
         # Only the resource path is formatted, never the service URL.
         url = cast(str, self._service_url) + self._format_url(
@@ -768,7 +793,7 @@ class ApiInterface(
         Returns the call's arguments by parameter name, without ``self``.
         Positional and keyword arguments are both supported.
         """
-        bound = inspect.signature(func).bind_partial(self, *args, **kwargs)
+        bound = _signature(func).bind_partial(self, *args, **kwargs)
         arguments = dict(bound.arguments)
         arguments.pop("self", None)
         return arguments
