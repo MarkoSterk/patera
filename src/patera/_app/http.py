@@ -325,7 +325,6 @@ class HttpDispatcher(AppPart):
                 method,
             )
         except NotFound:
-            app.logger.info(f"Path {url_path} does not exist")
             outcome = RoutingOutcome("not_found", HttpStatus.NOT_FOUND)
         except MethodNotAllowed as exc:
             matching_methods = sorted(exc.valid_methods or [])
@@ -398,6 +397,7 @@ class HttpDispatcher(AppPart):
 
                         if outcome is not None and req.response_started:
                             # The routing error was sent in the innermost step.
+                            app._log_response(req, int(outcome.status))
                             return None
 
                         if req.static_resource:
@@ -452,6 +452,8 @@ class HttpDispatcher(AppPart):
 
                     return await app.send_response(res, req.send, None)
 
+                # Nothing was sent: the server answers with status 500.
+                app._log_response(req, int(HttpStatus.INTERNAL_SERVER_ERROR))
                 raise
         except BaseException as exc:
             escaped = exc
@@ -498,28 +500,31 @@ class HttpDispatcher(AppPart):
 
     def log_request(self, scope, method: str, url_path: str) -> None:
         """
-        Logs incoming request.
+        Called when a request arrives. Logs WebSocket connections only: an
+        HTTP request is logged once, by ``log_response``, with its status.
+        """
+        if scope["type"] == "http":
+            return
+        app = self._app
+        app.logger.info(self._describe_request(scope, method, url_path))
+
+    def log_response(self, req: Request, status_code: int) -> None:
+        """
+        Logs an HTTP request, with the status code of its response.
         """
         app = self._app
         app.logger.info(
+            f"{self._describe_request(req.scope, req.method, req.path)}, "
+            f"STATUS_CODE: {status_code}"
+        )
+
+    @staticmethod
+    def _describe_request(scope, method: str, url_path: str) -> str:
+        return (
             "HTTP request. "
             f"CLIENT: {(scope.get('client') or ('-', ''))[0]}, "
             f"SCHEME: {scope['scheme']}, "
             f"METHOD: {method}, "
             f"PATH: {url_path}, "
             f"QUERY_STRING: {scope['query_string'].decode('utf-8', 'replace')}"
-        )
-
-    def log_response(self, req: Request, status_code: int) -> None:
-        """
-        Logs outgoing response.
-        """
-        app = self._app
-        app.logger.info(
-            "HTTP response. "
-            f"CLIENT: {(req.scope.get('client') or ('-', ''))[0]}, "
-            f"SCHEME: {req.scope['scheme']}, "
-            f"METHOD: {req.method}, "
-            f"PATH: {req.path}, "
-            f"STATUS_CODE: {status_code}"
         )

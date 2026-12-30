@@ -3,6 +3,7 @@
 from __future__ import annotations
 import inspect
 from typing import Any, Callable, TYPE_CHECKING, Optional, Type, TypeVar, Generic
+from weakref import WeakKeyDictionary
 
 from pydantic import BaseModel
 from ..media_types import MediaType
@@ -33,6 +34,26 @@ T = TypeVar("T", bound="Controller[Any]")
 def _same_function(first: Callable, second: Callable) -> bool:
     """True if two (bound) callables wrap the same underlying function."""
     return getattr(first, "__func__", first) is getattr(second, "__func__", second)
+
+
+# Weak keys: a handler created at runtime can still be garbage collected.
+_PARAMETER_NAMES: "WeakKeyDictionary[Callable, tuple[str, ...]]" = WeakKeyDictionary()
+
+
+def _parameter_names(method: Callable) -> tuple[str, ...]:
+    """The parameter names of a handler, cached per function."""
+    # A bound method is a new object on every access; its function is not.
+    target = getattr(method, "__func__", method)
+    try:
+        return _PARAMETER_NAMES[target]
+    except (KeyError, TypeError):
+        pass
+    names = tuple(inspect.signature(method).parameters)
+    try:
+        _PARAMETER_NAMES[target] = names
+    except TypeError:  # not hashable or not weak-referenceable
+        pass
+    return names
 
 
 def path(
@@ -223,11 +244,12 @@ class Controller(Injectable, Generic[AppT]):
         the endpoint's parameters are then built from the query string,
         headers, cookies, body and files (422 when invalid).
         """
-        sig = inspect.signature(method)
+        route_parameters = req.route_parameters
         kwargs: dict[str, Any] = {}
-        for name, _ in sig.parameters.items():
-            if name in req.route_parameters:
-                kwargs[name] = req.route_parameters[name]
+        if route_parameters:
+            for name in _parameter_names(method):
+                if name in route_parameters:
+                    kwargs[name] = route_parameters[name]
         for br_method, plan in zip(
             self._before_request_methods, self._before_request_plans
         ):

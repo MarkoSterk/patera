@@ -28,6 +28,7 @@ import pkgutil
 import re
 import sys
 from pathlib import Path
+from types import CodeType
 from urllib.parse import quote
 from base64 import b64decode
 from email.utils import formatdate, parsedate_to_datetime
@@ -155,6 +156,11 @@ def is_async_callable(func: Any) -> bool:
     """
     while isinstance(func, functools.partial):
         func = func.func
+    # This runs several times per request. The flag of an ``async def`` is much
+    # cheaper to read than the general check below.
+    code = getattr(getattr(func, "__func__", func), "__code__", None)
+    if isinstance(code, CodeType) and code.co_flags & inspect.CO_COROUTINE:
+        return True
     return inspect.iscoroutinefunction(func) or inspect.iscoroutinefunction(
         getattr(func, "__call__", None)
     )

@@ -86,8 +86,6 @@ class ResponseSender(AppPart):
         """
         app = self._app
         app.response_renderer.apply_default_content_type(res)
-        app._log_response(res.request, res.status_code)
-
         is_head = res.request.method == HttpMethod.HEAD.value
 
         if res.zero_copy is not None:
@@ -103,6 +101,7 @@ class ResponseSender(AppPart):
             )
             res.headers["content-length"] = str(length)
 
+            app._log_response(res.request, res.status_code)
             await send(
                 {
                     "type": "http.response.start",
@@ -156,6 +155,7 @@ class ResponseSender(AppPart):
                 is_streaming=True,
             )
 
+            app._log_response(res.request, res.status_code)
             await send(
                 {
                     "type": "http.response.start",
@@ -201,6 +201,7 @@ class ResponseSender(AppPart):
             body_bytes=body_bytes,
             is_streaming=False,
         )
+        app._log_response(res.request, res.status_code)
         await send(
             {
                 "type": "http.response.start",

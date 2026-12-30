@@ -104,6 +104,7 @@ process-global, so applications in the same process share its sinks.
 
 !!! note
 
+    Each HTTP request is logged once, with its status code, when the response is sent.
     Built-in request logging includes the query string. Redact at the logging boundary or avoid
     sensitive URL parameters.
 

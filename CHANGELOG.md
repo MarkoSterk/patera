@@ -3,6 +3,18 @@
 All notable changes to Patera and its extension packages. Until version 1.0, a minor release may
 contain breaking changes; they are listed first in each release.
 
+## Unreleased
+
+### Changed
+
+- **Core:** each HTTP request is logged once, when its response is sent, instead of once on arrival and
+  once with the response. The record starts with `HTTP request.` and has the client, scheme, method,
+  path, query string and status code. Requests no route matched have it too, in place of
+  `Path ... does not exist`. A WebSocket connection is still logged when it opens. Upgrade: change log
+  filters that look for `HTTP response.`.
+- **Core:** requests are handled faster: a handler's signature is read once instead of on every
+  request, and checking whether a function is asynchronous costs less.
+
 ## patera 0.130.1 and extensions 0.20.1 (2026-12-26)
 
 ### Fixed
