@@ -9,6 +9,7 @@ and lock its actual paths/versions with `patera cli ui:lock-runtime`. See the
 Then run:
 
 ```sh
+cp .env.example .env   # the development settings
 patera cli ui:run
 ```
 
@@ -21,7 +22,8 @@ Use `patera cli ui:run prod` to build and launch without watching.
 
 Or use `patera dev` and open `http://127.0.0.1:3000/app/` (use the configured
 server port). Notes persist in `user_data_dir("Patera Python Notes")/notes.sqlite`.
-Use `patera cli desktop:package` to prepare and bundle the offline UI.
+Use `patera cli desktop:package` to prepare and bundle the offline UI. The packaged
+program reads no `.env`; its settings are in `desktop.env`.
 
 The browser only receives frontend sources and view templates. SQLite and API
 handlers stay in the native backend. Jinja2 and MarkupSafe are bundled by the

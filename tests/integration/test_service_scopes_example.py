@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from dotenv import dotenv_values
 
 from patera.exceptions import RequestScopeError
 from patera.testing import PateraTestClient
@@ -27,6 +28,8 @@ def _forget_example_modules() -> None:
 
 @pytest.fixture
 def application(monkeypatch, tmp_path):
+    for name, value in dotenv_values(EXAMPLE_DIR / ".env.example").items():
+        monkeypatch.setenv(name, value or "")
     monkeypatch.syspath_prepend(str(EXAMPLE_DIR))
     monkeypatch.setenv("PATERA_STARTUP_BANNER", "false")
     monkeypatch.setenv("PATERA_LOG_FILES__PATH", str(tmp_path / "app.jsonl"))
@@ -96,6 +99,8 @@ def test_request_scoped_services_are_not_app_wide(application):
 
 
 def test_cli_command_opens_its_own_request_scope(monkeypatch, tmp_path, capsys):
+    for name, value in dotenv_values(EXAMPLE_DIR / ".env.example").items():
+        monkeypatch.setenv(name, value or "")
     monkeypatch.syspath_prepend(str(EXAMPLE_DIR))
     monkeypatch.setenv("PATERA_STARTUP_BANNER", "false")
     monkeypatch.setenv("PATERA_LOG_FILES__PATH", str(tmp_path / "app.jsonl"))

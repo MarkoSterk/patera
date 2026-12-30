@@ -814,7 +814,7 @@ async def test_legacy_werkzeug_hash_is_upgraded_on_login(exams_app, db):
     assert stored.startswith("bcrypt-sha256$")
 
 
-def test_sqlite_foreign_keys_are_on_by_default(env, monkeypatch):
+def test_sqlite_foreign_keys_are_on_in_the_example_settings(env, monkeypatch):
     from app import App
 
     application = App(cli_mode=True)

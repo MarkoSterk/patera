@@ -24,7 +24,7 @@ from patera.mobile import Mobile, MobileConfig
 
 class Config(BaseConfig):
     ...
-    MOBILE: MobileConfig = MobileConfig(BACKGROUND_COLOR="#17191C")
+    MOBILE: MobileConfig
 
 
 @app(__name__, configs=Config)
@@ -41,6 +41,9 @@ class App(Patera):
 | `patera cli mobile:package <system> [kind]` | Builds the app for release, unsigned. |
 
 `<system>` is `android` or `ios`.
+
+An app does not read `.env`. Change its settings in `mobile.env`, for example
+`PATERA_MOBILE__BACKGROUND_COLOR="#17191C"`.
 
 Anyone with a copy of an app can read its files: put no passwords, keys or tokens in `mobile.env`
 or in the application's code. Other apps on the phone cannot use the application: it only answers

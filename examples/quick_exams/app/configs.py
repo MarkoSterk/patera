@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional
 from patera.telemetry import TelemetryConfig
 from patera import BaseConfig
 from patera.admin import AdminConfig
@@ -8,46 +7,27 @@ from patera.database.sql import SqlDatabaseConfig
 from pydantic import Field
 
 APP_DIR = Path(__file__).parent
-DEFAULT_DATABASE = (APP_DIR.parent / "exams.sqlite3").resolve().as_posix()
 
 
 class Config(BaseConfig):
     """
-    Quick Exams settings. Every field can be set from the environment or a
-    ``.env`` file with the ``PATERA_`` prefix, for example
-    ``PATERA_SECRET_KEY`` or ``PATERA_EXAMS_DB__DATABASE_URI``.
+    Quick Exams settings. The values come from the environment or a ``.env``
+    file, with the ``PATERA_`` prefix; see ``.env.example``.
     """
 
     BASE_PATH: str = str(APP_DIR)
-    APP_NAME: str = "Quick Exams"
-    VERSION: str = "1.0.0"
 
     SECRET_KEY: str = Field(min_length=32)
-    JWT_LIFETIME_SECONDS: int = Field(8 * 60 * 60, gt=0)
-    AUTH_COOKIE_NAME: str = "quick_exams_token"
+    JWT_LIFETIME_SECONDS: int = Field(gt=0)
+    AUTH_COOKIE_NAME: str
 
-    PUBLIC_URL: str = "http://localhost:3000"
-    CLOUDFLARE_TUNNEL_URL: str | None = None
+    PUBLIC_URL: str
+    CLOUDFLARE_TUNNEL_URL: str | None = None  # optional
 
-    CORS_ENABLED: bool = False
-
-    EXAMS_DB: SqlDatabaseConfig = SqlDatabaseConfig(
-        DATABASE_URI=f"sqlite+aiosqlite:///{DEFAULT_DATABASE}",
-        NICE_NAME="Quick Exams",
-        SQLITE_FOREIGN_KEYS=True,
-    )
-    ADMIN: AdminConfig = AdminConfig(
-        URL_FOR_FOR_LOGIN="AuthApi.login",
-        URL_FOR_FOR_LOGOUT="AuthApi.logout",
-    )
-
-    # Settings of the JwtAuthentication middleware (app/middleware).
-    JWT_AUTHENTICATION: AuthConfig
-
-    TELEMETRY: TelemetryConfig = TelemetryConfig(
-        SETUP_SDK=True,
-        INSTRUMENT=["sqlalchemy", "httpx"],
-    )
+    EXAMS_DB: SqlDatabaseConfig
+    ADMIN: AdminConfig
+    JWT_AUTHENTICATION: AuthConfig  # the middleware in app/middleware
+    TELEMETRY: TelemetryConfig
 
     @property
     def exam_base_url(self) -> str:

@@ -119,8 +119,13 @@ from patera import BaseConfig
 
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)  # required
-    APP_NAME: str = "My app"
-    VERSION: str = "1.0.0"
+```
+
+`.env`, in the project folder, holds the values of all other settings:
+
+```sh
+PATERA_APP_NAME="My app"
+PATERA_VERSION=1.0.0
 ```
 
 `app/__init__.py`:
@@ -204,10 +209,11 @@ of requests handled per second.
 
 Configuration classes inherit from `patera.BaseConfig`, a
 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) model.
-Every option can be overridden with an environment variable prefixed with `PATERA_`.
-Nested values use `__` as separator:
+The class declares the settings, and `.env` (or the environment) holds their values. Variables start
+with `PATERA_`, and nested values use `__` as separator:
 
 ```sh
+# .env
 PATERA_DEBUG=false
 PATERA_PORT=8080
 PATERA_CORS_ALLOW_ORIGINS='["https://app.example.com"]'
@@ -218,9 +224,8 @@ Extension and middleware settings are regular fields of your config class, named
 UPPER_SNAKE_CASE (`MainDb` → `MAIN_DB`, `PublicCache` → `PUBLIC_CACHE`). See
 [Services and dependency injection](#services-and-dependency-injection).
 
-The values can live in `.env` (or the environment) instead of the class. Declare a settings model
-without a value, and it is built from the variables that are set, with the model's defaults for the
-rest:
+Declare a settings model without a value. It is built from the variables that are set, with the
+model's defaults for the rest:
 
 ```python
 class Config(BaseConfig):
@@ -230,9 +235,10 @@ class Config(BaseConfig):
 ```
 
 A required field that no variable sets stops the application at startup with its name
-(`MAIN_DB.DATABASE_URI: Field required`). A model declared with a value in the class
-(`MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(...)`) keeps that value as its default, and
-variables change single fields of it.
+(`MAIN_DB.DATABASE_URI: Field required`). Built-in options, such as `APP_NAME` or `LOG_FILES`, are
+declared already and need only their variable. Give a value in the class only when it is computed,
+such as `BASE_PATH`, or a Python object, such as `REQUEST_CLASS`. It is then the default, and
+variables still change it, for a settings model one field at a time.
 
 Read configuration values with `app.configs.NAME`, `app.get_conf("NAME", default)` (supports dotted
 paths into nested models and dictionaries: `app.get_conf("MAIN_DB.DATABASE_URI")`) or the
@@ -610,7 +616,12 @@ UPPER_SNAKE_CASE (`GreetingService` → `GREETING_SERVICE`). The second type arg
 ```python
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)
-    GREETING_SERVICE: GreetingSettings = GreetingSettings(PREFIX="Welcome")
+    GREETING_SERVICE: GreetingSettings
+```
+
+```sh
+# .env
+PATERA_GREETING_SERVICE__PREFIX=Welcome
 ```
 
 Services that should exist from startup (e.g. to register hooks) are listed in
@@ -714,7 +725,9 @@ preflight requests (`OPTIONS` with `Access-Control-Request-Method`) and adds COR
 responses of allowed origins, including error responses. Requests from origins that are not allowed
 are processed normally but without CORS headers, so the browser blocks cross-origin reads while
 same-origin requests keep working; preflights from such origins get `403`. Every response of a route
-with CORS enabled carries `Vary: Origin`, so shared caches keep the variants apart.
+with CORS enabled carries `Vary: Origin`, so shared caches keep the variants apart. An endpoint's
+settings are worked out on its first request; changing them while the application runs has no effect
+after that.
 
 Per endpoint:
 
@@ -789,22 +802,19 @@ Patera logs with [Loguru](https://loguru.readthedocs.io). Use `self.app.logger` 
 The default sink is configured with `DEFAULT_LOGGER`, a `DefaultLoggerConfig` model. Fields you
 leave out keep their defaults, and unknown fields are rejected:
 
-```python
-from patera.logging import DefaultLoggerConfig
-
-
-class Config(BaseConfig):
-    ...
-    DEFAULT_LOGGER: DefaultLoggerConfig = DefaultLoggerConfig(
-        SINK="STDERR",             # STDERR, STDOUT, NULL or a file path
-        LEVEL="INFO",
-        COLORIZE=True,
-    )
+```sh
+# .env
+PATERA_DEFAULT_LOGGER__SINK=STDERR      # STDERR, STDOUT, NULL or a file path
+PATERA_DEFAULT_LOGGER__LEVEL=INFO
+PATERA_DEFAULT_LOGGER__COLORIZE=true
 ```
 
-Fields can also be set from the environment, for example `PATERA_DEFAULT_LOGGER__LEVEL=INFO`.
-`ENQUEUE`, which writes records from a background queue, is on by default, except on Android and
-iOS.
+`ENQUEUE`, which formats and writes records in a background thread, is on by default, except on
+Android and iOS.
+
+Each HTTP request is logged once, when its response is sent, with the client, method, path, query
+string and status code. `patera dev` and `patera prod` keep the server's own request log off;
+`PATERA_ACCESS_LOG=true` turns Uvicorn's on for `patera dev`.
 
 ### Log files
 
@@ -813,18 +823,14 @@ per line with `time`, `level`, `message`, `logger_name`, `name`, `file`, `line`,
 `process`, `thread`, and, when present, `exception` (the formatted traceback) and `extra` (values
 bound with `logger.bind(...)`). The admin dashboard reads its log view from these files.
 
-```python
-from patera.logging import LogFilesConfig
+The files are configured with `LOG_FILES`, a `LogFilesConfig` model:
 
-
-class Config(BaseConfig):
-    ...
-    LOG_FILES: LogFilesConfig = LogFilesConfig(
-        PATH="logs/patera.jsonl",  # relative to the application package; must end with .jsonl
-        LEVEL="INFO",
-        ROTATION="10 MB",          # size, time of day ("00:00") or interval ("1 day"); None = never
-        FILE_COUNT=5,              # files kept, including the active one
-    )
+```sh
+# .env
+PATERA_LOG_FILES__PATH=logs/patera.jsonl  # relative to the application package; must end with .jsonl
+PATERA_LOG_FILES__LEVEL=INFO
+PATERA_LOG_FILES__ROTATION="10 MB"        # size, time of day ("00:00") or interval ("1 day")
+PATERA_LOG_FILES__FILE_COUNT=5            # files kept, including the active one
 ```
 
 | Field | Default | Description |
@@ -832,15 +838,16 @@ class Config(BaseConfig):
 | `ENABLED` | `True` | Write log files. |
 | `PATH` | `logs/patera.jsonl` | Active file. Rotated files are renamed with their rotation time, e.g. `patera.2026-10-09_13-25-00_123456.jsonl`. |
 | `LEVEL` | `DEBUG` | Minimum level written. |
-| `ROTATION` | `10 MB` | When the active file is rotated. |
+| `ROTATION` | `10 MB` | When the active file is rotated; never with `PATERA_LOG_FILES='{"ROTATION": null}'`. |
 | `FILE_COUNT` | `5` | Number of files kept; older rotated files are deleted. |
-| `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background queue. It needs `multiprocessing` locks, which phones lack: turning it on there stops the application at startup with an error. |
+| `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background thread, so a request does not wait for the disk. |
 | `READ_LIMIT` | `10000` | Maximum number of newest records returned by `app.log_files.read()`. |
 
 `app.log_files.read(limit)` (or `await app.log_files.read_async(limit)`) returns the newest
-records, oldest first. Rotation is not coordinated between processes: with several server
-workers appending to one file, set `ROTATION=None` and rotate with an external tool, or run a
-single worker.
+records, oldest first. Server workers on one machine can share a log file and take turns rotating
+it, with the help of a lock file next to it (`logs/.patera.jsonl.lock`). On network file systems
+without locks, and for containers or machines that share a folder without them, give each its own
+`PATH`.
 
 Additional sinks are classes in a `logging`/`loggers` folder:
 
@@ -856,15 +863,21 @@ class FileLogger(LoggerBase):
 ```
 
 ```python
+from patera.logging import LoggerConfig
+
+
 class Config(BaseConfig):
     ...
-    FILE_LOGGER: dict[str, Any] = {
-        "SINK": "logs/app.log",     # relative to the application package
-        "LEVEL": "WARNING",
-        "ROTATION": "5 MB",
-        "RETENTION": "10 days",
-        "COMPRESSION": "zip",
-    }
+    FILE_LOGGER: LoggerConfig
+```
+
+```sh
+# .env
+PATERA_FILE_LOGGER__SINK=logs/app.log      # relative to the application package
+PATERA_FILE_LOGGER__LEVEL=WARNING
+PATERA_FILE_LOGGER__ROTATION="5 MB"
+PATERA_FILE_LOGGER__RETENTION="10 days"
+PATERA_FILE_LOGGER__COMPRESSION=zip
 ```
 
 
@@ -980,7 +993,8 @@ in the `APP_EXTENSIONS` setting instead, as `package.module:ClassName` import st
 ### SQL databases
 
 `patera-database` integrates async SQLAlchemy. Install a driver for your database too
-(`aiosqlite` is included; e.g. `asyncpg` for PostgreSQL).
+(`aiosqlite` is included; e.g. `asyncpg` for PostgreSQL) and name it in `DATABASE_URI`, as in
+`postgresql+asyncpg://`. SQLAlchemy 2.1 or newer is required.
 
 ```python
 # app/database.py
@@ -1016,7 +1030,12 @@ from patera.database.sql import SqlDatabaseConfig
 
 class Config(BaseConfig):
     ...
-    MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite:///./app.db")
+    MAIN_DB: SqlDatabaseConfig
+```
+
+```sh
+# .env
+PATERA_MAIN_DB__DATABASE_URI=sqlite+aiosqlite:///./app.db
 ```
 
 ```python
@@ -1029,8 +1048,10 @@ class App(Patera[Config]):
 `SqlDatabaseConfig` options: `DATABASE_URI`, `DATABASE_SESSION_NAME` (default `"session"`),
 `SHOW_SQL`, `NICE_NAME`, `EXPIRE_ON_COMMIT`, `AUTOFLUSH`, and `SQLITE_FOREIGN_KEYS` (SQLite only:
 enforce `FOREIGN KEY` constraints, which SQLite leaves off by default; for example
-`PATERA_MAIN_DB__SQLITE_FOREIGN_KEYS=true`). The engine connects on startup and is
-disposed on shutdown. Register only the manager, not the individual databases. With several
+`PATERA_MAIN_DB__SQLITE_FOREIGN_KEYS=true`). `POOL_SIZE` (5), `POOL_MAX_OVERFLOW` (10),
+`POOL_TIMEOUT` (30 seconds) and `POOL_RECYCLE` (1800 seconds) set the connection pool of each server
+worker; the database must allow `workers × (POOL_SIZE + POOL_MAX_OVERFLOW)` connections. The engine
+connects on startup and is disposed on shutdown. Register only the manager, not the individual databases. With several
 databases, give each one a unique `__db_name__` **and** a unique `DATABASE_SESSION_NAME`.
 
 **Sessions and transactions.** During a request, model queries and repositories share one session
@@ -1075,7 +1096,9 @@ class NoteApi(Controller["App"]):
 
 - `Model.query()` returns a chainable `AsyncQuery` (`where`/`filter`, `filter_by`, `join`,
   `order_by`, `order_by_strings("title DESC")`, `limit`, `offset`, and the terminal methods `all`,
-  `first`, `one`, `one_or_none`, `count`, `exists`, `paginate`).
+  `first`, `one`, `one_or_none`, `count`, `exists`, `paginate`). After a `join`, `filter_by` raises
+  `AmbiguousColumnError` when several joined models have the column; name the model instead, as in
+  `.filter(Author.name == "Ann")`.
 - `Repository[Model]` offers `get`, `get_one_by`, `first_by`, `list_all`, `list_by`, `count`,
   `exists`, `create`, `create_and_flush`, `add`, `add_all`, `save`, `delete`, `flush`, `refresh`,
   `paginate`, `execute`. `@query` methods map rows to models, Pydantic/dataclass types, dicts or
@@ -1180,9 +1203,10 @@ class AccountApi(Controller["App"]):
 Routes without the decorators do not load the user. A missing user raises
 `AuthenticationException` (`401`), missing roles raise `AuthorizationException` (`403`, the
 required roles in `data`); both produce JSON error responses unless you handle them. Role
-requirements on the controller and on the endpoint must both be satisfied. Configure messages with
-`TOKEN_AUTH: AuthConfig = AuthConfig(AUTHENTICATION_ERROR_MSG=..., AUTHORIZATION_ERROR_MSG=...,
-ALWAYS_LOAD_ROLES=False)`. Override `refresh_credentials(res)` to renew cookies/tokens.
+requirements on the controller and on the endpoint must both be satisfied. Declare
+`TOKEN_AUTH: AuthConfig` on the config class and set the messages in `.env`, with
+`PATERA_TOKEN_AUTH__AUTHENTICATION_ERROR_MSG` and `PATERA_TOKEN_AUTH__AUTHORIZATION_ERROR_MSG`;
+`PATERA_TOKEN_AUTH__ALWAYS_LOAD_ROLES=true` loads the roles on every protected route. Override `refresh_credentials(res)` to renew cookies/tokens.
 
 `AuthUtils` contains helpers: `create_password_hash`/`check_password_hash` (bcrypt over a SHA-256
 digest, so passwords of any length count in full; a malformed stored hash simply does not match;
@@ -1211,7 +1235,7 @@ class PublicCache(Caching):
 
 class Config(BaseConfig):
     ...
-    PUBLIC_CACHE: CachingConfig = CachingConfig(DURATION=60, MAX_SIZE=1000)
+    PUBLIC_CACHE: CachingConfig
 
 
 @path("/stats")
@@ -1220,6 +1244,12 @@ class StatsApi(Controller["App"]):
     @cache("PUBLIC_CACHE", duration=15)  # registered name of the extension
     async def stats(self, req: Request) -> Response:
         return req.res.json(await compute_stats())
+```
+
+```sh
+# .env
+PATERA_PUBLIC_CACHE__DURATION=60
+PATERA_PUBLIC_CACHE__MAX_SIZE=1000
 ```
 
 Register `PublicCache` in `app_extensions`. Put `@cache` directly above the handler (below
@@ -1276,8 +1306,9 @@ class Jobs(TaskManager):
 
 Register `Jobs` in `app_extensions`; the scheduler starts and stops with the application. A job
 without an `id` gets `<class>.<method>` (`Jobs.cleanup`), and a job is replaced at every start, so it
-is never stored twice. Optional
-configuration: `JOBS: TaskManagerConfig = TaskManagerConfig(NICE_NAME="Jobs", DAEMON=True)`.
+is never stored twice. Declare
+`JOBS: TaskManagerConfig` on the config class; every setting has a default, and `.env` changes one,
+for example `PATERA_JOBS__NICE_NAME="Background jobs"`.
 At runtime: `add_job(func, trigger, **kwargs)`, `remove_job(job)`, `pause_job(job)`,
 `resume_job(job)`, `run_job_now(job)`, `get_job(id)`, `jobs`, `is_job_running(job)` and
 `run_background_task(func, *args)` for fire-and-forget work. Customize the scheduler with the class
@@ -1298,11 +1329,17 @@ class Mailer(EmailClient):
 
 class Config(BaseConfig):
     ...
-    MAILER: EmailConfig = EmailConfig(
-        SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>",
-        SMTP_SERVER="smtp.example.com", SMTP_PORT=587,
-        USERNAME="user", PASSWORD="secret", USE_TLS=True,
-    )
+    MAILER: EmailConfig
+```
+
+```sh
+# .env
+PATERA_MAILER__SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>"
+PATERA_MAILER__SMTP_SERVER=smtp.example.com
+PATERA_MAILER__SMTP_PORT=587
+PATERA_MAILER__USERNAME=user
+PATERA_MAILER__PASSWORD=secret
+PATERA_MAILER__USE_TLS=true
 ```
 
 ```python
@@ -1380,9 +1417,15 @@ class Assistant(AiService):
 
 class Config(BaseConfig):
     ...
-    ASSISTANT: AiServiceConfig = AiServiceConfig(
-        BASE_URL="https://api.openai.com/v1", API_KEY="...", MODEL="gpt-4o-mini", HISTORY_LIMIT=10,
-    )
+    ASSISTANT: AiServiceConfig
+```
+
+```sh
+# .env
+PATERA_ASSISTANT__BASE_URL=https://api.openai.com/v1
+PATERA_ASSISTANT__API_KEY=...
+PATERA_ASSISTANT__MODEL=gpt-4o-mini
+PATERA_ASSISTANT__HISTORY_LIMIT=10
 ```
 
 ```python
@@ -1409,7 +1452,7 @@ is iterated directly, without `await`; the others return one `ChatResponse`.
   until it commits (an advisory lock on PostgreSQL, the database's write lock on SQLite). Other
   databases take turns within a process. Implement `load()` and `append()` of
   `BaseHistoryProvider` for other storage.
-- `HISTORY_SUMMARY = HistorySummaryConfig(EVERY=10, MAX_WORDS=250)` keeps a rolling summary of
+- `PATERA_ASSISTANT__HISTORY_SUMMARY='{"EVERY": 10, "MAX_WORDS": 250}'` (one JSON value) keeps a rolling summary of
   long conversations. Each call sends the summary, then the messages it does not cover; once
   `EVERY` messages beyond the latest `HISTORY_LIMIT` are uncovered, they are merged into the summary
   by one extra model call in the background, after the answer is returned. The summary is a row of
@@ -1453,7 +1496,8 @@ is iterated directly, without `await`; the others return one `ChatResponse`.
   documents with the same model that embeds the questions. On PostgreSQL with the pgvector extension
   the search is one query that orders by cosine distance; on other databases the candidates are
   compared in Python (`RETRIEVAL` forces either). Settings:
-  `AiServiceConfig.AUGMENTATION = AugmentationConfig(MATCH_LIMIT=5, MINIMAL_SIMILARITY=0.9, ...)`.
+  the fields of `AugmentationConfig`, as one JSON value:
+  `PATERA_ASSISTANT__AUGMENTATION='{"MATCH_LIMIT": 5, "MINIMAL_SIMILARITY": 0.9}'`.
 - A missing provider for `@history` or `@augmentation` fails when the service starts.
 - Other settings: `RESPONSE_FORMAT` (for example `{"type": "json_object"}`), `TEMPERATURE` (`None`
   for the provider's default), `MAX_RETRIES` (failed connections), `ORGANIZATION_ID` and
@@ -1489,9 +1533,13 @@ class Note(Base):
 
 class Config(BaseConfig):
     ...
-    ADMIN: AdminConfig = AdminConfig(
-        URL_FOR_FOR_LOGIN="AuthApi.login", URL_FOR_FOR_LOGOUT="AuthApi.logout",
-    )
+    ADMIN: AdminConfig
+```
+
+```sh
+# .env
+PATERA_ADMIN__URL_FOR_FOR_LOGIN=AuthApi.login
+PATERA_ADMIN__URL_FOR_FOR_LOGOUT=AuthApi.logout
 ```
 
 Admin shows a database marked with `@admin_database` or with a model whose `Meta` sets
@@ -1515,7 +1563,7 @@ from patera.desktop import Desktop, DesktopConfig
 
 class Config(BaseConfig):
     ...
-    DESKTOP: DesktopConfig = DesktopConfig(INDEX_PAGE="/")  # optional
+    DESKTOP: DesktopConfig        # every setting has a default
 
 
 @app(__name__, configs=Config)
@@ -1548,7 +1596,7 @@ writes a PyInstaller spec file, `desktop.spec`, to edit; `desktop:package` build
 
 `patera-mobile` (experimental) makes an Android and an iOS app from the application, which runs on
 the phone itself and is shown in a web view. Register `Mobile` in `app_extensions`, declare
-`MOBILE: MobileConfig = MobileConfig()`, then:
+`MOBILE: MobileConfig`, then:
 
 ```sh
 uv run patera cli mobile:config        # writes mobile.toml: set the app's identifier

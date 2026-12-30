@@ -34,7 +34,13 @@ from patera.taskmanager import TaskManagerConfig
 
 class Config(BaseConfig):
     ...
-    JOBS: TaskManagerConfig = TaskManagerConfig(NICE_NAME="Jobs", DAEMON=True)
+    JOBS: TaskManagerConfig
+```
+
+```sh
+# .env
+PATERA_JOBS__NICE_NAME=Jobs
+PATERA_JOBS__DAEMON=true
 ```
 
 ## Runtime API

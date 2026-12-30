@@ -33,8 +33,8 @@ For a Python UI, `patera cli ui:run` also builds and watches frontend sources;
 
 For a custom executable entry script, put `run_in_window(App)` inside
 `if __name__ == "__main__":` and start nothing before it: it first calls
-`multiprocessing.freeze_support()`, without which a packaged program can start
-copies of itself without end. Packaged startup runs the backend in-process on
+`multiprocessing.freeze_support()`, without which a packaged program that uses
+`multiprocessing` can start copies of itself without end. Packaged startup runs the backend in-process on
 loopback, preferring the previous port and falling back to a free port. Stable
 ports preserve the browser storage origin.
 

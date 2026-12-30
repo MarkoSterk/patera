@@ -58,9 +58,17 @@ from patera.desktop.ui import DesktopUIConfig
 
 
 class Config(BaseConfig):
-    DESKTOP: DesktopConfig = DesktopConfig(INDEX_PAGE="/app/")
-    DESKTOP_UI: DesktopUIConfig = DesktopUIConfig(TITLE="Notes")
+    DESKTOP: DesktopConfig
+    DESKTOP_UI: DesktopUIConfig
 ```
+
+```sh
+# .env
+PATERA_DESKTOP__INDEX_PAGE=/app/
+PATERA_DESKTOP_UI__TITLE=Notes
+```
+
+A packaged program does not read `.env`; put the same values in its `desktop.env`.
 
 ## Settings
 

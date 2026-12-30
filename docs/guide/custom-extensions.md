@@ -32,8 +32,8 @@ class AuditService(BaseExtension["App", AuditConfig]):
         self.app.logger.info("Audit stopped")
 ```
 
-Declare `AUDIT_SERVICE: AuditConfig = AuditConfig()` on the application's config for nested
-environment settings, and register the class in `app_extensions` or inject it. The two generic
+Declare `AUDIT_SERVICE: AuditConfig` on the application's config, set its values in `.env` (for
+example `PATERA_AUDIT_SERVICE__ENABLED=false`), and register the class in `app_extensions` or inject it. The two generic
 parameters are the application type, then the configuration type.
 
 ## Construction and `init()`

@@ -46,7 +46,12 @@ from patera.database.sql import SqlDatabaseConfig
 
 class Config(BaseConfig):
     ...
-    MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite:///./app.db")
+    MAIN_DB: SqlDatabaseConfig
+```
+
+```sh
+# .env
+PATERA_MAIN_DB__DATABASE_URI=sqlite+aiosqlite:///./app.db
 ```
 
 ```python
@@ -87,7 +92,7 @@ produces an incompatible-variable-override warning.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `DATABASE_URI` | required | SQLAlchemy async URL. |
+| `DATABASE_URI` | required | SQLAlchemy async URL that names its driver, such as `postgresql+asyncpg://`. Without one, SQLAlchemy picks psycopg 3 for PostgreSQL. |
 | `DATABASE_SESSION_NAME` | `"session"` | Name of the request session; unique per database. |
 | `SHOW_SQL` | `False` | Log every executed SQL statement. |
 | `NICE_NAME` | `None` | Display name in the admin dashboard; defaults to the database name. |

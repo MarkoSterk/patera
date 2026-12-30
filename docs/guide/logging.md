@@ -13,26 +13,21 @@ self.app.logger.bind(note_id=note.id).warning("Note title truncated")
 The default console sink is configured with `DEFAULT_LOGGER`, a `DefaultLoggerConfig` model.
 Fields you leave out keep their defaults, and unknown fields are rejected:
 
-```python
-from patera.logging import DefaultLoggerConfig
-
-
-class Config(BaseConfig):
-    ...
-    DEFAULT_LOGGER: DefaultLoggerConfig = DefaultLoggerConfig(
-        SINK="STDERR",             # STDERR, STDOUT, NULL or a file path
-        LEVEL="INFO",
-        COLORIZE=True,
-    )
+```sh
+# .env
+PATERA_DEFAULT_LOGGER__SINK=STDERR      # STDERR, STDOUT, NULL or a file path
+PATERA_DEFAULT_LOGGER__LEVEL=INFO
+PATERA_DEFAULT_LOGGER__COLORIZE=true
 ```
 
-Fields can also be set from the environment, for example `PATERA_DEFAULT_LOGGER__LEVEL=INFO`.
 `ENQUEUE`, which formats and writes records in a background thread, is on by default, except on
-Android and iOS. Records that wait for the console or a file are written together. Each server worker has its own thread. In a process forked after the application was created,
-such as a worker of `gunicorn --preload`, records are written without one. When 10,000 records wait
-for a sink that is too slow, logging waits until there is room.
+Android and iOS. Records that wait for the console or a file are written together. Each server worker
+has its own thread. In a process forked after the application was created, such as a worker of
+`gunicorn --preload`, records are written without one. When 10,000 records wait for a sink that is too
+slow, logging waits until there is room.
 
-Patera logs each HTTP request once, when its response is sent. `patera dev` and `patera prod` keep the
+Patera logs each HTTP request once, when its response is sent, and each WebSocket connection when it
+opens. `patera dev` and `patera prod` keep the
 request log of the server off, so requests do not appear twice. When you start another server yourself,
 turn its request log off too, as with Uvicorn's
 [`--no-access-log`](../getting-started/running.md#other-asgi-servers). To see Uvicorn's request log during
@@ -46,18 +41,14 @@ per line with `time`, `level`, `message`, `logger_name`, `name`, `file`, `line`,
 bound with `logger.bind(...)`). The [admin dashboard](../extensions/admin.md) reads its log view
 from these files.
 
-```python
-from patera.logging import LogFilesConfig
+The files are configured with `LOG_FILES`, a `LogFilesConfig` model:
 
-
-class Config(BaseConfig):
-    ...
-    LOG_FILES: LogFilesConfig = LogFilesConfig(
-        PATH="logs/patera.jsonl",  # relative to the application package; must end with .jsonl
-        LEVEL="INFO",
-        ROTATION="10 MB",          # size, time of day ("00:00") or interval ("1 day"); None = never
-        FILE_COUNT=5,              # files kept, including the active one
-    )
+```sh
+# .env
+PATERA_LOG_FILES__PATH=logs/patera.jsonl  # relative to the application package; must end with .jsonl
+PATERA_LOG_FILES__LEVEL=INFO
+PATERA_LOG_FILES__ROTATION="10 MB"        # size, time of day ("00:00") or interval ("1 day")
+PATERA_LOG_FILES__FILE_COUNT=5            # files kept, including the active one
 ```
 
 | Field | Default | Description |
@@ -65,7 +56,7 @@ class Config(BaseConfig):
 | `ENABLED` | `True` | Write log files. |
 | `PATH` | `logs/patera.jsonl` | Active file. Rotated files are renamed with their rotation time, e.g. `patera.2026-10-09_13-25-00_123456.jsonl`. |
 | `LEVEL` | `DEBUG` | Minimum level written. |
-| `ROTATION` | `10 MB` | When the active file is rotated. |
+| `ROTATION` | `10 MB` | When the active file is rotated; never with `PATERA_LOG_FILES='{"ROTATION": null}'`. |
 | `FILE_COUNT` | `5` | Number of files kept; older rotated files are deleted. |
 | `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background thread, so a request does not wait for the disk. |
 | `READ_LIMIT` | `10000` | Maximum number of newest records returned by `app.log_files.read()`. |
@@ -99,15 +90,21 @@ class FileLogger(LoggerBase):
 Its settings are read from the config field named after the class:
 
 ```python
+from patera.logging import LoggerConfig
+
+
 class Config(BaseConfig):
     ...
-    FILE_LOGGER: dict[str, Any] = {
-        "SINK": "logs/app.log",     # relative to the application package
-        "LEVEL": "WARNING",
-        "ROTATION": "5 MB",
-        "RETENTION": "10 days",
-        "COMPRESSION": "zip",
-    }
+    FILE_LOGGER: LoggerConfig
+```
+
+```sh
+# .env
+PATERA_FILE_LOGGER__SINK=logs/app.log      # relative to the application package
+PATERA_FILE_LOGGER__LEVEL=WARNING
+PATERA_FILE_LOGGER__ROTATION="5 MB"
+PATERA_FILE_LOGGER__RETENTION="10 days"
+PATERA_FILE_LOGGER__COMPRESSION=zip
 ```
 
 Override the sink getters as needed; `configs_model` selects the settings model. Loguru is

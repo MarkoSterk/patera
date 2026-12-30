@@ -92,11 +92,14 @@ from patera.auth import AuthConfig
 
 class Config(BaseConfig):
     ...
-    TOKEN_AUTH: AuthConfig = AuthConfig(
-        AUTHENTICATION_ERROR_MSG="Please sign in",
-        AUTHORIZATION_ERROR_MSG="Not allowed",
-        ALWAYS_LOAD_ROLES=False,
-    )
+    TOKEN_AUTH: AuthConfig
+```
+
+```sh
+# .env
+PATERA_TOKEN_AUTH__AUTHENTICATION_ERROR_MSG="Please sign in"
+PATERA_TOKEN_AUTH__AUTHORIZATION_ERROR_MSG="Not allowed"
+PATERA_TOKEN_AUTH__ALWAYS_LOAD_ROLES=false
 ```
 
 Override `refresh_credentials(res)` to renew cookies or tokens on responses.

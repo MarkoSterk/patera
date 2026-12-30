@@ -28,12 +28,17 @@ from patera import BaseConfig
 
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)  # required
-    APP_NAME: str = "My app"
-    VERSION: str = "1.0.0"
 ```
 
-`BASE_PATH` is the directory of the application package. Every option can also be set from the
-environment; see [Configuration](../guide/configuration.md).
+`BASE_PATH` is the directory of the application package. The values of all other settings belong in
+`.env`, in the project folder, with the prefix `PATERA_`:
+
+```sh
+PATERA_APP_NAME="My app"
+PATERA_VERSION=1.0.0
+```
+
+See [Configuration](../guide/configuration.md).
 
 ## 2. The application class
 

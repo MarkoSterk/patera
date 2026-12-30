@@ -483,9 +483,9 @@ def run_in_window(app_class: "type[Patera[Any]]") -> None:
     (frozen) application, the log files go to user_data_dir() unless
     PATERA_LOG_FILES__PATH names another file.
     """
-    # A frozen program is its own Python: multiprocessing (used by the log
-    # queue) starts its helper processes by running the program again. This
-    # call runs the helper and exits there, instead of opening another window.
+    # A frozen program is its own Python: multiprocessing, when the application
+    # or a library uses it, starts processes by running the program again. This
+    # call runs their work and exits there, instead of opening another window.
     multiprocessing.freeze_support()
     _ensure_streams()
     program = prepare_program(

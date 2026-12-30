@@ -45,9 +45,15 @@ class Assistant(AiService):
 
 class Config(BaseConfig):
     ...
-    ASSISTANT: AiServiceConfig = AiServiceConfig(
-        BASE_URL="https://api.openai.com/v1", API_KEY="...", MODEL="gpt-4o-mini", HISTORY_LIMIT=10,
-    )
+    ASSISTANT: AiServiceConfig
+```
+
+```sh
+# .env
+PATERA_ASSISTANT__BASE_URL=https://api.openai.com/v1
+PATERA_ASSISTANT__API_KEY=...
+PATERA_ASSISTANT__MODEL=gpt-4o-mini
+PATERA_ASSISTANT__HISTORY_LIMIT=10
 ```
 
 ```python
@@ -83,7 +89,7 @@ Enforce ownership of conversation and session identifiers in your application.
 
 ### Summaries
 
-`HISTORY_SUMMARY = HistorySummaryConfig(EVERY=10, MAX_WORDS=250)` keeps a rolling summary of long
+`PATERA_ASSISTANT__HISTORY_SUMMARY='{"EVERY": 10, "MAX_WORDS": 250}'` (one JSON value) keeps a rolling summary of long
 conversations. Each call sends the summary, then the messages it does not cover. Once `EVERY`
 messages beyond the latest `HISTORY_LIMIT` are uncovered, they are merged into the summary by one
 extra model call in the background, after the answer is returned. The summary is a row of the
@@ -132,7 +138,8 @@ class Assistant(AiService):
   documents with the same model that embeds the questions.
 - On PostgreSQL with the pgvector extension the search is one query ordered by cosine distance;
   on other databases the candidates are compared in Python (`RETRIEVAL` forces either).
-- Settings: `AiServiceConfig.AUGMENTATION = AugmentationConfig(MATCH_LIMIT=5, MINIMAL_SIMILARITY=0.9, ...)`.
+- Settings: the fields of `AugmentationConfig`, as one JSON value:
+  `PATERA_ASSISTANT__AUGMENTATION='{"MATCH_LIMIT": 5, "MINIMAL_SIMILARITY": 0.9}'`.
 
 A missing provider for `@history` or `@augmentation` fails when the service starts.
 

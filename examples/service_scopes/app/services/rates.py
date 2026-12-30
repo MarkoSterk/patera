@@ -10,8 +10,8 @@ if TYPE_CHECKING:
 
 class CurrencyRates(Service["App", CurrencyRatesConfig]):
     """
-    Application-scoped, with settings: CURRENCY_RATES on the Config class
-    (or PATERA_CURRENCY_RATES__RATES in the environment).
+    Application-scoped, with settings: CURRENCY_RATES on the Config class,
+    with its values in .env (for example PATERA_CURRENCY_RATES__RATES).
     """
 
     @property

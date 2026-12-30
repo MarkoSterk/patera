@@ -18,6 +18,7 @@ from pathlib import Path
 
 import jwt
 import pytest
+from dotenv import dotenv_values
 
 from patera.testing import PateraTestClient
 
@@ -51,6 +52,8 @@ def example_package():
 @pytest.fixture
 def database(monkeypatch, tmp_path) -> Path:
     path = tmp_path / "exams.sqlite3"
+    for name, value in dotenv_values(EXAMPLE_DIR / ".env.example").items():
+        monkeypatch.setenv(name, value or "")
     monkeypatch.setenv("PATERA_SECRET_KEY", SECRET)
     monkeypatch.setenv(
         "PATERA_EXAMS_DB__DATABASE_URI", f"sqlite+aiosqlite:///{path.as_posix()}"

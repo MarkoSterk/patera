@@ -194,7 +194,12 @@ UPPER_SNAKE_CASE (`GreetingService` → `GREETING_SERVICE`). The second type arg
 ```python
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)
-    GREETING_SERVICE: GreetingSettings = GreetingSettings(PREFIX="Welcome")
+    GREETING_SERVICE: GreetingSettings
+```
+
+```sh
+# .env
+PATERA_GREETING_SERVICE__PREFIX=Welcome
 ```
 
 ## Creating services at startup

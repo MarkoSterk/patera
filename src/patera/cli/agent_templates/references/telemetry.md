@@ -5,12 +5,10 @@ OTLP/HTTP exporter and the integrations). Register `Telemetry` in `app_extension
 extension that creates instrumented clients during construction; database engines are created
 at startup, so order does not matter for them) and configure `TELEMETRY: TelemetryConfig`.
 
-```python
-TELEMETRY: TelemetryConfig = TelemetryConfig(
-    SETUP_SDK=True,                     # create providers at startup, flush at shutdown
-    INSTRUMENT=["sqlalchemy", "httpx"],
-    EXCLUDE_PATHS=["/health"],
-)
+```dotenv
+PATERA_TELEMETRY__SETUP_SDK=true        # create providers at startup, flush at shutdown
+PATERA_TELEMETRY__INSTRUMENT='["sqlalchemy", "httpx"]'
+PATERA_TELEMETRY__EXCLUDE_PATHS='["/health"]'
 ```
 
 Each HTTP request becomes a SERVER span (`GET /route/<param>`, or just the method when no

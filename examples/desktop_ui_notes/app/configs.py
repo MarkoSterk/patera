@@ -6,7 +6,11 @@ from patera.desktop.ui import DesktopUIConfig
 
 
 class Config(BaseConfig):
+    """
+    The values live in .env during development (see .env.example) and in
+    desktop.env in the packaged program.
+    """
+
     BASE_PATH: str = str(Path(__file__).parent)
-    APP_NAME: str = "Patera Python Notes"
-    DESKTOP: DesktopConfig = DesktopConfig(INDEX_PAGE="/app/", WIDTH=1000, HEIGHT=700)
-    DESKTOP_UI: DesktopUIConfig = DesktopUIConfig(TITLE="Python Notes")
+    DESKTOP: DesktopConfig
+    DESKTOP_UI: DesktopUIConfig

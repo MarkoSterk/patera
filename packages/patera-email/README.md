@@ -24,11 +24,17 @@ class Mailer(EmailClient):
 
 class Config(BaseConfig):
     ...
-    MAILER: EmailConfig = EmailConfig(
-        SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>",
-        SMTP_SERVER="smtp.example.com", SMTP_PORT=587,
-        USERNAME="user", PASSWORD="secret", USE_TLS=True,
-    )
+    MAILER: EmailConfig
+```
+
+```sh
+# .env
+PATERA_MAILER__SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>"
+PATERA_MAILER__SMTP_SERVER=smtp.example.com
+PATERA_MAILER__SMTP_PORT=587
+PATERA_MAILER__USERNAME=user
+PATERA_MAILER__PASSWORD=secret
+PATERA_MAILER__USE_TLS=true
 ```
 
 See the [E-mail section of the Patera documentation](https://github.com/MarkoSterk/Patera#e-mail) for the full guide.

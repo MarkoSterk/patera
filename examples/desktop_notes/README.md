@@ -71,7 +71,7 @@ The values come from files with the names of environment variables:
 | File | Read by | Holds |
 | --- | --- | --- |
 | `.env` | `patera dev`, `desktop:run` | Development values: `notes.db` in this folder. Not committed. |
-| `desktop.env` | the packaged program, and `desktop:run` under `.env` | The program's values: `notes.db` in the user's data folder (`${PATERA_DATA_DIR}`), and the window's size. Committed, and bundled into the program, so no secrets. |
+| `desktop.env` | the packaged program, and `desktop:run` under `.env` | The program's values: its name and version, `notes.db` in the user's data folder (`${PATERA_DATA_DIR}`), and the window's size. Committed, and bundled into the program, so no secrets. |
 | `settings.env` | the packaged program | Values for one computer, in the data folder. |
 
 In the program, environment variables win over `settings.env`, which wins over `desktop.env`.
@@ -83,8 +83,8 @@ PATERA_NOTES_DB__DATABASE_URI=sqlite+aiosqlite:///D:/Sync/notes.db
 ```
 
 `desktop.env` was written by `uv run patera cli desktop:env`, which lists every setting the
-configuration declares with its default, and then edited: the database URI, which is required,
-and the window's size. `desktop:package` refuses to build while a required setting has no value
+configuration declares with its default, and then edited: the name and version, the database
+URI, which is required, and the window's size. `desktop:package` refuses to build while a required setting has no value
 in it.
 
 ## The spec file

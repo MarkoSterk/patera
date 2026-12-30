@@ -7,6 +7,8 @@ from pathlib import Path
 import sqlite3
 import sys
 
+from dotenv import load_dotenv
+
 
 async def main():
     parser = argparse.ArgumentParser()
@@ -37,7 +39,9 @@ async def main():
             "PATERA_DESKTOP_UI__OUTPUT": str(folder / "ui"),
         }
     )
-    sys.path.insert(0, str(root / "examples" / "desktop_ui_notes"))
+    example = root / "examples" / "desktop_ui_notes"
+    load_dotenv(example / ".env.example", override=False)
+    sys.path.insert(0, str(example))
     if args.framework:
         os.environ["PATERA_DESKTOP_UI__SOURCE"] = str(
             Path(__file__).parent / "framework_fixture"

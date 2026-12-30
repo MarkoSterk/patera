@@ -33,9 +33,13 @@ class Note(Base):
 
 class Config(BaseConfig):
     ...
-    ADMIN: AdminConfig = AdminConfig(
-        URL_FOR_FOR_LOGIN="AuthApi.login", URL_FOR_FOR_LOGOUT="AuthApi.logout",
-    )
+    ADMIN: AdminConfig
+```
+
+```sh
+# .env
+PATERA_ADMIN__URL_FOR_FOR_LOGIN=AuthApi.login
+PATERA_ADMIN__URL_FOR_FOR_LOGOUT=AuthApi.logout
 ```
 
 Register `Admin` in `app_extensions`. The dashboard is served at `/admin/<lang>/` (`en`, `de`,
@@ -128,11 +132,9 @@ page cannot change them.
 To send changes from pages of another origin, list it, exactly as browsers send it: scheme, host
 and a port that is not the default. Wildcards are not accepted.
 
-```python
-ADMIN: AdminConfig = AdminConfig(
-    ...,
-    TRUSTED_ORIGINS=["https://tools.example.com"],
-)
+```sh
+# .env
+PATERA_ADMIN__TRUSTED_ORIGINS='["https://tools.example.com"]'
 ```
 
 Every page of a listed origin can then act with the permissions of a signed-in administrator. A
@@ -147,7 +149,7 @@ The dashboard opens with the application's request statistics for the last 15 mi
 6 hours or 24 hours: uptime, requests per second by status class, 2xx/4xx/5xx counts, average and
 95th-percentile response times, the busiest endpoints and the most frequent error statuses.
 Admin counts requests in memory, so each worker process shows its own requests since it started.
-Set `REQUEST_STATISTICS=False` to turn this off.
+Set `PATERA_ADMIN__REQUEST_STATISTICS=false` to turn this off.
 
 The log view reads the application's [JSON Lines log files](../guide/logging.md#log-files).
 

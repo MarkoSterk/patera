@@ -9,7 +9,8 @@ use `logging/*_logger.py`. Import `LoggerBase` and `logger` from `patera.logging
 subclass the base and mark it with `@logger("audit")`. Override sink getters as needed; `configs_model`
 selects the settings model, read under the class's upper-snake configuration key.
 Loguru is process-global, so simultaneous applications share its sinks. Built-in
-request logging includes the query string before middleware; redact at the logging
+request logging writes one record per HTTP request, when its response is sent, with
+the raw query string and the status code; redact at the logging
 boundary or avoid sensitive URL parameters rather than relying on middleware.
 
 For HTTP metrics, an extension can register an observer during `init()`:

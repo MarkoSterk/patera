@@ -51,6 +51,7 @@ async with request_scope(self.app):
 From `examples/service_scopes`, with the repository's virtual environment:
 
 ```powershell
+cp .env.example .env
 ../../.venv/Scripts/patera.exe dev
 ```
 

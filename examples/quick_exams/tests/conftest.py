@@ -2,6 +2,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from dotenv import dotenv_values
 import pytest
 
 EXAMPLE_ROOT = Path(__file__).resolve().parents[1]
@@ -30,8 +31,15 @@ def example_package():
     sys.path.remove(str(EXAMPLE_ROOT))
 
 
+@pytest.fixture(autouse=True)
+def example_settings(monkeypatch):
+    """The settings of .env.example, because pytest does not read .env."""
+    for name, value in dotenv_values(EXAMPLE_ROOT / ".env.example").items():
+        monkeypatch.setenv(name, value or "")
+
+
 @pytest.fixture
-def env(monkeypatch, tmp_path, database):
+def env(monkeypatch, tmp_path, database, example_settings):
     monkeypatch.setenv("PATERA_SECRET_KEY", SECRET)
     monkeypatch.setenv(
         "PATERA_EXAMS_DB__DATABASE_URI", f"sqlite+aiosqlite:///{database.as_posix()}"

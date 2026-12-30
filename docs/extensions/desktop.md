@@ -46,13 +46,19 @@ from patera.desktop import DesktopConfig
 
 class Config(BaseConfig):
     ...
-    DESKTOP: DesktopConfig = DesktopConfig(
-        INDEX_PAGE="/dashboard",
-        WIDTH=1200,
-        HEIGHT=800,
-        BACKGROUND_COLOR="#17191C",
-    )
+    DESKTOP: DesktopConfig
 ```
+
+```sh
+# .env
+PATERA_DESKTOP__INDEX_PAGE=/dashboard
+PATERA_DESKTOP__WIDTH=1200
+PATERA_DESKTOP__HEIGHT=800
+PATERA_DESKTOP__BACKGROUND_COLOR="#17191C"
+```
+
+A packaged program does not read `.env`. Its settings, these included, go into
+`desktop.env`; see [The program's settings](#the-programs-settings).
 
 | Setting | Default | Meaning |
 |---|---|---|

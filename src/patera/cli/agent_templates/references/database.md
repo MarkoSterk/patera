@@ -1,6 +1,7 @@
 # SQL databases and repositories
 
-Install `patera-database` plus the appropriate asynchronous SQLAlchemy driver.
+Install `patera-database` plus the appropriate asynchronous SQLAlchemy driver and
+name the driver in `DATABASE_URI` (`postgresql+asyncpg://`).
 
 ```python
 from typing import TYPE_CHECKING

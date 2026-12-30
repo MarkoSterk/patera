@@ -18,18 +18,23 @@ class Mailer(EmailClient):
 
 class Config(BaseConfig):
     ...
-    MAILER: EmailConfig = EmailConfig(
-        SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>",
-        SMTP_SERVER="smtp.example.com", SMTP_PORT=587,
-        USERNAME="user", PASSWORD="secret", USE_TLS=True,
-    )
+    MAILER: EmailConfig
+```
+
+```sh
+# .env
+PATERA_MAILER__SENDER_NAME_OR_ADDRESS="My app <noreply@example.com>"
+PATERA_MAILER__SMTP_SERVER=smtp.example.com
+PATERA_MAILER__SMTP_PORT=587
+PATERA_MAILER__USERNAME=user
+PATERA_MAILER__PASSWORD=secret
+PATERA_MAILER__USE_TLS=true
 ```
 
 `EmailClient` is a [service](../guide/dependency-injection.md): inject `Mailer` where e-mail is sent, or
 list it in `app_extensions` so its settings are checked at startup. Its `init()` cannot register
 template paths or other parts of the application; keep e-mail templates in the application's own
-template folders. Keep credentials in environment-backed
-settings, for example `PATERA_MAILER__PASSWORD`.
+template folders. Keep the password out of version control and of the configuration class.
 
 ## Sending
 

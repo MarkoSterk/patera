@@ -22,11 +22,17 @@ Requires Python 3.13 or newer and `patera>=0.130`.
 from patera.telemetry import Telemetry, TelemetryConfig
 
 class Config(BaseConfig):
-    TELEMETRY: TelemetryConfig = TelemetryConfig(SETUP_SDK=True, INSTRUMENT=["sqlalchemy"])
+    TELEMETRY: TelemetryConfig
 
 @app(__name__, configs=Config)
 class App(Patera[Config]):
     app_extensions = [Telemetry, Databases]
+```
+
+```sh
+# .env
+PATERA_TELEMETRY__SETUP_SDK=true
+PATERA_TELEMETRY__INSTRUMENT='["sqlalchemy"]'
 ```
 
 Each HTTP request becomes a SERVER span named after its route, with the

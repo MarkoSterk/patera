@@ -23,7 +23,7 @@ From `examples/quick_exams`, with the repository's virtual environment
 Open <http://localhost:3000>. `patera dev` and `patera cli` load the first of
 `.env`, `.env.dev` and `.env.local` they find in the current folder. The
 `.env.dev` file is ready for local development: it has a development
-secret key and uses a separate `exams.dev.sqlite3` database. Never use it
+secret key and uses the database `exams.sqlite3` in this folder. Never use it
 elsewhere.
 
 For any other environment, copy `.env.example` to `.env` (which takes
@@ -33,15 +33,16 @@ generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`
 
 ### Settings
 
-Every field of `app/configs.py` can be set from the environment or `.env`:
+`app/configs.py` declares the settings, and `.env` (or the environment) holds
+their values. `.env.example` lists all of them; these are the ones to review:
 
-| Variable | Default | Purpose |
+| Variable | In `.env.example` | Purpose |
 | --- | --- | --- |
-| `PATERA_SECRET_KEY` | (required) | Signs the JWT access tokens. |
+| `PATERA_SECRET_KEY` | (empty; required) | Signs the JWT access tokens. |
 | `PATERA_PUBLIC_URL` | `http://localhost:3000` | Origin used in exam QR codes; `https://` also makes the auth cookie Secure. |
 | `PATERA_CLOUDFLARE_TUNNEL_URL` | (unset) | Name of a cloudflared quick tunnel, the `<name>` in `https://<name>.trycloudflare.com`. When set, exam QR codes use the tunnel instead of `PATERA_PUBLIC_URL`. |
-| `PATERA_EXAMS_DB__DATABASE_URI` | `sqlite+aiosqlite:///…/examples/quick_exams/exams.sqlite3` | The exams database. |
-| `PATERA_EXAMS_DB__SQLITE_FOREIGN_KEYS` | `true` | Enforce foreign keys on SQLite; the schema's cascades and restrictions rely on it. |
+| `PATERA_EXAMS_DB__DATABASE_URI` | `sqlite+aiosqlite:///exams.sqlite3` | The exams database, relative to the current folder. |
+| `PATERA_EXAMS_DB__SQLITE_FOREIGN_KEYS` | `true` | Enforce foreign keys on SQLite; the schema's cascades and restrictions rely on it. Off when the variable is missing. |
 | `PATERA_EXAMS_DB__SQLITE_BUSY_TIMEOUT` | driver default, 5 seconds | Seconds a write waits for another connection's lock before failing. |
 | `PATERA_JWT_LIFETIME_SECONDS` | `28800` (8 hours) | How long a sign-in lasts. |
 

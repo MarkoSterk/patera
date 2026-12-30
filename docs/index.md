@@ -96,6 +96,11 @@ components, an admin dashboard, an AI interface and desktop applications.
 - Any ASGI server; `patera dev` uses [Uvicorn](https://www.uvicorn.org) and `patera prod` uses
   [Granian](https://github.com/emmett-framework/granian)
 
+## Performance
+
+The repository's README compares the speed of Patera with FastAPI, Flask and Django and explains how it
+was measured: [Benchmarks](https://github.com/MarkoSterk/Patera#benchmarks).
+
 ## License
 
 Patera and its extension packages are released under the [MIT License](project/license.md).

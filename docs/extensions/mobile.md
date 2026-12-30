@@ -33,7 +33,7 @@ from patera.mobile import Mobile, MobileConfig
 
 class Config(BaseConfig):
     ...
-    MOBILE: MobileConfig = MobileConfig(BACKGROUND_COLOR="#17191C")
+    MOBILE: MobileConfig
 
 
 @app(__name__, configs=Config)
@@ -48,6 +48,9 @@ uv run patera cli mobile:check
 uv run patera cli mobile:run android   # an emulator or a connected phone
 uv run patera cli mobile:run ios       # a simulator
 ```
+
+An app does not read `.env`. Change its settings in [`mobile.env`](#mobileenv), for example
+`PATERA_MOBILE__BACKGROUND_COLOR="#17191C"`.
 
 `mobile:run` builds the app, installs it, starts it and shows its log until you press Ctrl+C. A
 second argument chooses the device: an Android serial number or emulator (`emulator-5554`), or the

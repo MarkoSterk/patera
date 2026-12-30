@@ -18,15 +18,18 @@ from patera.telemetry import Telemetry, TelemetryConfig
 
 class Config(BaseConfig):
     ...
-    TELEMETRY: TelemetryConfig = TelemetryConfig(
-        SETUP_SDK=True,                  # create the exporter here (needs [sdk])
-        INSTRUMENT=["sqlalchemy", "httpx"],
-    )
+    TELEMETRY: TelemetryConfig
 
 
 @app(__name__, configs=Config)
 class App(Patera[Config]):
     app_extensions = [Telemetry, Databases]
+```
+
+```sh
+# .env
+PATERA_TELEMETRY__SETUP_SDK=true         # create the exporter here (needs [sdk])
+PATERA_TELEMETRY__INSTRUMENT='["sqlalchemy", "httpx"]'
 ```
 
 Point it at a receiver with the standard variable, for example a local Jaeger:

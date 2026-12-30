@@ -15,7 +15,8 @@ Requires Python 3.13 or newer and `patera>=0.130`.
 ## Usage
 
 `patera-database` integrates async SQLAlchemy. Install a driver for your database too
-(`aiosqlite` is included; e.g. `asyncpg` for PostgreSQL).
+(`aiosqlite` is included; e.g. `asyncpg` for PostgreSQL) and name it in `DATABASE_URI`, as in
+`postgresql+asyncpg://`. SQLAlchemy 2.1 or newer is required.
 
 ```python
 # app/database.py

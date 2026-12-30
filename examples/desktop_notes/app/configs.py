@@ -7,8 +7,6 @@ from patera.desktop import DesktopConfig
 
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)
-    APP_NAME: str = "Patera Notes"
-    VERSION: str = "1.0.0"
 
     # The values come from the environment: .env during development, the
     # bundled desktop.env (and the installation's settings.env) in the

@@ -11,9 +11,9 @@ class CurrencyRatesConfig(BaseModel):
 
 
 class Config(BaseConfig):
+    """The values live in .env; see .env.example."""
+
     BASE_PATH: str = os.path.dirname(__file__)
-    APP_NAME: str = "Service scopes"
-    VERSION: str = "1.0.0"
 
     # Settings of the CurrencyRates service, found by its class name.
-    CURRENCY_RATES: CurrencyRatesConfig = CurrencyRatesConfig()
+    CURRENCY_RATES: CurrencyRatesConfig

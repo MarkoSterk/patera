@@ -48,9 +48,15 @@ class Assistant(AiService):
 
 class Config(BaseConfig):
     ...
-    ASSISTANT: AiServiceConfig = AiServiceConfig(
-        BASE_URL="https://api.openai.com/v1", API_KEY="...", MODEL="gpt-4o-mini", HISTORY_LIMIT=10,
-    )
+    ASSISTANT: AiServiceConfig
+```
+
+```sh
+# .env
+PATERA_ASSISTANT__BASE_URL=https://api.openai.com/v1
+PATERA_ASSISTANT__API_KEY=...
+PATERA_ASSISTANT__MODEL=gpt-4o-mini
+PATERA_ASSISTANT__HISTORY_LIMIT=10
 ```
 
 See the [AI interface (experimental) section of the Patera documentation](https://github.com/MarkoSterk/Patera#ai-interface-experimental) for the full guide.

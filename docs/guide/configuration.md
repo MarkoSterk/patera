@@ -11,27 +11,36 @@ from patera import BaseConfig
 
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)   # required
-    APP_NAME: str = "My app"
-    SECRET_KEY: str                              # required, e.g. from PATERA_SECRET_KEY
+    SECRET_KEY: str                              # required, from PATERA_SECRET_KEY
 ```
+
+The class declares the settings, and `.env` (or the environment) holds their values. Give a value in
+the class only when it is computed, such as `BASE_PATH`, or a Python object, such as `REQUEST_CLASS`.
 
 Settings are validated when the application is constructed, so set environment values before
 constructing the app.
 
 ## Environment variables
 
-Every option can be overridden with an environment variable prefixed with `PATERA_`. Nested
-values use `__` as separator:
+Every option is read from an environment variable prefixed with `PATERA_`. Nested values use `__` as
+separator. Built-in options, such as `APP_NAME` or `LOG_FILES`, are declared already and need only
+their variable:
 
 ```sh
+# .env
+PATERA_APP_NAME="My app"
+PATERA_SECRET_KEY=change-me
 PATERA_DEBUG=false
 PATERA_PORT=8080
 PATERA_CORS_ALLOW_ORIGINS='["https://app.example.com"]'
 PATERA_MAIN_DB__DATABASE_URI=postgresql+asyncpg://user:pass@db/app
 ```
 
-Values usually live in `.env` files; see [Running the application](../getting-started/running.md#environment-files)
-for which file each command loads.
+Lists and dictionaries are written as JSON. So is `None`, for example `PATERA_LOG_FILES='{"ROTATION": null}'`; the
+other fields can still have their own variables. A model that is optional inside another
+settings model, such as `AiServiceConfig.AUGMENTATION`, also needs one JSON value: variables for its single
+fields are ignored. For which file each command loads, see
+[Running the application](../getting-started/running.md#environment-files).
 
 ## Extension and component settings
 
@@ -46,19 +55,24 @@ from patera.caching import CachingConfig
 
 class Config(BaseConfig):
     BASE_PATH: str = os.path.dirname(__file__)
-    PUBLIC_CACHE: CachingConfig = CachingConfig(DURATION=30, MAX_SIZE=500)
+    PUBLIC_CACHE: CachingConfig
 ```
 
-A nested dictionary is validated against the component's configuration model. every service, extension or middleware that declares a settings model must have its field on the
-config class; a missing field, `None`, or an invalid value stops the application at startup
+```sh
+# .env
+PATERA_PUBLIC_CACHE__DURATION=30
+PATERA_PUBLIC_CACHE__MAX_SIZE=500
+```
+
+A nested dictionary is validated against the component's configuration model. Every service, extension
+or middleware that declares a settings model must have its field on the config class; a missing field, `None`, or an invalid value stops the application at startup
 with an error naming the field to add. A model without any fields needs no declaration. See
 [Services and dependency injection](dependency-injection.md#service-configuration).
 
-### Settings from the environment only
+### Required settings and defaults
 
-The values can live in `.env` (or the environment) instead of the class. Declare a settings
-model **without a value**, and it is built from the variables that are set, with the model's
-defaults for the rest:
+Declare a settings model **without a value**. It is built from the variables that are set, with the
+model's defaults for the rest:
 
 ```python
 class Config(BaseConfig):
@@ -68,9 +82,8 @@ class Config(BaseConfig):
 ```
 
 A required field that no variable sets stops the application at startup with its name
-(`MAIN_DB.DATABASE_URI: Field required`). A model declared with a value in the class
-(`MAIN_DB: SqlDatabaseConfig = SqlDatabaseConfig(...)`) keeps that value as its default, and
-variables change single fields of it.
+(`MAIN_DB.DATABASE_URI: Field required`). If a model does have a value in the class, that value is
+its default, and variables change single fields of it.
 
 Variables are matched to the fields that a settings model declares. A model that accepts other
 settings too, such as `CachingConfig`, receives those under lower-case names, so declare your own

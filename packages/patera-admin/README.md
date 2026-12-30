@@ -41,16 +41,20 @@ class Note(Base):
 
 class Config(BaseConfig):
     ...
-    ADMIN: AdminConfig = AdminConfig(
-        URL_FOR_FOR_LOGIN="AuthApi.login", URL_FOR_FOR_LOGOUT="AuthApi.logout",
-    )
+    ADMIN: AdminConfig
+```
+
+```sh
+# .env
+PATERA_ADMIN__URL_FOR_FOR_LOGIN=AuthApi.login
+PATERA_ADMIN__URL_FOR_FOR_LOGOUT=AuthApi.logout
 ```
 
 The dashboard opens with the application's request statistics for the last 15 minutes, hour, 6 hours
 or 24 hours: uptime, requests per second by status class, 2xx/4xx/5xx counts, average and
 95th-percentile response times, the busiest endpoints and the most frequent error statuses. Admin
 counts requests in memory, so each worker process shows its own requests since it started. Set
-`REQUEST_STATISTICS=False` in `AdminConfig` to turn this off.
+`PATERA_ADMIN__REQUEST_STATISTICS=false` to turn this off.
 
 Admin rejects changes that pages of other sites send through an administrator's browser (CSRF). List
 other origins that may send them in `TRUSTED_ORIGINS`; see

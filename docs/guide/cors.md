@@ -26,6 +26,8 @@ PATERA_CORS_ALLOW_CREDENTIALS=true
   such origins get `403`.
 - Every response of a route with CORS enabled carries `Vary: Origin`, so shared caches keep the
   variants apart.
+- An endpoint's settings are worked out on its first request. Changing the `CORS_*` settings or its
+  `@cors` options while the application runs has no effect after that.
 
 !!! warning "Credentials"
 

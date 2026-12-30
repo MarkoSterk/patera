@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from dotenv import dotenv_values
 
 from patera.testing import PateraTestClient
 
@@ -18,6 +19,8 @@ EXAMPLE_DIR = Path(__file__).resolve().parents[2] / "examples" / "basic_app"
 
 @pytest.fixture
 def example_app(monkeypatch, tmp_path):
+    for name, value in dotenv_values(EXAMPLE_DIR / ".env.example").items():
+        monkeypatch.setenv(name, value or "")
     # Keep the example's JSON Lines log file out of the source tree.
     monkeypatch.setenv("PATERA_LOG_FILES__PATH", str(tmp_path / "logs" / "app.jsonl"))
     monkeypatch.syspath_prepend(str(EXAMPLE_DIR))

@@ -25,7 +25,7 @@ class PublicCache(Caching):
 
 class Config(BaseConfig):
     ...
-    PUBLIC_CACHE: CachingConfig = CachingConfig(DURATION=60, MAX_SIZE=1000)
+    PUBLIC_CACHE: CachingConfig
 
 
 @path("/stats")
@@ -34,6 +34,12 @@ class StatsApi(Controller["App"]):
     @cache("PUBLIC_CACHE", duration=15)  # registered name of the extension
     async def stats(self, req: Request) -> Response:
         return req.res.json(await compute_stats())
+```
+
+```sh
+# .env
+PATERA_PUBLIC_CACHE__DURATION=60
+PATERA_PUBLIC_CACHE__MAX_SIZE=1000
 ```
 
 Register `PublicCache` in `app_extensions`. Put `@cache` directly above the handler (below
