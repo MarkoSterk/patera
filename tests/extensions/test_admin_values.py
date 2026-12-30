@@ -364,7 +364,7 @@ def test_array_columns_take_json_lists():
 
 
 def test_column_types_without_a_python_type_keep_the_text():
-    # SQLAlchemy 2.0 knows no Python type for these; 2.1 names one of its own.
+    # SQLAlchemy names a type of its own for these.
     for column_type in (INET(), BIT(3)):
         assert convert_value(column_python_type(column_type), "101") == "101"
 

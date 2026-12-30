@@ -22,7 +22,9 @@ from contextlib import asynccontextmanager
 from functools import wraps
 from sqlalchemy import MetaData, Table, event, select, func
 from sqlalchemy.inspection import inspect
-from sqlalchemy.engine import RowMapping
+from sqlalchemy.engine import RowMapping, make_url
+from sqlalchemy.engine.default import DefaultDialect
+from sqlalchemy.pool import QueuePool
 from sqlalchemy.ext import asyncio as sqlalchemy_asyncio
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -89,6 +91,40 @@ class SqlDatabaseConfig(BaseModel):
     AUTOFLUSH: bool = Field(
         False, description="Wether session should autoflush or not. Defaults to False."
     )
+    POOL_SIZE: int = Field(
+        5,
+        ge=1,
+        description=(
+            "Connections each server worker keeps open for reuse. Ignored for "
+            "in-memory SQLite, which has a single connection."
+        ),
+    )
+    POOL_MAX_OVERFLOW: int = Field(
+        10,
+        ge=0,
+        description=(
+            "Connections a worker may open beyond POOL_SIZE when all are in "
+            "use. They are closed after use instead of kept. Ignored for "
+            "in-memory SQLite."
+        ),
+    )
+    POOL_TIMEOUT: float = Field(
+        30,
+        ge=0,
+        description=(
+            "Seconds to wait for a free connection when POOL_SIZE + "
+            "POOL_MAX_OVERFLOW are in use, before failing with a TimeoutError. "
+            "Ignored for in-memory SQLite."
+        ),
+    )
+    POOL_RECYCLE: Optional[int] = Field(
+        1800,
+        ge=1,
+        description=(
+            "Replace a connection older than this many seconds the next time it "
+            "is needed. None keeps connections for as long as they work."
+        ),
+    )
     SQLITE_FOREIGN_KEYS: bool = Field(
         False,
         description=(
@@ -109,6 +145,25 @@ class SqlDatabaseConfig(BaseModel):
             "here takes precedence over both. Ignored for other databases."
         ),
     )
+
+
+def _pool_arguments(uri: str, configs: SqlDatabaseConfig) -> dict[str, Any]:
+    """The pool settings as arguments for ``create_async_engine``."""
+    recycle = configs.POOL_RECYCLE
+    arguments: dict[str, Any] = {
+        # Checks a connection before each use and replaces a lost one.
+        "pool_pre_ping": True,
+        "pool_recycle": -1 if recycle is None else recycle,
+    }
+    url = make_url(uri)
+    dialect = cast(type[DefaultDialect], url.get_dialect(_is_async=True))
+    pool_class = dialect.get_pool_class(url)
+    # Other pools (in-memory SQLite) have no size and reject these arguments.
+    if issubclass(pool_class, QueuePool):
+        arguments["pool_size"] = configs.POOL_SIZE
+        arguments["max_overflow"] = configs.POOL_MAX_OVERFLOW
+        arguments["pool_timeout"] = configs.POOL_TIMEOUT
+    return arguments
 
 
 def _sqlite_connection_hook(
@@ -187,8 +242,7 @@ class SqlDatabase(BaseExtension[AppT, SqlDatabaseConfig], Generic[AppT]):
             self._engine = sqlalchemy_asyncio.create_async_engine(
                 cast(str, self._db_uri),
                 echo=self.configs.SHOW_SQL,
-                pool_pre_ping=True,
-                pool_recycle=1800,
+                **_pool_arguments(self._db_uri, self.configs),
             )
             if self._engine.dialect.name == "sqlite":
                 hook = _sqlite_connection_hook(

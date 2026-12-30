@@ -8,7 +8,7 @@ uv add "patera[database]"
 ```
 
 Install a driver for your database too: `aiosqlite` is included; use for example `asyncpg` for
-PostgreSQL.
+PostgreSQL. SQLAlchemy 2.1 or newer is required.
 
 ## Setup
 
@@ -93,6 +93,10 @@ produces an incompatible-variable-override warning.
 | `NICE_NAME` | `None` | Display name in the admin dashboard; defaults to the database name. |
 | `EXPIRE_ON_COMMIT` | `False` | Expire session objects on commit. |
 | `AUTOFLUSH` | `False` | Autoflush the session. |
+| `POOL_SIZE` | `5` | Connections each server worker keeps open for reuse. |
+| `POOL_MAX_OVERFLOW` | `10` | Connections a worker may open beyond `POOL_SIZE` when all are in use; they are closed after use. |
+| `POOL_TIMEOUT` | `30` | Seconds to wait for a free connection before failing with SQLAlchemy's `TimeoutError`. |
+| `POOL_RECYCLE` | `1800` | Replace a connection older than this many seconds the next time it is needed; `None` never does. |
 | `SQLITE_FOREIGN_KEYS` | `False` | SQLite only: run `PRAGMA foreign_keys=ON` on every connection so `FOREIGN KEY` constraints (such as `ON DELETE CASCADE`) are enforced. |
 | `SQLITE_BUSY_TIMEOUT` | `None` | SQLite only: seconds a connection waits for another connection's lock before failing with "database is locked". `None` keeps the driver's default of 5 seconds, or a `?timeout=` in `DATABASE_URI`. |
 
@@ -100,6 +104,25 @@ produces an incompatible-variable-override warning.
 PATERA_MAIN_DB__DATABASE_URI=postgresql+asyncpg://user:pass@db/app
 PATERA_MAIN_DB__SQLITE_FOREIGN_KEYS=true
 ```
+
+### Connection pool
+
+Every server worker has its own pool, so the database must allow
+`workers × (POOL_SIZE + POOL_MAX_OVERFLOW)` connections: 60 for four workers with the defaults.
+PostgreSQL allows 100 unless its `max_connections` says otherwise.
+
+Under steady load, a worker that needs more than `POOL_SIZE` connections keeps opening and closing
+the extra ones. A larger `POOL_SIZE` with a smaller `POOL_MAX_OVERFLOW` avoids that with the same
+limit, at the price of connections that stay open when idle:
+
+```sh
+PATERA_MAIN_DB__POOL_SIZE=15
+PATERA_MAIN_DB__POOL_MAX_OVERFLOW=0
+```
+
+Each connection is checked before a session uses it, and a lost one is replaced, so a database
+restart does not fail the requests that come after it. In-memory SQLite has a single connection and
+ignores the size, overflow and timeout settings.
 
 ## Sessions and transactions
 
@@ -153,6 +176,10 @@ class NoteApi(Controller["App"]):
 - builders: `where` / `filter`, `filter_by`, `join`, `order_by`, `order_by_strings("title DESC")`,
   `limit`, `offset`,
 - terminal methods: `all`, `first`, `one`, `one_or_none`, `count`, `exists`, `paginate`.
+
+After a `join`, `filter_by` looks for the column in every joined model and raises
+`AmbiguousColumnError` when several have it. Name the model instead:
+`.filter(Author.name == "Ann")`.
 
 ## Repositories
 

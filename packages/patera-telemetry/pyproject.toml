@@ -42,21 +42,21 @@ grpc = [
     "opentelemetry-sdk>=1.39",
     "opentelemetry-exporter-otlp-proto-grpc>=1.39",
 ]
-# The SQLAlchemy instrumentation does nothing on SQLAlchemy 2.1 (it supports
-# < 2.1.0); raise the cap once it supports newer releases.
+# The SQLAlchemy instrumentation supports SQLAlchemy < 2.2 and does nothing on
+# newer releases; raise the cap once it supports them.
 sqlalchemy = [
-    "opentelemetry-instrumentation-sqlalchemy>=0.60b0",
-    "sqlalchemy<2.1",
+    "opentelemetry-instrumentation-sqlalchemy>=0.67b0",
+    "sqlalchemy>=2.1,<2.2",
 ]
-httpx = ["opentelemetry-instrumentation-httpx>=0.60b0"]
-redis = ["opentelemetry-instrumentation-redis>=0.60b0"]
+httpx = ["opentelemetry-instrumentation-httpx>=0.67b0"]
+redis = ["opentelemetry-instrumentation-redis>=0.67b0"]
 all = [
     "opentelemetry-sdk>=1.39",
     "opentelemetry-exporter-otlp-proto-http>=1.39",
-    "opentelemetry-instrumentation-sqlalchemy>=0.60b0",
-    "sqlalchemy<2.1",
-    "opentelemetry-instrumentation-httpx>=0.60b0",
-    "opentelemetry-instrumentation-redis>=0.60b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.67b0",
+    "sqlalchemy>=2.1,<2.2",
+    "opentelemetry-instrumentation-httpx>=0.67b0",
+    "opentelemetry-instrumentation-redis>=0.67b0",
 ]
 
 [project.urls]

@@ -235,7 +235,7 @@ class SqlHistoryProvider(BaseHistoryProvider, Generic[ModelT]):
           reading a number that is about to be used.
         - Other databases: nothing; the in-process lock still applies.
         """
-        dialect = session.bind.dialect.name
+        dialect = session.get_bind().dialect.name
         if dialect == "postgresql":
             key = f"{self.model.__tablename__}:{session_id}"
             await session.execute(

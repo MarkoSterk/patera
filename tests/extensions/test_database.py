@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Optional
 
 import pytest
 from pydantic import BaseModel
 from sqlalchemy import Integer, String, select
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Mapped, mapped_column
 
 from patera import Request, Response
@@ -21,6 +23,7 @@ from patera.database.sql import (
     query,
     transactional,
 )
+from patera.database.sql import repository as repository_module
 from patera.injectable import Inject
 
 pytestmark = pytest.mark.integration
@@ -553,3 +556,190 @@ async def test_sqlite_settings_together_and_validation(make_app, tmp_path):
 
     with pytest.raises(ValueError):
         SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite://", SQLITE_BUSY_TIMEOUT=-1)
+
+
+# ----- Connection pool -------------------------------------------------------------
+
+
+def _database(make_app, uri, **settings):
+    app = make_app(
+        extensions=[Databases], MAIN_DB=SqlDatabaseConfig(DATABASE_URI=uri, **settings)
+    )
+    return app.get_extension(Databases).get_database("main")
+
+
+@pytest.mark.parametrize(
+    ("settings", "expected"),
+    [
+        ({}, (5, 10, 30, 1800)),
+        (
+            {
+                "POOL_SIZE": 2,
+                "POOL_MAX_OVERFLOW": 0,
+                "POOL_TIMEOUT": 0.5,
+                "POOL_RECYCLE": 60,
+            },
+            (2, 0, 0.5, 60),
+        ),
+        ({"POOL_RECYCLE": None}, (5, 10, 30, -1)),
+    ],
+)
+@pytest.mark.parametrize(
+    "uri", ["sqlite+aiosqlite:///{}", "postgresql+asyncpg://user:pass@127.0.0.1:1/app"]
+)
+async def test_pool_settings_reach_the_pool(
+    make_app, tmp_path, uri, settings, expected
+):
+    db = _database(make_app, uri.format(tmp_path / "pool.db"), **settings)
+    await db.connect()  # creates the engine; connections are opened on first use
+    try:
+        pool = db.engine.pool
+        found = (pool.size(), pool._max_overflow, pool.timeout(), pool._recycle)
+        assert found == expected
+        assert pool._pre_ping is True
+    finally:
+        await db.disconnect()
+
+
+async def test_pool_settings_limit_the_open_connections(make_app, tmp_path):
+    db = _database(
+        make_app,
+        f"sqlite+aiosqlite:///{tmp_path / 'limit.db'}",
+        POOL_SIZE=1,
+        POOL_MAX_OVERFLOW=1,
+        POOL_TIMEOUT=0.05,
+    )
+    await db.connect()
+    try:
+        async with db.engine.connect(), db.engine.connect():
+            with pytest.raises(PoolTimeoutError):
+                async with db.engine.connect():
+                    pass
+        assert db.engine.pool.checkedin() == 1  # the overflow one was closed
+        async with db.engine.connect() as conn:
+            assert (await conn.exec_driver_sql("SELECT 1")).scalar() == 1
+    finally:
+        await db.disconnect()
+
+
+@pytest.mark.parametrize("uri", ["sqlite+aiosqlite://", "sqlite+aiosqlite:///:memory:"])
+async def test_in_memory_sqlite_ignores_the_pool_size(make_app, uri):
+    db = _database(
+        make_app, uri, POOL_SIZE=3, POOL_MAX_OVERFLOW=0, POOL_TIMEOUT=1, POOL_RECYCLE=60
+    )
+    await db.connect()
+    try:
+        async with db.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all, tables=[Note.__table__])
+        assert await db.count_tables() == 1  # still the same database
+    finally:
+        await db.disconnect()
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        {"POOL_SIZE": 0},
+        {"POOL_MAX_OVERFLOW": -1},
+        {"POOL_TIMEOUT": -1},
+        {"POOL_RECYCLE": 0},
+    ],
+)
+def test_pool_settings_are_validated(setting):
+    with pytest.raises(ValueError, match=next(iter(setting))):
+        SqlDatabaseConfig(DATABASE_URI="sqlite+aiosqlite://", **setting)
+
+
+# ----- @query plans ----------------------------------------------------------------
+
+
+class PlanRepository(Repository[Note]):
+    model = Note
+
+    @query("SELECT * FROM notes WHERE id >= :low AND title LIKE :pattern ORDER BY id")
+    async def pick(self, low: int, pattern: str = "%") -> list[Note]: ...
+
+    @query("SELECT id, title FROM notes WHERE id = :note_id")
+    async def card(self, note_id: int) -> Optional[NoteCard]: ...
+
+
+class NoteCard(BaseModel):  # defined after the repository that names it
+    id: int
+    title: str
+
+
+@pytest.fixture
+async def plans(make_app, tmp_path):
+    app = make_app(
+        extensions=[Databases],
+        MAIN_DB=SqlDatabaseConfig(
+            DATABASE_URI=f"sqlite+aiosqlite:///{tmp_path / 'plans.db'}"
+        ),
+    )
+    await _create_schema(app)
+    db = app.get_extension(Databases).get_database("main")
+    async with db.session_scope() as session:
+        session.add_all([Note(title=title) for title in ("a", "b", "ab")])
+    yield db, PlanRepository(app)
+    await db.disconnect()
+
+
+async def test_query_methods_are_inspected_once(plans, monkeypatch):
+    db, notes = plans
+    inspected: list[str] = []
+    for name in ("signature", "get_type_hints", "text"):
+        original = getattr(repository_module, name)
+
+        def counted(value, _original=original, _name=name):
+            inspected.append(_name)
+            return _original(value)
+
+        monkeypatch.setattr(repository_module, name, counted)
+    # The class is shared by the tests of this module: start without a plan.
+    method = PlanRepository.pick.__wrapped__
+    monkeypatch.delattr(method, "__query_plan__", raising=False)
+
+    async with db.session_scope():
+        for _ in range(3):
+            assert [n.title for n in await notes.pick(2)] == ["b", "ab"]
+    assert sorted(inspected) == ["get_type_hints", "signature", "text"]
+
+
+async def test_query_calls_do_not_share_arguments(plans):
+    db, notes = plans
+
+    async def titles(*args, **kwargs):
+        async with db.session_scope():
+            return [n.title for n in await notes.pick(*args, **kwargs)]
+
+    assert await titles(1, "a%") == ["a", "ab"]
+    assert await titles(2) == ["b", "ab"]  # the default, not the last pattern
+    assert await titles(pattern="b", low=1) == ["b"]
+    assert await asyncio.gather(titles(1), titles(3), titles(1, "b")) == [
+        ["a", "b", "ab"],
+        ["ab"],
+        ["b"],
+    ]
+    with pytest.raises(TypeError):
+        await titles(1, "a", "too many")
+
+
+async def test_query_annotations_may_name_later_classes(plans):
+    db, notes = plans
+    async with db.session_scope():
+        for _ in range(2):
+            assert await notes.card(1) == NoteCard(id=1, title="a")
+            assert await notes.card(99) is None
+
+
+async def test_a_failed_inspection_is_not_remembered(plans, monkeypatch):
+    db, notes = plans
+    monkeypatch.delattr(
+        PlanRepository.card.__wrapped__, "__query_plan__", raising=False
+    )
+    async with db.session_scope():
+        with monkeypatch.context() as missing:
+            missing.delitem(globals(), "NoteCard")
+            with pytest.raises(NameError):
+                await notes.card(1)
+        assert await notes.card(1) == NoteCard(id=1, title="a")

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from functools import wraps
-from inspect import signature
+from inspect import Signature, signature
 from types import NoneType, UnionType
 from typing import (
     Any,
     Callable,
     Generic,
+    NamedTuple,
     Sequence,
     TypeGuard,
     TypeVar,
@@ -23,6 +24,7 @@ from sqlalchemy import select, text
 from sqlalchemy.engine import CursorResult, Row, RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Select
+from sqlalchemy.sql.elements import TextClause
 
 from .sql_database import SqlDatabase
 from .sqlalchemy_async_query import AsyncQuery, Page
@@ -36,6 +38,31 @@ T = TypeVar("T", bound=DeclarativeBaseModel)
 M = TypeVar("M", bound=DeclarativeBaseModel)
 F = TypeVar("F", bound=Callable[..., Any])
 AppT = TypeVar("AppT", bound="Patera[Any]", default="Patera[Any]")
+
+
+class _QueryPlan(NamedTuple):
+    """What a @query method needs on every call, worked out once."""
+
+    statement: TextClause
+    signature: Signature
+    annotated: bool
+    return_type: Any
+
+
+def _query_plan(func: Callable[..., Any]) -> _QueryPlan:
+    # Made by the first call, not by the decorator: the annotations may name
+    # classes that are defined later in the module.
+    plan: _QueryPlan | None = getattr(func, "__query_plan__", None)
+    if plan is None:
+        hints = get_type_hints(func)
+        plan = _QueryPlan(
+            text(getattr(func, "__custom_query__")),
+            signature(func),
+            "return" in hints,
+            hints.get("return"),
+        )
+        setattr(func, "__query_plan__", plan)
+    return plan
 
 
 def query(sql_query: str) -> Callable[[F], F]:
@@ -120,17 +147,17 @@ class Repository(Service[AppT], Generic[T, AppT]):
     async def _wrapper(
         self, func: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Any:
-        sql_string = cast(str, getattr(func, "__custom_query__"))
-        hints = get_type_hints(func)
-        params = self._build_query_params(func, *args, **kwargs)
+        plan = _query_plan(func)
+        statement = plan.statement
+        params = self._build_query_params(plan.signature, *args, **kwargs)
 
-        if "return" not in hints:
-            result = await self._execute_text(sql_string, params)
+        if not plan.annotated:
+            result = await self._execute_text(statement, params)
             return result.all() if result.returns_rows else result.rowcount
 
-        return_type: Any = hints["return"]
+        return_type: Any = plan.return_type
         if return_type is NoneType:
-            await self._execute_text(sql_string, params)
+            await self._execute_text(statement, params)
             return None
 
         normalized_type, is_optional = self._unwrap_optional(return_type)
@@ -142,17 +169,17 @@ class Repository(Service[AppT], Generic[T, AppT]):
 
             if self._is_model_type(item_type):
                 return await self._execute_custom_orm_query(
-                    item_type, sql_string, params
+                    item_type, statement, params
                 )
 
-            result = await self._execute_text(sql_string, params)
+            result = await self._execute_text(statement, params)
             self._require_rows(result, func, return_type)
             rows = result.mappings().all()
             return self._convert_many(rows, item_type)
 
         if self._is_model_type(normalized_type):
             items = await self._execute_custom_orm_query(
-                normalized_type, sql_string, params
+                normalized_type, statement, params
             )
 
             if not items:
@@ -171,7 +198,7 @@ class Repository(Service[AppT], Generic[T, AppT]):
 
             return items[0]
 
-        result = await self._execute_text(sql_string, params)
+        result = await self._execute_text(statement, params)
         if not result.returns_rows and normalized_type is int:
             # INSERT / UPDATE / DELETE annotated with -> int: affected rows
             return result.rowcount
@@ -195,10 +222,10 @@ class Repository(Service[AppT], Generic[T, AppT]):
         return self._convert_one(rows[0], normalized_type)
 
     async def _execute_text(
-        self, sql_string: str, params: dict[str, Any]
+        self, statement: TextClause, params: dict[str, Any]
     ) -> CursorResult[Any]:
         # Text statements always produce a CursorResult (rowcount, returns_rows).
-        result = await self.session.execute(text(sql_string), params)
+        result = await self.session.execute(statement, params)
         return cast(CursorResult[Any], result)
 
     @staticmethod
@@ -212,11 +239,11 @@ class Repository(Service[AppT], Generic[T, AppT]):
 
     def _build_query_params(
         self,
-        func: Callable[..., Any],
+        method_signature: Signature,
         *args: Any,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        bound = signature(func).bind_partial(None, *args, **kwargs)
+        bound = method_signature.bind_partial(None, *args, **kwargs)
         bound.apply_defaults()
 
         params: dict[str, Any] = {}
@@ -229,10 +256,10 @@ class Repository(Service[AppT], Generic[T, AppT]):
     async def _execute_custom_orm_query(
         self,
         model_type: type[M],
-        sql_string: str,
+        statement: TextClause,
         params: dict[str, Any],
     ) -> list[M]:
-        stmt = select(model_type).from_statement(text(sql_string))
+        stmt = select(model_type).from_statement(statement)
         result = await self.session.execute(stmt, params)
         return list(result.scalars().all())
 

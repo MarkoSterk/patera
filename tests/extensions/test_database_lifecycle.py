@@ -5,8 +5,11 @@ applications with their own database managers in one process.
 
 from __future__ import annotations
 
+import asyncio
+import os
+
 import pytest
-from sqlalchemy import Integer, String, func, select
+from sqlalchemy import Integer, String, func, select, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from patera import Request, Response
@@ -273,3 +276,48 @@ async def test_disconnect_forgets_the_session_factory(make_app, tmp_path):
     assert db._engine is None
     with pytest.raises(ValueError, match="no active connection"):
         await driver.execute("SELECT 1")
+
+
+@pytest.mark.skipif(
+    not os.environ.get("PATERA_TEST_PG_URI"), reason="needs PATERA_TEST_PG_URI"
+)
+async def test_connections_closed_by_the_server_are_replaced(make_app, client_for):
+    import asyncpg
+
+    @path("/ping")
+    class Ping(Controller):
+        db: Inject[JobsManager]
+
+        @post("/")
+        async def ping(self, req: Request) -> Response:
+            async with self.db["jobs"].engine.connect() as conn:
+                pid = (await conn.execute(text("SELECT pg_backend_pid()"))).scalar()
+            return req.res.json({"pid": pid})
+
+    uri = os.environ["PATERA_TEST_PG_URI"]
+    app = make_app(
+        controllers=[Ping],
+        extensions=[JobsManager],
+        JOBS_DB=SqlDatabaseConfig(DATABASE_URI=uri),
+    )
+    server = await asyncpg.connect(uri.replace("+asyncpg", ""))
+    try:
+        async with client_for(app) as client:
+
+            async def burst() -> set[int]:
+                responses = await asyncio.gather(
+                    *(client.post("/ping/") for _ in range(5))
+                )
+                assert [r.status_code for r in responses] == [200] * 5
+                return {r.json()["pid"] for r in responses}
+
+            for _ in range(20):
+                pids = await burst()
+                await server.fetch(
+                    "SELECT pg_terminate_backend(pid) FROM unnest($1::int[]) AS pid",
+                    list(pids),
+                )
+                # At once: the close may still be on its way to the pool.
+                assert not pids & await burst()
+    finally:
+        await server.close()

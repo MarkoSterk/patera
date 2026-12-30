@@ -5,8 +5,28 @@ contain breaking changes; they are listed first in each release.
 
 ## Unreleased
 
+### Added
+
+- **patera-database:** `POOL_SIZE`, `POOL_MAX_OVERFLOW`, `POOL_TIMEOUT` and `POOL_RECYCLE` in
+  `SqlDatabaseConfig` set the connection pool of each server worker. The defaults are the values used
+  before: 5 connections kept open, 10 more under load, 30 seconds of waiting, replaced after 30
+  minutes. Upgrade: a setting with one of these names had no effect before; check its value.
+
 ### Changed
 
+- **patera-database:** `@query` methods read their signature, annotations and SQL once instead of on
+  every call.
+
+- **patera-database:** requires SQLAlchemy 2.1 (before: 2.0). Upgrade: after a `join`, `filter_by`
+  looks for the column in every joined model instead of the last one, and raises
+  `AmbiguousColumnError` when several have it; name the model instead, as in
+  `.filter(Author.name == "Ann")`. A `DATABASE_URI` should name its driver, as in
+  `postgresql+asyncpg://`; without one, SQLAlchemy now picks psycopg 3 for PostgreSQL. See
+  [SQLAlchemy's migration guide](https://docs.sqlalchemy.org/en/21/changelog/migration_21.html) for
+  the rest.
+- **patera-telemetry:** the `sqlalchemy` extra (and `all`) works with SQLAlchemy 2.1. The
+  `sqlalchemy`, `httpx` and `redis` extras require version 0.67b0 or newer of their OpenTelemetry
+  instrumentation.
 - **Core:** each HTTP request is logged once, when its response is sent, instead of once on arrival and
   once with the response. The record starts with `HTTP request.` and has the client, scheme, method,
   path, query string and status code. Requests no route matched have it too, in place of
@@ -34,6 +54,9 @@ contain breaking changes; they are listed first in each release.
 
 ### Fixed
 
+- **patera-database:** a request no longer fails when PostgreSQL closed its pooled connection just
+  before, as in a restart. SQLAlchemy 2.0.48 and 2.0.49 raised an error with asyncpg instead of
+  replacing the connection.
 - **Core:** several server workers can share a log file that rotates. Before, two workers could rotate
   it at the same moment and lose records, and a worker kept writing to a file another one had renamed.
   This applies to `LOG_FILES` and to file sinks of loggers with `ROTATION`. A lock file,

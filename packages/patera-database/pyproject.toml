@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "patera>=0.130.0",
-    "sqlalchemy[asyncio]>=2.0",
+    "sqlalchemy[asyncio]>=2.1",
     "aiosqlite>=0.20",
 ]
 

@@ -47,9 +47,7 @@ def column_python_type(column_type: Any) -> Any:
     The Python type of a column's values, or None when it cannot be told.
 
     JSON columns are recognised by the column type and count as dict, because
-    their own ``python_type`` depends on SQLAlchemy: dict in 2.0, object in
-    2.1, and unknown inside a TypeDecorator. Unknown types raise an error in
-    2.0 and are object in 2.1.
+    their own ``python_type`` is object, and unknown inside a TypeDecorator.
     """
     if isinstance(_undecorated(column_type), JSON):
         return dict
