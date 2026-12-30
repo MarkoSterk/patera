@@ -1,0 +1,32 @@
+name: patera-benchmarks
+
+services:
+  database:
+    image: postgres:17
+    # Not the cores of the server and the load generator.
+    cpuset: ${DATABASE_CORES:-4-6}
+    command: -c max_connections=200
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_DB: bench
+      POSTGRES_HOST_AUTH_METHOD: trust # reachable only from the benchmark
+    volumes:
+      - ./data.sql:/docker-entrypoint-initdb.d/data.sql:ro
+    healthcheck:
+      # The server listens on TCP only once the data is loaded.
+      test: pg_isready -h 127.0.0.1 -U bench
+      interval: 1s
+      retries: 60
+
+  benchmark:
+    build:
+      context: ..
+      dockerfile: benchmarks/Dockerfile
+    environment:
+      SERVER_CORE: ${SERVER_CORE:-0}
+      LOAD_CORE: ${LOAD_CORE:-2}
+    volumes:
+      - ./results:/benchmarks/results
+    depends_on:
+      database:
+        condition: service_healthy

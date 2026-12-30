@@ -42,6 +42,7 @@ an AI interface, an admin dashboard and desktop windows.
 - [Command line interface](#command-line-interface)
 - [Testing](#testing)
 - [Extensions](#extensions)
+- [Benchmarks](#benchmarks)
 - [Developing Patera](#developing-patera)
 
 ## Installation
@@ -1559,6 +1560,130 @@ uv run patera cli mobile:run android   # or ios
 [patera-mobile README](packages/patera-mobile/README.md) and the
 [documentation](docs/extensions/mobile.md) for the settings and limits.
 
+## Benchmarks
+
+Patera compared with [FastAPI](https://fastapi.tiangolo.com), [Flask](https://flask.palletsprojects.com)
+and [Django](https://www.djangoproject.com), each limited to one CPU core. All four applications
+return the same JSON for every test.
+
+In short:
+
+- **Without a database**, Patera was 2–22% faster than FastAPI and 1.4–2.7 times as fast as Flask and
+  Django.
+- **With a database**, the frameworks are close, because most of the time goes into the ORM and the
+  database driver. Django, with its own ORM, was the fastest at reading simple rows and at writing.
+- **The slowest requests** (99th percentile) took longer in Patera, FastAPI and Flask than in Django
+  when a database was involved.
+
+The benchmarks were written and run as part of the Patera project, on one computer. Treat differences below about
+10% as a tie, and measure your own application before you decide on speed.
+
+### Requests per second
+
+Higher is better. No application logs its requests here.
+
+| Test | Patera | FastAPI | Flask | Django |
+| --- | ---: | ---: | ---: | ---: |
+| Small JSON object | 29,600 | 24,300 | 11,100 | 11,200 |
+| Integer from the URL | 22,000 | 20,700 | 10,400 | 10,900 |
+| Small POST | 20,400 | 18,300 | 10,200 | 10,200 |
+| List of 100 models | 9,900 | 9,700 | 6,800 | 6,700 |
+| Nested POST | 9,600 | 8,200 | 6,800 | 6,500 |
+| One row | 3,300 | 3,100 | 3,100 | 3,600 |
+| 100 rows | 1,560 | 1,610 | 1,600 | 1,880 |
+| Filtered page | 1,600 | 1,540 | 1,540 | 1,540 |
+| Detail page | 1,690 | 1,680 | 1,610 | 1,690 |
+| Report | 2,450 | 2,290 | 2,360 | 2,260 |
+| Order (write) | 1,380 | 1,240 | 1,310 | 1,750 |
+
+### Requests per second with a request log
+
+Each application logs every request in its usual way: Patera with its default logging, to the console
+and to a JSON Lines file; FastAPI with Uvicorn's request log; Flask and Django with Gunicorn's. The
+others write one line per request, Patera writes two.
+
+| Test | Patera | FastAPI | Flask | Django |
+| --- | ---: | ---: | ---: | ---: |
+| Small JSON object | 19,000 | 17,100 | 8,700 | 8,800 |
+| Integer from the URL | 15,600 | 14,500 | 8,100 | 8,500 |
+| Small POST | 14,600 | 13,400 | 8,000 | 8,000 |
+| List of 100 models | 8,400 | 8,200 | 5,900 | 6,000 |
+| Nested POST | 8,200 | 7,100 | 5,700 | 5,700 |
+| One row | 3,000 | 2,900 | 2,900 | 3,200 |
+| 100 rows | 1,470 | 1,550 | 1,590 | 1,760 |
+| Filtered page | 1,480 | 1,480 | 1,510 | 1,460 |
+| Detail page | 1,630 | 1,590 | 1,580 | 1,580 |
+| Report | 2,190 | 2,280 | 2,150 | 2,120 |
+| Order (write) | 1,250 | 1,250 | 1,230 | 1,690 |
+
+### Response times
+
+Milliseconds without a request log, median / 99th percentile; lower is better. The server is fully
+loaded, so these are mostly times spent waiting for the CPU core, not what a single visitor would see.
+
+| Test | Patera | FastAPI | Flask | Django |
+| --- | ---: | ---: | ---: | ---: |
+| Small JSON object | 1.0 / 2.1 | 1.3 / 2.6 | 1.6 / 22 | 1.6 / 21 |
+| Integer from the URL | 1.4 / 8.0 | 1.5 / 3.0 | 1.7 / 25 | 1.6 / 22 |
+| Small POST | 1.5 / 3.1 | 1.7 / 3.4 | 1.7 / 25 | 1.7 / 25 |
+| List of 100 models | 3.1 / 6.3 | 3.1 / 6.9 | 2.6 / 44 | 2.6 / 44 |
+| Nested POST | 3.2 / 6.5 | 3.8 / 7.8 | 2.6 / 44 | 2.7 / 46 |
+| One row | 9.2 / 51 | 10 / 59 | 9.9 / 35 | 8.8 / 12 |
+| 100 rows | 19 / 92 | 19 / 91 | 19 / 93 | 17 / 22 |
+| Filtered page | 18 / 83 | 20 / 84 | 20 / 70 | 21 / 29 |
+| Detail page | 17 / 167 | 18 / 69 | 19 / 75 | 18 / 30 |
+| Report | 8.9 / 60 | 13 / 67 | 13 / 29 | 14 / 20 |
+| Order (write) | 22 / 104 | 24 / 112 | 23 / 107 | 17 / 26 |
+
+### The tests
+
+| Test | What a request does |
+| --- | --- |
+| Small JSON object | Returns `{"message": "Hello, World!"}`. |
+| Integer from the URL | Reads an integer from the path and returns it. |
+| Small POST | Validates a JSON body with three fields and returns a validated model. |
+| List of 100 models | Validates and returns 100 objects with four fields. |
+| Nested POST | Validates query parameters and an order with a customer, an address and 20 lines, calculates totals, and returns a validated nested model. |
+| One row | Reads a random row by its primary key. |
+| 100 rows | Reads 100 rows, sorted. |
+| Filtered page | Counts the posts that match a filter and reads a random page of 20, with their authors (2 queries, a join). |
+| Detail page | Reads a random post with its author and 10 comments (2 queries, a join). |
+| Report | Groups about 1,000 posts by author, with counts and sums, and returns the top 10. |
+| Order (write) | In one transaction, reads three products and inserts an order with three lines. |
+
+### How they were run
+
+The code is in [`benchmarks/`](benchmarks/README.md). With Docker, two commands repeat everything, in
+about 20 minutes:
+
+```sh
+docker compose -f benchmarks/compose.yaml run --build --rm benchmark
+docker compose -f benchmarks/compose.yaml down
+```
+
+- **Computer:** Apple M3, Docker Desktop with Linux (arm64), December 2026. The server had one core, the
+  load generator another, and PostgreSQL three others. The server's core was the limit in every test
+  (at least 97% busy).
+- **Load:** [wrk](https://github.com/wg/wrk) with 32 connections, 2 seconds per run after a warm-up
+  round. The tables show the median of 5 runs, or of 3 with a request log. The frameworks took turns, in
+  an order that was reversed every round. Runs of the same test usually differed by a few percent from
+  the median, and by up to about 20% in single cases.
+- **Checks:** before the measurement, the responses of all applications were compared. During it, every
+  response had to be successful, and every order had to be in the database with its three lines. One of
+  the FastAPI runs for the small JSON object reported 32 timeouts; its speed was the same as in the
+  others.
+- **Servers:** one process each. Patera and FastAPI ran on Uvicorn with uvloop and httptools, Flask and
+  Django on Gunicorn with 16 threads and its faster HTTP parser.
+- **Database:** PostgreSQL 17 with 1,000 products, 100 authors, 10,000 posts and 100,000 comments. Each
+  application had up to 15 connections and checked a connection before using it. Patera, FastAPI and
+  Flask used the same SQLAlchemy models and queries (asyncpg for the first two, psycopg 3 for Flask);
+  Django used its own ORM with psycopg 3.
+- **Same work:** all applications validated with the same Pydantic models. Features the tests do not
+  need were off: Django's middleware, and OpenAPI and CORS in Patera and OpenAPI in FastAPI.
+- **Versions:** Python 3.13, Patera 0.130.1 with the unreleased changes in the
+  [changelog](https://github.com/MarkoSterk/Patera/blob/main/CHANGELOG.md), FastAPI 0.170.4, Flask 3.1.3,
+  Django 6.1.4, Pydantic 2.14.4, SQLAlchemy 2.1.10, Uvicorn 0.58.0, Gunicorn 27.0.1.
+
 ## Developing Patera
 
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): the
@@ -1576,6 +1701,7 @@ uv run mypy src/patera
 ```
 
 Scripts in [`scripts/`](scripts/README.md) bump versions, build and publish all packages.
+[`benchmarks/`](benchmarks/README.md) compares Patera's speed with other frameworks.
 
 ## License
 

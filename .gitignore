@@ -30,6 +30,9 @@ htmlcov/
 logs/
 legacy/
 
+# Benchmark results
+benchmarks/results/
+
 # Zensical documentation build
 site/
 .cache/
