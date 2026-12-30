@@ -1,6 +1,6 @@
 [project]
 name = "patera-aiinterface"
-version = "0.20.1"
+version = "0.21.0"
 description = "Experimental LLM interface for Patera: prompts, chat history and retrieval augmentation"
 readme = "README.md"
 license = "MIT"
@@ -27,8 +27,8 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.28.1",
-    "patera>=0.130.0",
-    "patera-database>=0.20.0",
+    "patera>=0.131.0",
+    "patera-database>=0.21.0",
 ]
 
 [project.optional-dependencies]

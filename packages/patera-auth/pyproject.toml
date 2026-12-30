@@ -1,6 +1,6 @@
 [project]
 name = "patera-auth"
-version = "0.20.1"
+version = "0.21.0"
 description = "Authentication and authorization middleware for Patera: cookies, JWT, roles and password hashing"
 readme = "README.md"
 license = "MIT"
@@ -28,7 +28,7 @@ classifiers = [
 ]
 dependencies = [
     "bcrypt>=5.0.0",
-    "patera>=0.130.0",
+    "patera>=0.131.0",
     "pyjwt>=2.12.1",
 ]
 

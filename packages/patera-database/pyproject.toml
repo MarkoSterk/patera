@@ -1,6 +1,6 @@
 [project]
 name = "patera-database"
-version = "0.20.1"
+version = "0.21.0"
 description = "Async SQLAlchemy integration for Patera: databases, request sessions, repositories and transactions"
 readme = "README.md"
 license = "MIT"
@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Database",
 ]
 dependencies = [
-    "patera>=0.130.0",
+    "patera>=0.131.0",
     "sqlalchemy[asyncio]>=2.1",
     "aiosqlite>=0.20",
 ]
