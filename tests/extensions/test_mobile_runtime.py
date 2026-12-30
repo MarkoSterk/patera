@@ -206,7 +206,7 @@ class Config(BaseConfig):
     BASE_PATH: str = __file__
     APP_NAME: str = "Phone"
     STARTUP_BANNER: bool = False
-    SECRET_KEY: str = "development"
+    SECRET_KEY: str  # made at the first start
     MOBILE: MobileConfig = MobileConfig(INDEX_PAGE="/home")
 
 
@@ -306,7 +306,7 @@ def test_the_application_starts_on_the_index_page(phone):
     assert started.start() is started.start()
     started.start().result(20)
     assert started.application.configs.PORT == int(started.origin.rpartition(":")[2])
-    assert started.application.configs.SECRET_KEY != "development"
+    assert len(started.application.configs.SECRET_KEY) >= 40
     assert started.dev_tools is False
 
     view = _View()

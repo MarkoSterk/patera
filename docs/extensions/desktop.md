@@ -169,7 +169,7 @@ environment, not from `settings.env`.
 
     Anyone with a copy of the program can read `desktop.env`, so it holds no passwords, keys or
     tokens; `desktop:package` warns about values whose names look like secrets. When the
-    configuration declares `SECRET_KEY`, the program makes a key of its own at its first start and
+    configuration declares `SECRET_KEY: str`, without a value, the program makes a key of its own at its first start and
     keeps it in the installation's `settings.env`, unless a variable sets one.
 
 ### Things to keep in mind

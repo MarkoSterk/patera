@@ -35,9 +35,18 @@ DATA_DIR_VARIABLE = "PATERA_DATA_DIR"
 ENV_PREFIX = "PATERA_"
 
 #: Settings a program sets itself or that cannot be written as text: they
-#: are not listed in a new desktop.env.
+#: are not listed in a new desktop.env, and it needs no value for them.
+#: SECRET_KEY is made at the first start (see ensure_secret_key()).
 SKIPPED_SETTINGS = frozenset(
-    {"BASE_PATH", "APP_PACKAGE", "HOST", "PORT", "DEBUG", "LOG_FILES.PATH"}
+    {
+        "BASE_PATH",
+        "APP_PACKAGE",
+        "HOST",
+        "PORT",
+        "DEBUG",
+        "LOG_FILES.PATH",
+        "SECRET_KEY",
+    }
 )
 
 #: Setting names that suggest a secret, which a program cannot keep.

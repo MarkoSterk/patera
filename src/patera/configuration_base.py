@@ -5,14 +5,96 @@ Base configuration class
 from __future__ import annotations
 
 import json
-from typing import Annotated, Any, Optional, Sequence
+from typing import Annotated, Any, Optional, Sequence, get_args, get_origin
 from pydantic import BaseModel, Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from pydantic.fields import FieldInfo
+from pydantic_settings import (
+    BaseSettings,
+    NoDecode,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
 
 from .logging.logger_config_base import DefaultLoggerConfig
 from .logging.log_files import LogFilesConfig
 from .request import Request
 from .response import Response
+
+
+class _FieldNamesSource(PydanticBaseSettingsSource):
+    """
+    The values of another source of environment variables, with the names of
+    nested settings spelled as their models declare them.
+
+    pydantic-settings reads variables in lower case and restores the names
+    only in models that are nested directly. In an optional model or a
+    dictionary of models (AUGMENTATION: Optional[AugmentationConfig]), the
+    names stayed in lower case, and the model ignored them without an error.
+    """
+
+    def __init__(self, source: PydanticBaseSettingsSource) -> None:
+        super().__init__(source.settings_cls)
+        self._source = source
+
+    def get_field_value(
+        self, field: FieldInfo, field_name: str
+    ) -> tuple[Any, str, bool]:
+        return self._source.get_field_value(field, field_name)
+
+    def __call__(self) -> dict[str, Any]:
+        fields = self.settings_cls.model_fields
+        return {
+            name: _with_field_names(value, fields[name].annotation)
+            if name in fields
+            else value
+            for name, value in self._source().items()
+        }
+
+    def __repr__(self) -> str:
+        return repr(self._source)
+
+
+def _with_field_names(value: Any, annotation: Any) -> Any:
+    """``value`` with its keys spelled like the fields of the models in ``annotation``."""
+    if not isinstance(value, dict):
+        return value
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return _with_model_names(value, annotation)
+    arguments = get_args(annotation)
+    if get_origin(annotation) is dict:
+        return {
+            key: _with_field_names(item, arguments[1]) for key, item in value.items()
+        }
+    for argument in arguments:  # Optional, a union, or Annotated
+        value = _with_field_names(value, argument)
+    return value
+
+
+def _with_model_names(values: dict[str, Any], model: type[BaseModel]) -> dict[str, Any]:
+    fields: dict[str, FieldInfo] = {}
+    for name, field in model.model_fields.items():
+        for spelling in (name, field.alias, field.validation_alias):
+            if isinstance(spelling, str):
+                fields[spelling] = field
+    spellings = {spelling.lower(): spelling for spelling in fields}
+    result: dict[str, Any] = {}
+    # A JSON value for the whole model has the declared names already. A
+    # variable for one field comes after it and wins.
+    for key, value in sorted(values.items(), key=lambda item: item[0] not in fields):
+        name = key if key in fields else spellings.get(key.lower(), key)
+        if name in fields:
+            value = _with_field_names(value, fields[name].annotation)
+        result[name] = _merged(result.get(name), value)
+    return result
+
+
+def _merged(value: Any, update: Any) -> Any:
+    if not isinstance(value, dict) or not isinstance(update, dict):
+        return update
+    return {
+        **value,
+        **{key: _merged(value.get(key), item) for key, item in update.items()},
+    }
 
 
 class BaseConfig(BaseSettings):
@@ -206,6 +288,22 @@ class BaseConfig(BaseSettings):
     LOGGER_FOLDERS: Optional[Sequence[str]] = Field(
         None, description="List of additional folders to load loggers from"
     )
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return (
+            init_settings,
+            _FieldNamesSource(env_settings),
+            _FieldNamesSource(dotenv_settings),
+            file_secret_settings,
+        )
 
     @model_validator(mode="before")
     @classmethod

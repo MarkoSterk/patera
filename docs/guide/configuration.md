@@ -36,10 +36,8 @@ PATERA_CORS_ALLOW_ORIGINS='["https://app.example.com"]'
 PATERA_MAIN_DB__DATABASE_URI=postgresql+asyncpg://user:pass@db/app
 ```
 
-Lists and dictionaries are written as JSON. So is `None`, for example `PATERA_LOG_FILES='{"ROTATION": null}'`; the
-other fields can still have their own variables. A model that is optional inside another
-settings model, such as `AiServiceConfig.AUGMENTATION`, also needs one JSON value: variables for its single
-fields are ignored. For which file each command loads, see
+Lists and dictionaries are written as JSON. So is `None`, for example
+`PATERA_LOG_FILES='{"ROTATION": null}'`; the other fields can still have their own variables. For which file each command loads, see
 [Running the application](../getting-started/running.md#environment-files).
 
 ## Extension and component settings

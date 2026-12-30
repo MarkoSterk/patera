@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from typing import Annotated, Optional, Union
+
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ValidationError
 
 from patera.ctx import (
     bind_context_value,
@@ -162,3 +164,94 @@ def test_a_declared_settings_model_is_built_from_the_environment(monkeypatch):
     assert Config(WINDOW={"TITLE": "Notes"}).WINDOW == _Window(
         WIDTH=1300, TITLE="Notes"
     )
+
+
+class _Search(BaseModel):
+    LIMIT: int = 5
+    MODEL: str = Field("small", alias="model_name")
+
+
+class _Assistant(BaseModel):
+    KEY: str = "none"
+    SEARCH: Optional[_Search] = None
+    PRESET: Optional[_Search] = _Search(LIMIT=7)
+    INDEXES: dict[str, _Search] = {}
+    LABELS: dict[str, str] = {}
+    CHOICE: Union[int, Annotated[_Search, "note"], None] = None
+
+
+def _assistant_config():
+    from patera import BaseConfig
+
+    class Config(BaseConfig):
+        BASE_PATH: str = "."
+        ASSISTANT: _Assistant
+        SERVERS: dict[str, _Search] = {}
+
+    return Config
+
+
+@pytest.mark.parametrize("source", ["environment", "file"])
+def test_variables_reach_optional_models_and_dictionaries_of_models(
+    monkeypatch, tmp_path, source
+):
+    variables = {
+        "PATERA_ASSISTANT__SEARCH__LIMIT": "4",
+        "PATERA_ASSISTANT__SEARCH__MODEL_NAME": "large",
+        "PATERA_ASSISTANT__PRESET__LIMIT": "8",
+        "PATERA_ASSISTANT__INDEXES__MAIN__LIMIT": "3",
+        "PATERA_ASSISTANT__LABELS__Name": "x",
+        "PATERA_ASSISTANT__CHOICE__LIMIT": "2",
+        "PATERA_SERVERS__EU__LIMIT": "1",
+    }
+    if source == "environment":
+        for name, value in variables.items():
+            monkeypatch.setenv(name, value)
+        config = _assistant_config()()
+    else:
+        path = tmp_path / "settings.env"
+        path.write_text("".join(f"{n}={v}\n" for n, v in variables.items()))
+        config = _assistant_config()(_env_file=path)
+    assistant = config.ASSISTANT
+    assert assistant.KEY == "none"
+    assert (assistant.SEARCH.LIMIT, assistant.SEARCH.MODEL) == (4, "large")
+    assert assistant.PRESET.LIMIT == 8
+    assert assistant.INDEXES["main"].LIMIT == 3
+    assert assistant.LABELS == {"name": "x"}  # keys of a dictionary stay lower case
+    assert assistant.CHOICE.LIMIT == 2
+    assert config.SERVERS["eu"].LIMIT == 1
+
+
+def test_a_variable_for_one_field_wins_over_json_for_the_model(monkeypatch):
+    monkeypatch.setenv(
+        "PATERA_ASSISTANT__SEARCH", '{"LIMIT": 4, "model_name": "large"}'
+    )
+    monkeypatch.setenv("PATERA_ASSISTANT__SEARCH__LIMIT", "6")
+    search = _assistant_config()().ASSISTANT.SEARCH
+    assert (search.LIMIT, search.MODEL) == (6, "large")
+
+
+def test_a_misspelt_field_of_an_optional_model_is_reported(monkeypatch):
+    from patera import BaseConfig
+
+    class Strict(BaseModel, extra="forbid"):
+        LIMIT: int = 5
+
+    class Outer(BaseModel):
+        SEARCH: Optional[Strict] = None
+
+    class Config(BaseConfig):
+        BASE_PATH: str = "."
+        OUTER: Outer
+
+    monkeypatch.setenv("PATERA_OUTER__SEARCH__LIMIT", "4")
+    assert Config().OUTER.SEARCH == Strict(LIMIT=4)
+    monkeypatch.setenv("PATERA_OUTER__SEARCH__LIMT", "4")
+    with pytest.raises(ValidationError, match="limt"):
+        Config()
+
+
+def test_arguments_win_over_variables_in_optional_models(monkeypatch):
+    monkeypatch.setenv("PATERA_ASSISTANT__SEARCH__LIMIT", "4")
+    config = _assistant_config()(ASSISTANT={"SEARCH": {"LIMIT": 9}})
+    assert config.ASSISTANT.SEARCH.LIMIT == 9

@@ -64,6 +64,13 @@ contain breaking changes; they are listed first in each release.
 
 ### Fixed
 
+- **Core:** variables for single fields of an optional settings model, or of models in a dictionary, are
+  no longer ignored without an error, as in `PATERA_ASSISTANT__AUGMENTATION__MATCH_LIMIT=4`. Before,
+  only one JSON value for the whole model worked. Upgrade: such variables now take effect; check their
+  values.
+- **patera-desktop, patera-mobile:** packaging accepts `SECRET_KEY: str` without a value, since the
+  program makes its own key at its first start. Before, it asked for the key in `desktop.env` or
+  `mobile.env`, which everyone with a copy can read. New files no longer list `SECRET_KEY`.
 - **Core:** `PATERA_ACCESS_LOG=true` turns on Uvicorn's request log in `patera dev`. Before, it had no
   visible effect.
 - **patera-database:** a request no longer fails when PostgreSQL closed its pooled connection just

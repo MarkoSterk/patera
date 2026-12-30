@@ -136,6 +136,28 @@ def test_packaging_needs_the_required_settings(env, tmp_path, capsys):
     assert "PATERA_API_TOKEN" not in warnings
 
 
+def test_a_secret_key_without_a_value_does_not_stop_packaging(env, tmp_path):
+    class WithKey(_Config):
+        SECRET_KEY: str
+
+    env.setenv("PATERA_SECRET_KEY", "of-development")
+    env.setenv("PATERA_DB__URI", "sqlite:///dev.db")
+    configs = WithKey()
+    app = types.SimpleNamespace(app_name=configs.APP_NAME, configs=configs)
+    assert "SECRET_KEY" not in envfile.env_text(app)
+    path = tmp_path / "desktop.env"
+    path.write_text("PATERA_DB__URI=sqlite:///x.db\n", encoding="utf-8")
+    check_env_file(app, tmp_path)
+
+    # The program makes the key before it reads the configuration.
+    env.delenv("PATERA_SECRET_KEY")
+    env.delenv("PATERA_DB__URI")
+    settings = tmp_path / "settings.env"
+    envfile.load_program_env(WithKey, path, tmp_path, settings)
+    envfile.ensure_secret_key(WithKey, settings)
+    assert WithKey().SECRET_KEY == dotenv_values(settings)["PATERA_SECRET_KEY"]
+
+
 def test_the_program_name_comes_from_the_environment_desktop_env_or_the_class(
     env, tmp_path
 ):
