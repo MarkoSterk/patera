@@ -234,6 +234,19 @@ def test_a_failed_rotation_loses_nothing_and_is_tried_again(
     assert path.read_text().splitlines() == ["next"]
 
 
+@pytest.mark.parametrize("platform", ["win32", "linux", "ios"])
+def test_the_lock_does_not_follow_a_changed_platform_name(
+    tmp_path, monkeypatch, platform
+):
+    """Tests imitate other systems by changing sys.platform."""
+    monkeypatch.setattr(sys, "platform", platform)
+    lock = shared_file.ProcessLock(str(tmp_path / "lock"))
+    for shared in (True, False):
+        with lock.hold(shared=shared):
+            pass
+    lock.close()
+
+
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
 def test_a_forked_process_does_not_share_the_lock_of_its_parent(tmp_path):
     lock = shared_file.ProcessLock(str(tmp_path / "lock"))

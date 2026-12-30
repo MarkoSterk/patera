@@ -26,11 +26,39 @@ from typing import Any, Iterator, Optional
 
 from loguru._file_sink import FileSink
 
-# mypy understands sys.platform and checks only the running system's branch.
+# Chosen once, at import. mypy understands sys.platform and checks only the
+# running system's branch.
 if sys.platform == "win32":
     import msvcrt
+
+    def _lock(fd: int, shared: bool) -> bool:
+        while True:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                return True
+            except OSError:  # held by another process
+                time.sleep(0.002)
+
+    def _unlock(fd: int) -> None:
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+
 else:
     import fcntl
+
+    def _lock(fd: int, shared: bool) -> bool:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH if shared else fcntl.LOCK_EX)
+        except OSError:
+            # Some network file systems have no locks. Writing without
+            # one is better than not logging.
+            return False
+        return True
+
+    def _unlock(fd: int) -> None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
 
 #: Windows cannot rename a file while any process has it open, so there the
 #: log file is open only during a write.
@@ -68,44 +96,17 @@ class ProcessLock:
         ``shared``. Windows has no shared locks here: it is always exclusive.
         """
         fd = self._open()
-        locked = self._acquire(fd, shared)
+        locked = _lock(fd, shared)
         try:
             yield
         finally:
             if locked:
-                self._release(fd)
+                _unlock(fd)
 
     def close(self) -> None:
         if self._fd is not None:
             os.close(self._fd)
             self._fd = None
-
-    @staticmethod
-    def _acquire(fd: int, shared: bool) -> bool:
-        if sys.platform == "win32":
-            while True:
-                try:
-                    os.lseek(fd, 0, os.SEEK_SET)
-                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-                    return True
-                except OSError:  # held by another process
-                    time.sleep(0.002)
-        else:
-            try:
-                fcntl.flock(fd, fcntl.LOCK_SH if shared else fcntl.LOCK_EX)
-            except OSError:
-                # Some network file systems have no locks. Writing without
-                # one is better than not logging.
-                return False
-            return True
-
-    @staticmethod
-    def _release(fd: int) -> None:
-        if sys.platform == "win32":
-            os.lseek(fd, 0, os.SEEK_SET)
-            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-        else:
-            fcntl.flock(fd, fcntl.LOCK_UN)
 
 
 class SharedFileSink(FileSink):
