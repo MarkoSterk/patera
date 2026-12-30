@@ -49,3 +49,53 @@ def test_strict_slashes_keeps_not_found_for_other_form():
     router.add_route("/items/", handler, ["GET"], "items")
     with pytest.raises(NotFound):
         router.match("/items", "POST")
+
+
+RULES = [
+    ("/", ["GET"]),
+    ("/items", ["GET"]),
+    ("/items/", ["POST"]),
+    ("/items/new", ["GET"]),
+    ("/items/<int:item_id>", ["GET", "DELETE"]),
+    ("/items/<name>", ["GET", "PUT"]),
+    ("/items/<int:item_id>/edit", ["GET"]),
+    ("/<path:anything>", ["PATCH"]),
+    ("/docs/", ["GET"]),
+    ("/a//b", ["GET"]),
+    ("/a b/č", ["GET"]),
+]
+
+
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("backwards", [False, True])
+def test_paths_without_parameters_match_as_in_werkzeug(strict, backwards):
+    router = Router(strict_slashes=strict)
+    for number, (rule, methods) in enumerate(RULES[::-1] if backwards else RULES):
+        router.add_route(rule, lambda number=number: number, methods, f"r{number}")
+    werkzeug = router.copy()
+    werkzeug._exact.clear()
+    assert router._exact and router.copy()._exact == router._exact
+
+    def outcome(tested: Router, path: str, method: str):
+        try:
+            endpoint, values = tested.match(path, method)
+        except Exception as exc:  # NotFound, MethodNotAllowed, RequestRedirect
+            methods = sorted(getattr(exc, "valid_methods", None) or [])
+            return type(exc), methods, getattr(exc, "new_url", None)
+        return endpoint, dict(values)
+
+    paths = {rule for rule, _ in RULES}
+    paths |= {path + "/" for path in paths} | {path.rstrip("/") for path in paths}
+    paths |= {"/items/5", "/items/x", "/items//new", "//items", "/a/b", "/no/where"}
+    for path in sorted(paths):
+        for method in ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"):
+            expected = outcome(werkzeug, path, method)
+            assert outcome(router, path, method) == expected, (method, path)
+
+
+def test_exact_matches_do_not_share_their_values():
+    router = Router()
+    router.add_route("/a", handler, ["GET"], "a")
+    first = router.match("/a", "GET")[1]
+    first["added"] = 1  # type: ignore[index]
+    assert router.match("/a", "GET")[1] == {}

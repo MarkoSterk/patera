@@ -16,10 +16,19 @@ contain breaking changes; they are listed first in each release.
   process instead of passing each record through a `multiprocessing` pipe, which makes logging a
   request several times cheaper. Each server worker writes its own records, as before. A process
   forked after the application was created (`gunicorn --preload`) now writes its records itself
-  instead of sending them to the parent. `ENQUEUE` also works on Android and iOS; it is still off there by default.
+  instead of sending them to the parent. `ENQUEUE` also works on Android and iOS; it is still off
+  there by default.
 - **Core:** a finished request, its response and the response body are freed at once instead of by the
   garbage collector, which makes endpoints that return many models faster. Upgrade: code that keeps
   only a response after its request has ended can no longer read `response.request`; keep the request.
+- **Core:** the response body is released as soon as it is encoded, before it is sent. Under load, this
+  saves endpoints that return many models most of the garbage collector's work. Upgrade: `res.body` is
+  `None` in `req.on_finish` callbacks and once an overridden `send_response` has sent the response;
+  middleware sees the body as before.
+- **Core:** routes without parameters are found in a table instead of by Werkzeug's matcher, files up
+  to 1 MB are sent with one visit to a worker thread instead of four, and the CORS settings of an
+  endpoint are worked out once. Upgrade: changing the `CORS_*` settings or an endpoint's `@cors`
+  options while the application runs no longer has an effect on endpoints already requested.
 - **Core:** requests are handled faster: a handler's signature is read once instead of on every
   request, and checking whether a function is asynchronous costs less.
 

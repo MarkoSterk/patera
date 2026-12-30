@@ -8,6 +8,7 @@ Part of the Patera application object; see ``patera.patera.Patera``.
 # mypy: check-untyped-defs = True
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator, Iterable
 from typing import (
     Any,
@@ -26,6 +27,16 @@ from ..utilities import (
 )
 
 from ._base import AppPart
+
+
+#: Files are read and sent in pieces of this many bytes.
+FILE_CHUNK_SIZE = 1024 * 1024
+
+
+def _read_range(file_path: str, start: int, length: int) -> bytes:
+    with open(file_path, "rb") as file:
+        file.seek(start)
+        return file.read(length)
 
 
 class ResponseSender(AppPart):
@@ -101,6 +112,12 @@ class ResponseSender(AppPart):
             )
             res.headers["content-length"] = str(length)
 
+            # A small file is read in one visit to a worker thread, instead of
+            # one each to open, seek, read and close it.
+            small: bytes | None = None
+            if not is_head and 0 < length <= FILE_CHUNK_SIZE:
+                small = await asyncio.to_thread(_read_range, file_path, start, length)
+
             app._log_response(res.request, res.status_code)
             await send(
                 {
@@ -116,14 +133,19 @@ class ResponseSender(AppPart):
                 )
                 return
 
-            chunk_size = 1 * 1024 * 1024
+            if small is not None:
+                await send(
+                    {"type": "http.response.body", "body": small, "more_body": False}
+                )
+                return
+
             remaining = length
 
             async with aiofiles.open(file_path, "rb") as f:
                 await f.seek(start)
 
                 while remaining > 0:
-                    to_read = min(remaining, chunk_size)
+                    to_read = min(remaining, FILE_CHUNK_SIZE)
                     chunk = await f.read(to_read)
 
                     if not chunk:
@@ -201,6 +223,10 @@ class ResponseSender(AppPart):
             body_bytes=body_bytes,
             is_streaming=False,
         )
+        # The encoded bytes are all that is needed now. Under load, bodies of
+        # many objects that stay alive while they are sent keep starting the
+        # garbage collector.
+        res.body = None
         app._log_response(res.request, res.status_code)
         await send(
             {

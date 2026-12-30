@@ -9,7 +9,7 @@ import weakref
 
 import pytest
 
-from patera import Request, Response, abort
+from patera import Patera, Request, Response, abort
 from patera.controller import Controller, get, path
 
 pytestmark = pytest.mark.integration
@@ -67,3 +67,26 @@ async def test_a_kept_request_can_still_be_read(make_app, client_for):
     del request
     with pytest.raises(RuntimeError, match="has ended"):
         response.request
+
+
+async def test_the_body_is_released_before_it_is_sent(make_app, client_for):
+    bodies: list = []
+    finished: list = []
+
+    class Watching(Patera):
+        async def send_response(self, res, send, response_type=None):
+            async def watched(message):
+                bodies.append((message["type"], res.body))
+                await send(message)
+
+            assert res.body == {"a": 1}  # still there after the middleware
+            res.request.on_finish(lambda exc: finished.append(res.body))
+            return await super().send_response(res, watched, response_type)
+
+    app = make_app(controllers=[Memory], app_base=Watching)
+    async with client_for(app) as client:
+        response = await client.get("/memory")
+        assert response.json() == {"a": 1}
+        assert response.headers["content-length"] == str(len(response.content))
+    assert bodies == [("http.response.start", None), ("http.response.body", None)]
+    assert finished == [None]

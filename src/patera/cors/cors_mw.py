@@ -4,6 +4,7 @@ Handles Cross-Origin Resource Sharing (CORS) by adding appropriate headers to HT
 """
 
 from typing import ClassVar, Any, Callable, Optional, TYPE_CHECKING, cast
+from weakref import WeakKeyDictionary
 from ..http_statuses import HttpStatus
 from ..middleware import MiddlewareBase
 
@@ -13,6 +14,10 @@ _VARY_ORIGIN = (b"vary", b"Origin")
 if TYPE_CHECKING:
     from ..request import Request
     from ..response import Response
+
+
+def _no_handler() -> None:
+    """Stands for "no route handler" among the cached options."""
 
 
 class CORSMiddleware(MiddlewareBase):
@@ -26,6 +31,11 @@ class CORSMiddleware(MiddlewareBase):
     # them. Static resources are served without CORS headers.
     run_on_unmatched: ClassVar[bool] = True
 
+    def __init__(self, app: Any, next_app: Any) -> None:
+        super().__init__(app, next_app)
+        # Weak keys: handlers created at runtime can still be freed.
+        self._options: WeakKeyDictionary[Callable, dict[str, Any]] = WeakKeyDictionary()
+
     async def middleware(self, req: "Request") -> "Response":
         scope = req.scope
         if not req.route_matched:
@@ -34,7 +44,7 @@ class CORSMiddleware(MiddlewareBase):
             # the routing error (404) like any other request.
             req.wrap_send(lambda send: self.wrap_send_without_route(scope, send))
             return await self.next(req)
-        cors_opts = self._resolve_cors_options(cast(Callable, req.route_handler))
+        cors_opts = self._cors_options_of(cast(Callable, req.route_handler))
         origin = self._get_header(scope, "origin")
         is_preflight = (req.method == "OPTIONS") and bool(
             self._get_header(scope, "access-control-request-method")
@@ -71,7 +81,7 @@ class CORSMiddleware(MiddlewareBase):
         CORS is disabled; without an allowed Origin only ``Vary: Origin`` is
         added.
         """
-        opts = self._resolve_cors_options(None)
+        opts = self._cors_options_of(None)
         origin = self._get_header(scope, "origin")
         if not opts["enabled"]:
             return send
@@ -110,6 +120,24 @@ class CORSMiddleware(MiddlewareBase):
             "allow_credentials": self.app.get_conf("CORS_ALLOW_CREDENTIALS"),
             "max_age": self.app.get_conf("CORS_MAX_AGE"),
         }
+
+    def _cors_options_of(self, handler: Optional[Callable]) -> dict[str, Any]:
+        """
+        The CORS options of a route handler (None: the global ones), worked
+        out on its first request. The result is shared: do not change it.
+        """
+        # A bound method is a new object on every access; its function is not.
+        key = _no_handler if handler is None else getattr(handler, "__func__", handler)
+        try:
+            return self._options[key]
+        except (KeyError, TypeError):
+            pass
+        options = self._resolve_cors_options(handler)
+        try:
+            self._options[key] = options
+        except TypeError:  # not hashable or not weak-referenceable
+            pass
+        return options
 
     def _resolve_cors_options(self, handler: Optional[Callable]) -> dict[str, Any]:
         """

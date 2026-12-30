@@ -182,3 +182,31 @@ async def test_every_cors_response_varies_by_origin(app, client_for):
         assert preflight.headers.get_list("vary") == ["Origin"]
         # Routes without CORS do not vary.
         assert "vary" not in (await client.get("/api/private")).headers
+
+
+async def test_options_are_worked_out_once_per_endpoint(app, client_for, monkeypatch):
+    from patera.cors.cors_mw import CORSMiddleware
+
+    resolved: list[str | None] = []
+    resolve = CORSMiddleware._resolve_cors_options
+
+    def counted(self, handler):
+        resolved.append(getattr(handler, "__name__", None))
+        return resolve(self, handler)
+
+    monkeypatch.setattr(CORSMiddleware, "_resolve_cors_options", counted)
+
+    async def allowed(client, url, origin):
+        res = await client.get(url, headers={"origin": origin})
+        return res.headers.get("access-control-allow-origin")
+
+    app_origin, partner = "https://app.example", "https://partner.example"
+    async with client_for(app) as client:
+        for _ in range(3):  # each endpoint keeps its own options
+            assert await allowed(client, "/api/items", app_origin) == app_origin
+            assert await allowed(client, "/api/items", partner) is None
+            assert await allowed(client, "/api/partner", partner) == partner
+            assert await allowed(client, "/api/partner", app_origin) is None
+            assert await allowed(client, "/api/private", app_origin) is None
+            assert await allowed(client, "/nowhere", app_origin) == app_origin
+    assert sorted(resolved, key=str) == [None, "items", "partner", "private"]

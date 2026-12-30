@@ -22,6 +22,10 @@ class Router:
         self._rules: dict[tuple[str, str], tuple[Callable, str]] = {}
         # function -> the URL rule it was first registered under
         self._paths: dict[Callable, str] = {}
+        # (path, method) -> function, for paths without parameters. Werkzeug
+        # prefers such a rule over any rule with parameters, so a request for
+        # exactly this path needs no matching.
+        self._exact: dict[tuple[str, str], Callable] = {}
 
     def add_route(
         self, path: str, endpoint: Callable, methods: list[str], endpoint_name: str
@@ -50,7 +54,12 @@ class Router:
         self.endpoints[endpoint_name] = endpoint
         self._paths.setdefault(endpoint, path)
         # Add a single Rule that handles the specified methods
-        self.url_map.add(Rule(path, endpoint=endpoint_name, methods=methods))
+        rule = Rule(path, endpoint=endpoint_name, methods=methods)
+        self.url_map.add(rule)
+        # Werkzeug merges repeated slashes, so it has to see those paths.
+        if "<" not in path and "//" not in path:
+            for method in rule.methods or ():  # with HEAD, for a GET rule
+                self._exact.setdefault((path, method), endpoint)
 
     def copy(self) -> "Router":
         """Copy registrations without copying bound controllers or the app."""
@@ -63,6 +72,7 @@ class Router:
         router.endpoints = self.endpoints.copy()
         router._rules = self._rules.copy()
         router._paths = self._paths.copy()
+        router._exact = self._exact.copy()
         return router
 
     def path_of(self, endpoint: Callable) -> str | None:
@@ -104,6 +114,9 @@ class Router:
     def _match(
         self, path: str, method: str
     ) -> tuple[Callable | None, Mapping[str, Any]]:
+        exact = self._exact.get((path, method))
+        if exact is not None:
+            return exact, {}
         adapter = self.url_map.bind("", path_info=path)
         endpoint_name, kwargs = adapter.match(method=method)
         endpoint = self.endpoints.get(endpoint_name)

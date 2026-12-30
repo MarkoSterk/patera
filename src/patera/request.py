@@ -663,7 +663,8 @@ class Request:
         otherwise. Callbacks run in the request's task, in registration
         order, after the middleware chain has returned, so work done while a
         response is streamed happens before them. They must be synchronous
-        and quick; one that raises is logged and skipped.
+        and quick; one that raises is logged and skipped. The response's
+        ``body`` is no longer available to them.
         """
         self._finish_callbacks.append(callback)
 
