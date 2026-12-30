@@ -27,8 +27,10 @@ class Config(BaseConfig):
 ```
 
 Fields can also be set from the environment, for example `PATERA_DEFAULT_LOGGER__LEVEL=INFO`.
-`ENQUEUE`, which writes records from a background queue, is on by default, except on Android and
-iOS.
+`ENQUEUE`, which writes records from a background thread, is on by default, except on Android and
+iOS. Each server worker has its own thread. In a process forked after the application was created,
+such as a worker of `gunicorn --preload`, records are written without one. When 10,000 records wait
+for a sink that is too slow, logging waits until there is room.
 
 ## Log files
 
@@ -59,16 +61,19 @@ class Config(BaseConfig):
 | `LEVEL` | `DEBUG` | Minimum level written. |
 | `ROTATION` | `10 MB` | When the active file is rotated. |
 | `FILE_COUNT` | `5` | Number of files kept; older rotated files are deleted. |
-| `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background queue. It needs `multiprocessing` locks, which phones lack: turning it on there stops the application at startup with an error. |
+| `ENQUEUE` | `True`; `False` on Android and iOS | Write from a background thread, so a request does not wait for the disk. |
 | `READ_LIMIT` | `10000` | Maximum number of newest records returned by `app.log_files.read()`. |
 
 `app.log_files.read(limit)` (or `await app.log_files.read_async(limit)`) returns the newest
 records, oldest first.
 
-!!! warning "Several workers"
+!!! note "Several workers"
 
-    Rotation is not coordinated between processes. With several server workers appending to one
-    file, set `ROTATION=None` and rotate with an external tool, or run a single worker.
+    Server workers on one machine can share a log file, also with `ROTATION`: a lock file next to it
+    (`logs/.patera.jsonl.lock`) keeps the others from writing while one rotates. The same applies to
+    custom loggers with a file sink and `ROTATION`. Leave the lock file in place. On network file
+    systems without locks, and for containers or machines that share a folder without them, give
+    each its own `PATH`.
 
 ## Custom sinks
 

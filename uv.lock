@@ -2212,7 +2212,7 @@ requires-dist = [
     { name = "granian", marker = "extra == 'prod'", specifier = ">=2.7.2" },
     { name = "httpx", marker = "extra == 'testing'", specifier = ">=0.28.1" },
     { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "loguru", specifier = ">=0.7.3" },
+    { name = "loguru", specifier = ">=0.7.3,<0.9" },
     { name = "patera-admin", marker = "extra == 'admin'", editable = "packages/patera-admin" },
     { name = "patera-admin", marker = "extra == 'all'", editable = "packages/patera-admin" },
     { name = "patera-aiinterface", marker = "extra == 'aiinterface'", editable = "packages/patera-aiinterface" },

@@ -25,6 +25,9 @@ from .logger_config_base import LogLevel, add_sink, default_enqueue
 #: Key of the record's "extra" dictionary that carries the serialized line.
 _SERIALIZED_KEY = "_patera_jsonl"
 
+# json.dumps() would create an encoder for every record.
+_encode_json = json.JSONEncoder(ensure_ascii=False, default=str).encode
+
 RotationSetting = Union[int, timedelta, str]
 
 
@@ -119,7 +122,7 @@ def serialize_record(record: dict[str, Any], default_logger_name: str) -> str:
     if extra:
         data["extra"] = extra
 
-    return json.dumps(data, ensure_ascii=False, default=str)
+    return _encode_json(data)
 
 
 def _keep_newest(count: int):
@@ -206,7 +209,7 @@ class JsonLogFiles:
             options["rotation"] = self.config.ROTATION
             # Keep that many rotated files next to the active one.
             options["retention"] = _keep_newest(self.config.FILE_COUNT - 1)
-        self._sink_id = add_sink(self.path.as_posix(), "LOG_FILES", **options)
+        self._sink_id = add_sink(self.path.as_posix(), **options)
         return self._sink_id
 
     def detach(self) -> None:
@@ -225,10 +228,17 @@ class JsonLogFiles:
             glob.escape(str(self.path.parent)),
             glob.escape(self.path.stem) + ".*" + glob.escape(self.path.suffix),
         )
-        rotated = [Path(p) for p in glob.glob(pattern) if Path(p) != self.path]
-        rotated.sort(key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+        rotated: list[tuple[float, str, Path]] = []
+        for path in map(Path, glob.glob(pattern)):
+            if path == self.path:
+                continue
+            try:
+                rotated.append((path.stat().st_mtime, path.name, path))
+            except FileNotFoundError:  # just deleted by another worker
+                continue
+        rotated.sort(reverse=True)
         active = [self.path] if self.path.is_file() else []
-        return active + rotated
+        return active + [path for _, _, path in rotated]
 
     def read(self, limit: Optional[int] = None) -> list[dict[str, Any]]:
         """

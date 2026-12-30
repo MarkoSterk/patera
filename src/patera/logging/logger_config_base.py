@@ -2,7 +2,7 @@
 Base logger configuration class
 """
 
-import multiprocessing
+import os
 import sys
 from abc import ABC
 from datetime import timedelta
@@ -29,6 +29,8 @@ from pydantic import BaseModel, field_validator, Field, ConfigDict
 from loguru import logger as logoru_logger
 
 from ..utilities import pascal_to_upper_snake
+from .shared_file import SharedFileSink
+from .thread_queue import add_queued_sink
 
 if TYPE_CHECKING:
     from ..patera import Patera
@@ -64,38 +66,44 @@ class LogLevel(StrEnum):
 
 def default_enqueue() -> bool:
     """
-    Default of the ``ENQUEUE`` settings: on, except on phones. Loguru's queue
-    needs multiprocessing locks, which Python lacks on Android and iOS, where
-    an application is a single process anyway.
+    Default of the ``ENQUEUE`` settings: on, except on phones, where an
+    application serves one user and needs no writer threads.
     """
     return sys.platform not in ("android", "ios")
 
 
-def add_sink(sink: Any, setting: str, **options: Any) -> int:
-    """
-    Adds ``sink`` to Loguru and returns its handler id. ``setting`` names the
-    settings of the sink, for the error raised when they ask for a queue
-    (``ENQUEUE``) on a system without multiprocessing locks.
-    """
-    try:
-        return logoru_logger.add(sink, **options)
-    except (ImportError, OSError) as exc:
-        if not options.get("enqueue") or _has_multiprocessing_locks():
-            raise
-        raise RuntimeError(
-            f"{setting}.ENQUEUE is on, but its queue needs multiprocessing locks, "
-            f"which are not available on this system ({sys.platform}). Set "
-            f"{setting}.ENQUEUE to False in the configuration, or "
-            f"PATERA_{setting}__ENQUEUE=false in the environment."
-        ) from exc
+#: Options of Loguru's file sinks, which other sinks do not accept.
+_FILE_OPTIONS = {
+    "rotation",
+    "retention",
+    "compression",
+    "mode",
+    "delay",
+    "encoding",
+    "buffering",
+    "watch",
+}
 
 
-def _has_multiprocessing_locks() -> bool:
-    try:
-        multiprocessing.Lock()
-    except (ImportError, OSError):
-        return False
-    return True
+def add_sink(sink: Any, **options: Any) -> int:
+    """
+    Adds ``sink`` to Loguru and returns its handler id. With ``enqueue`` its
+    records are written by a background thread (see ``thread_queue``). A file
+    with ``rotation`` can be shared by several processes (see ``shared_file``).
+    """
+    if (
+        isinstance(sink, str)
+        and options.get("rotation") is not None
+        and sink.lower() != os.devnull.lower()
+    ):
+        file_options = {
+            name: options.pop(name) for name in _FILE_OPTIONS & options.keys()
+        }
+        options.setdefault("colorize", False)
+        sink = SharedFileSink(sink, **file_options)
+    if options.get("enqueue"):
+        return add_queued_sink(sink, **options)
+    return logoru_logger.add(sink, **options)
 
 
 class LoggerConfigBase(BaseModel):
@@ -452,7 +460,7 @@ class LoggerBase(ABC, Generic[AppT]):
         )
 
         kwargs = self._filter_kwargs_for_sink(sink, base_kwargs)
-        logger_sink_id: int = add_sink(sink, self.configs_name, **kwargs)
+        logger_sink_id: int = add_sink(sink, **kwargs)
 
         return logger_sink_id
 

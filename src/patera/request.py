@@ -257,6 +257,15 @@ _NO_LIMIT_SET: Any = object()
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
 
+class _SentState:
+    """What a request has already sent."""
+
+    __slots__ = ("response_started",)
+
+    def __init__(self) -> None:
+        self.response_started = False
+
+
 class Request:
     """
     ASGI-style request adapter that lazy-parses JSON, form, and multipart.
@@ -274,7 +283,7 @@ class Request:
         self._app = app
         self.scope = scope
         self._receive = receive
-        self._response_started = False
+        self._sent = _SentState()
         self._send: Callable = self._tracking_send(send)
 
         self._body: bytes | None = None
@@ -310,9 +319,12 @@ class Request:
     def _tracking_send(self, send: Callable[..., Any]) -> Callable[..., Any]:
         """Wraps the ASGI send channel to note when the response has started."""
 
+        # Not self: the request holds this function, so that would be a cycle.
+        sent = self._sent
+
         async def tracking_send(message: dict) -> None:
             if message.get("type") == "http.response.start":
-                self._response_started = True
+                sent.response_started = True
             await send(message)
 
         return tracking_send
@@ -323,7 +335,7 @@ class Request:
         True once the response's status and headers have been sent. After
         that, an error can no longer be answered with an error response.
         """
-        return self._response_started
+        return self._sent.response_started
 
     @property
     def route_handler(self) -> Callable:

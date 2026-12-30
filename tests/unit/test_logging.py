@@ -105,21 +105,20 @@ def test_default_logging_starts_on_a_phone(
     assert "on a phone" in [r["message"] for r in app.log_files.read()]
 
 
-@pytest.mark.parametrize("setting", ["DEFAULT_LOGGER", "LOG_FILES"])
-def test_enqueue_without_locks_fails_with_the_settings_name(
-    make_app, no_multiprocessing_locks, setting
+def test_the_queue_works_without_multiprocessing_locks(
+    make_app, no_multiprocessing_locks
 ):
-    with pytest.raises(RuntimeError, match=rf"{setting}\.ENQUEUE is on") as error:
-        make_app(**{setting: {"ENQUEUE": True}})
-    assert f"PATERA_{setting}__ENQUEUE=false" in str(error.value)
-    assert isinstance(error.value.__cause__, ImportError)
+    app = make_app(LOG_FILES={"ENQUEUE": True})
+    app.logger.info("queued on a phone")
+    app.logger.complete()
+    assert "queued on a phone" in [r["message"] for r in app.log_files.read()]
 
 
-def test_other_sink_errors_are_not_blamed_on_enqueue(tmp_path):
+def test_a_sink_that_cannot_be_opened_raises(tmp_path):
     folder = tmp_path / "app.jsonl"
     folder.mkdir()
     with pytest.raises(OSError):
-        add_sink(folder.as_posix(), "LOG_FILES", enqueue=True)
+        add_sink(folder.as_posix(), enqueue=True)
 
 
 def test_unknown_default_logger_key_fails_at_startup(make_app):

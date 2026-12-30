@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import builtins
 import re
+import weakref
 from collections.abc import AsyncIterable, Iterable, Iterator, Sized
 from typing import (
     Any,
+    Callable,
     Optional,
     TYPE_CHECKING,
     Self,
@@ -61,6 +63,28 @@ class Response(Generic[U]):
 
         # Cookies are kept separately so each one can be emitted as its own Set-Cookie header.
         self._cookies: list[str] = []
+
+    @property
+    def _request(self) -> "Request":
+        request = self._request_ref()
+        if request is None:
+            raise RuntimeError(
+                "The request of this response has ended. Keep the request "
+                "itself to read it later."
+            )
+        return request
+
+    @_request.setter
+    def _request(self, request: "Request") -> None:
+        self._request_ref: Callable[[], Optional["Request"]] = lambda: request
+
+    def _release_request(self) -> None:
+        """
+        Called when the request has ended. A request and its response refer to
+        each other; with a weak reference on one side, both (and the body) are
+        freed right away instead of by the garbage collector.
+        """
+        self._request_ref = weakref.ref(self._request)
 
     def status(self, status_code: int | HttpStatus) -> Self:
         """

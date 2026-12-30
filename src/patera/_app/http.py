@@ -471,6 +471,7 @@ class HttpDispatcher(AppPart):
                 app.logger.error(
                     f"Request finish callback {callback!r} failed: {error}"
                 )
+        req._response._release_request()
 
     def match_automatic_options(
         self,

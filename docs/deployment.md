@@ -48,8 +48,7 @@ Each worker process has its own singletons, in-memory caches and schedulers:
 - [scheduled jobs](extensions/taskmanager.md) run in every worker that starts a scheduler;
   choose one scheduler owner or add distributed coordination (job IDs do not prevent execution in
   several processes),
-- [log file](guide/logging.md#log-files) rotation is not coordinated between processes: set
-  `ROTATION=None` and rotate externally, or run a single worker,
+- all workers write to the same [log file](guide/logging.md#log-files) and take turns rotating it,
 - the [admin dashboard](extensions/admin.md) request statistics are per worker.
 
 ## Containers

@@ -12,8 +12,24 @@ contain breaking changes; they are listed first in each release.
   path, query string and status code. Requests no route matched have it too, in place of
   `Path ... does not exist`. A WebSocket connection is still logged when it opens. Upgrade: change log
   filters that look for `HTTP response.`.
+- **Core:** the `ENQUEUE` queue of `DEFAULT_LOGGER`, `LOG_FILES` and custom loggers stays inside the
+  process instead of passing each record through a `multiprocessing` pipe, which makes logging a
+  request several times cheaper. Each server worker writes its own records, as before. A process
+  forked after the application was created (`gunicorn --preload`) now writes its records itself
+  instead of sending them to the parent. `ENQUEUE` also works on Android and iOS; it is still off there by default.
+- **Core:** a finished request, its response and the response body are freed at once instead of by the
+  garbage collector, which makes endpoints that return many models faster. Upgrade: code that keeps
+  only a response after its request has ended can no longer read `response.request`; keep the request.
 - **Core:** requests are handled faster: a handler's signature is read once instead of on every
   request, and checking whether a function is asynchronous costs less.
+
+### Fixed
+
+- **Core:** several server workers can share a log file that rotates. Before, two workers could rotate
+  it at the same moment and lose records, and a worker kept writing to a file another one had renamed.
+  This applies to `LOG_FILES` and to file sinks of loggers with `ROTATION`. A lock file,
+  `.patera.jsonl.lock`, appears next to the log file. `ROTATION=None` is no longer needed with several
+  workers.
 
 ## patera 0.130.1 and extensions 0.20.1 (2026-12-26)
 
