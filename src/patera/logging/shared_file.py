@@ -26,14 +26,11 @@ from typing import Any, Iterator, Optional
 
 from loguru._file_sink import FileSink
 
-try:
-    import fcntl
-except ImportError:  # Windows
-    fcntl = None  # type: ignore[assignment]
-try:
+# mypy understands sys.platform and checks only the running system's branch.
+if sys.platform == "win32":
     import msvcrt
-except ImportError:  # everything else
-    msvcrt = None  # type: ignore[assignment]
+else:
+    import fcntl
 
 #: Windows cannot rename a file while any process has it open, so there the
 #: log file is open only during a write.
@@ -85,7 +82,15 @@ class ProcessLock:
 
     @staticmethod
     def _acquire(fd: int, shared: bool) -> bool:
-        if fcntl is not None:
+        if sys.platform == "win32":
+            while True:
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    return True
+                except OSError:  # held by another process
+                    time.sleep(0.002)
+        else:
             try:
                 fcntl.flock(fd, fcntl.LOCK_SH if shared else fcntl.LOCK_EX)
             except OSError:
@@ -93,23 +98,14 @@ class ProcessLock:
                 # one is better than not logging.
                 return False
             return True
-        if msvcrt is not None:
-            while True:
-                try:
-                    os.lseek(fd, 0, os.SEEK_SET)
-                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)  # type: ignore[attr-defined]
-                    return True
-                except OSError:  # held by another process
-                    time.sleep(0.002)
-        return False
 
     @staticmethod
     def _release(fd: int) -> None:
-        if fcntl is not None:
-            fcntl.flock(fd, fcntl.LOCK_UN)
-        elif msvcrt is not None:
+        if sys.platform == "win32":
             os.lseek(fd, 0, os.SEEK_SET)
-            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)  # type: ignore[attr-defined]
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(fd, fcntl.LOCK_UN)
 
 
 class SharedFileSink(FileSink):
